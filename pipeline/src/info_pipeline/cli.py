@@ -1,0 +1,156 @@
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+import httpx
+
+from info_pipeline.adapters.base import Adapter
+from info_pipeline.address_points import load_address_points
+from info_pipeline.clock import japan_today, utcnow
+from info_pipeline.config import load_settings, site_url, user_agent
+from info_pipeline.db import Repository, connect
+from info_pipeline.http import PoliteFetcher
+from info_pipeline.registry import ADAPTERS
+from info_pipeline.runner import (
+    Runner,
+    classify_events,
+    expire_events,
+    is_due,
+    link_venues,
+    locate_places,
+    prune_documents,
+    scan_duplicates,
+)
+from info_pipeline.source_check import check_source
+from info_pipeline.storage import SupabaseStore
+
+
+def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: list[str]) -> list:
+    unknown = [slug for slug in exclude if slug not in adapters]
+    if unknown:
+        raise SystemExit(f"--exclude に知らない情報源があります: {', '.join(unknown)}")
+    if not run_all:
+        return [adapters[source]]
+    return [adapter for slug, adapter in adapters.items() if slug not in exclude]
+
+
+def _print_check(adapter: Adapter, fetcher: PoliteFetcher) -> bool:
+    passed, lines = check_source(adapter, fetcher, japan_today())
+    print("\n".join(lines), flush=True)
+    return passed
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pipeline", description="横浜・川崎について: 情報源の取得と取り込み")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("sources", help="登録済みのアダプターを一覧する")
+    sub.add_parser(
+        "dedupe",
+        help="保存済みのデータ全体を見直し、重複の候補を足す",
+        description="保存済みのデータ全体を見直し、重複の候補を足す",
+    )
+    expire_help = "終了したイベントを公開から外し、新しい開催日が入ったイベントを公開に戻す"
+    sub.add_parser("expire-events", help=expire_help, description=expire_help)
+    classify_help = "カテゴリのないイベントに、名前からカテゴリを付ける"
+    sub.add_parser("classify-events", help=classify_help, description=classify_help)
+    locate_help = "位置のない場所に、住所から求めたおおよその位置を付ける"
+    locate = sub.add_parser("locate-places", help=locate_help, description=locate_help)
+    locate.add_argument("--points", type=Path, required=True, help="国土交通省の街区レベル位置参照情報（神奈川県）")
+    prune_help = "中身が変わらなかった古い取得の記録を消す"
+    sub.add_parser("prune-documents", help=prune_help, description=prune_help)
+    check_help = "情報源を読み、件数と例を出す。データベースにも鍵にも触れず、何も保存しない"
+    check = sub.add_parser("check", help=check_help, description=check_help)
+    checked = check.add_mutually_exclusive_group(required=True)
+    checked.add_argument("--source", choices=sorted(ADAPTERS))
+    checked.add_argument("--all", action="store_true")
+    run = sub.add_parser("run", help="情報源を取得して取り込む")
+    target = run.add_mutually_exclusive_group(required=True)
+    target.add_argument("--source", choices=sorted(ADAPTERS))
+    target.add_argument("--all", action="store_true")
+    run.add_argument("--force", action="store_true", help="取得の間隔を待たず、中身が前回と同じでも抽出し直す")
+    run.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="SOURCE",
+        help="--all のときに外す情報源（くり返して指定できる）",
+    )
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    if args.command == "sources":
+        for slug, adapter in sorted(ADAPTERS.items()):
+            print(f"{slug}\t{adapter.spec.name}")
+        return 0
+
+    if args.command == "check":
+        chosen = select_adapters(ADAPTERS, args.all, args.source, [])
+        with httpx.Client(timeout=60) as client:
+            fetcher = PoliteFetcher(client=client, user_agent=user_agent(site_url()))
+            passed = [_print_check(adapter, fetcher) for adapter in chosen]
+        return 0 if all(passed) else 1
+
+    settings = load_settings()
+    if args.command == "dedupe":
+        with connect(settings.database_url) as conn:
+            added = scan_duplicates(Repository(conn))
+        print(f"重複の候補を{added}件足した")
+        return 0
+
+    if args.command == "expire-events":
+        now = utcnow()
+        with connect(settings.database_url) as conn:
+            archived, restored = expire_events(Repository(conn), japan_today(now), now)
+        print(
+            f"終了から30日を過ぎたイベントを{archived}件、公開から外した。公開から外していたイベントを{restored}件、公開に戻した"
+        )
+        return 0
+
+    if args.command == "prune-documents":
+        with connect(settings.database_url) as conn:
+            pruned = prune_documents(Repository(conn), utcnow())
+        print(f"取得の記録を{pruned}件消した")
+        return 0
+
+    if args.command == "locate-places":
+        with args.points.open(encoding="cp932", newline="") as file:
+            points = load_address_points(file)
+        with connect(settings.database_url) as conn:
+            located = locate_places(Repository(conn), points)
+        print(f"場所を{located}件、住所から位置を付け直した")
+        return 0
+
+    if args.command == "classify-events":
+        with connect(settings.database_url) as conn:
+            classified = classify_events(Repository(conn))
+        print(f"イベントを{classified}件、名前と対象者からカテゴリに分けた")
+        return 0
+
+    selected = select_adapters(ADAPTERS, args.all, args.source, args.exclude)
+    with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
+        runner = Runner(
+            repo=Repository(conn),
+            fetcher=PoliteFetcher(client=client, user_agent=settings.user_agent),
+            store=SupabaseStore(client, settings.supabase_url, settings.service_role_key),
+            force=args.force,
+        )
+        failed = False
+        for adapter in selected:
+            if args.all and not args.force and not is_due(runner.repo, adapter, utcnow()):
+                print(f"{adapter.spec.slug}: 取得の間隔がまだ過ぎていないので読まない")
+                continue
+            summary = runner.run(adapter)
+            print(
+                f"{summary.source}: {summary.status} fetched={summary.fetched} changed={summary.changed} "
+                f"records={summary.records} created={summary.created} updated={summary.updated} "
+                f"unchanged={summary.unchanged} errors={summary.errors}"
+            )
+            failed = failed or summary.status == "failed"
+        print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付け直した")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
