@@ -1,0 +1,85 @@
+.bu-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.bu-profile__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.bu-profile__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.bu-profile__name {
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.bu-profile__name {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.bu-profile__name:visited {
+  color: var(--color-link-visited);
+}
+a.bu-profile__name:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.bu-profile__followers {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.bu-profile__follow {
+  flex: none;
+  min-width: 96px;
+}
+.bu-profile__bio {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.bu-profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bu-profile__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bu-profile__links a:visited {
+  color: var(--color-link-visited);
+}
+.bu-profile__links a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
