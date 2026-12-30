@@ -58,3 +58,9 @@ def test_a_source_that_cannot_be_reached_gives_nothing_repeats_an_id_or_lost_a_p
     passed, said = check(Source([event("a")], [FetchFailure("https://example.com/2", "timeout")]))
     assert passed is False
     assert "https://example.com/2 timeout" in said
+
+
+def test_every_record_is_shown_when_asked_so_that_the_texts_can_be_read_through():
+    source = Source([event(str(number)) for number in range(9)])
+    said = "\n".join(check_source(source, None, DAY, show_all=True)[1])
+    assert said.count("新春コンサート") == 9

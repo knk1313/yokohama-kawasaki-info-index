@@ -256,6 +256,18 @@ def test_an_address_gets_its_city_and_one_outside_yokohama_is_refused():
 
 
 @pytest.mark.parametrize(
+    ("raw", "address"),
+    [
+        ("中屋敷地区センター\n　〒246-0004　瀬谷区中屋敷2-18-6", "横浜市瀬谷区中屋敷2-18-6"),
+        ("〒247009 栄区鍛冶ヶ谷1-20", "横浜市栄区鍛冶ヶ谷1-20"),
+        ("〒231-0801? 中区新山下3-15-4", "横浜市中区新山下3-15-4"),
+    ],
+)
+def test_an_address_is_found_under_the_name_and_after_a_broken_post_code(raw, address):
+    assert full_address(raw) == address
+
+
+@pytest.mark.parametrize(
     ("raw", "text"),
     [
         ("月曜日～土曜日 9時～21時、日曜日・祝日 9時～18時", "月〜土 9:00〜21:00、日・祝日 9:00〜18:00"),

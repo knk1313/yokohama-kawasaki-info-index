@@ -30,12 +30,6 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - name: Read the sources without saving anything
-        run: if [ -n "$SOURCE" ]; then set -- --source "$SOURCE"; else set -- --all; fi; uv run pipeline check "$@" --save ../records
+        run: if [ -n "$SOURCE" ]; then set -- --source "$SOURCE"; else set -- --all; fi; uv run pipeline check "$@" --show-all
         env:
           SOURCE: ${{ inputs.source }}
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: records
-          path: records/
-          retention-days: 1

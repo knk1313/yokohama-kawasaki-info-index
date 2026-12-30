@@ -35,8 +35,8 @@ def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: 
     return [adapter for slug, adapter in adapters.items() if slug not in exclude]
 
 
-def _print_check(adapter: Adapter, fetcher: PoliteFetcher, save_to: Path | None) -> bool:
-    passed, lines = check_source(adapter, fetcher, japan_today(), save_to)
+def _print_check(adapter: Adapter, fetcher: PoliteFetcher, show_all: bool) -> bool:
+    passed, lines = check_source(adapter, fetcher, japan_today(), show_all)
     print("\n".join(lines), flush=True)
     return passed
 
@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     checked = check.add_mutually_exclusive_group(required=True)
     checked.add_argument("--source", choices=sorted(ADAPTERS))
     checked.add_argument("--all", action="store_true")
-    check.add_argument("--save", type=Path, metavar="DIR", help="読み取ったレコードをJSON Linesで置くディレクトリ")
+    check.add_argument("--show-all", action="store_true", help="例の代わりに、読み取ったレコードを全部出す")
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
     target.add_argument("--source", choices=sorted(ADAPTERS))
@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         chosen = select_adapters(ADAPTERS, args.all, args.source, [])
         with httpx.Client(timeout=60) as client:
             fetcher = PoliteFetcher(client=client, user_agent=user_agent(site_url()))
-            passed = [_print_check(adapter, fetcher, args.save) for adapter in chosen]
+            passed = [_print_check(adapter, fetcher, args.show_all) for adapter in chosen]
         return 0 if all(passed) else 1
 
     settings = load_settings()

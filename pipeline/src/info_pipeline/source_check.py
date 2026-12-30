@@ -1,7 +1,6 @@
 from collections import Counter
 from collections.abc import Iterator
 from datetime import date
-from pathlib import Path
 
 from info_pipeline.adapters.base import Adapter, ExtractContext
 from info_pipeline.http import PoliteFetcher
@@ -21,7 +20,7 @@ def _sample(record: Record) -> str:
 
 
 def check_source(
-    adapter: Adapter, fetcher: PoliteFetcher, today: date, save_to: Path | None = None
+    adapter: Adapter, fetcher: PoliteFetcher, today: date, show_all: bool = False
 ) -> tuple[bool, Iterator[str]]:
     lines = [f"{adapter.spec.slug}（{adapter.spec.name}）"]
     try:
@@ -35,10 +34,6 @@ def check_source(
             records += adapter.extract(document, ExtractContext(today=today))
         except Exception as error:
             failures.append((document.url, repr(error)))
-    if save_to:
-        save_to.mkdir(parents=True, exist_ok=True)
-        rows = "".join(f"{record.model_dump_json()}\n" for record in records)
-        (save_to / f"{adapter.spec.slug}.jsonl").write_text(rows, encoding="utf-8")
     lines.append(f"  文書 {len(documents)}、レコード {len(records)}、読めなかったもの {len(failures)}")
     if records:
         lines.append(_counted("市と区", Counter(record.city_slug or "なし" for record in records)))
@@ -56,5 +51,8 @@ def check_source(
     if repeated:
         lines.append(f"  重なったID {len(repeated)}: {'、'.join(repeated[:SAMPLES])}")
     lines += [f"  失敗: {url} {message}" for url, message in failures[:FAILURES_SHOWN]]
+    if show_all:
+        lines += [f"  全: {record.model_dump_json(exclude_defaults=True)}" for record in records]
+        return bool(records) and not failures and not repeated, iter(lines)
     lines += [_sample(record) for record in records[:: max(1, len(records) // SAMPLES)][:SAMPLES]]
     return bool(records) and not failures and not repeated, iter(lines)

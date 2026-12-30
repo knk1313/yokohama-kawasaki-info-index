@@ -61,7 +61,6 @@ LABELS = frozenset(
 MAP = re.compile(r"[?&;]ll=(\d+\.\d+)(?:,|%2C)(\d+\.\d+)", re.IGNORECASE)
 MAP_LINK = re.compile(rb"<a\b[^>]*maps\.google[^>]*>.*?</a>", re.DOTALL | re.IGNORECASE)
 ANOTHER_TOWN = re.compile(r"[都道府県]|(?<!横浜)市(?!民)|[郡町村](?=.*\d)")
-POSTCODE = re.compile(r"〒?\s*\d{3}-?\d{4}\s*")
 HOURS = re.compile(r"(?:開館|利用|開園|開所)時間\s*[:は]?\s*")
 CLOSED = re.compile(r"休館|休園|休所|年末年始|第\s*[\d一二三四五][^。\n]{0,8}曜|年中無休")
 TIED_TO_CLOSED = re.compile("祝日.{0,12}翌|変更")
@@ -99,8 +98,11 @@ def place_name(raw: str) -> str:
 
 
 def full_address(raw: str) -> str | None:
-    text = POSTCODE.sub("", one_line(nfkc(raw.split("\n")[0])), count=1).strip()
-    text = text.removeprefix("神奈川県").strip()
+    return next((address for line in raw.split("\n") if (address := _address_in(line))), None)
+
+
+def _address_in(line: str) -> str | None:
+    text = re.sub(r"^〒?[\d\-?\s]*", "", one_line(nfkc(line))).removeprefix("神奈川県").strip()
     if any(text.replace("ヶ", "ケ").startswith(ward) for ward in WARDS["yokohama"]):
         text = f"横浜市{text}"
     address = clean_address(text)
