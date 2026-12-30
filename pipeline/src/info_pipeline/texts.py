@@ -96,6 +96,7 @@ def tidy_closed(text: str | None) -> str | None:
         value,
     )
     value = re.sub(r"設備点検$", "設備点検日", value.replace("毎月第", "第").replace("毎週", ""))
+    value = re.sub(r"(?<=[日）])年末年始(?=（|$)", "、年末年始", value)
     return re.sub(r"[、。]{2,}", "、", value).strip("。、 ") or None
 
 

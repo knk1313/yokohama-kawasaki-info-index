@@ -8,7 +8,7 @@ from itertools import combinations, groupby
 from typing import Any
 from urllib.parse import urlencode, urljoin
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import NavigableString, Tag
 
 from info_pipeline.adapters.base import (
     SITE_FACTS_LICENSE,
@@ -27,6 +27,7 @@ from info_pipeline.municipalities import ward_slug
 from info_pipeline.reconcile import HOURS_UNREAD, PAGE_READ
 from info_pipeline.records import EventRecord, Occurrence, Record
 from info_pipeline.texts import NOT_LISTED, event_name, fee_of, nfkc, one_line, tidy_text
+from info_pipeline.web_page import read_html
 
 Facts = dict[str, Any]
 
@@ -158,7 +159,7 @@ def _entry(event_id: str, parts: list[tuple[str, str, str]]) -> Listed:
 
 
 def read_list(html: bytes) -> ListPage:
-    soup = BeautifulSoup(html, "lxml")
+    soup = read_html(html)
     for tag in soup(["script", "style", "noscript", "option"]):
         tag.decompose()
     text = nfkc(soup.get_text(" "))
@@ -233,7 +234,7 @@ def cell_text(cell: Tag) -> str:
 
 
 def labelled(html: bytes, labels: frozenset[str], known: str | None = None) -> dict[str, str]:
-    soup = BeautifulSoup(html, "lxml")
+    soup = read_html(html)
     for tag in soup(["script", "style", "noscript"]):
         tag.decompose()
     rows: dict[str, list[str]] = {}
@@ -258,7 +259,12 @@ def labelled(html: bytes, labels: frozenset[str], known: str | None = None) -> d
             if sibling.name == "td":
                 break
     if not rows or (known and known not in rows):
-        raise ValueError(f"「{known or '、'.join(sorted(labels))}」の欄が見つからない（ページの形が変わった）")
+        heads = [re.sub(r"\s", "", nfkc(head.get_text()))[:20] for head in soup.find_all(["th", "td", "dt"], limit=12)]
+        title = one_line(soup.title.get_text()) if soup.title else ""
+        raise ValueError(
+            f"「{known or '、'.join(sorted(labels))}」の欄が見つからない（ページの形が変わった）。"
+            f"題名「{title}」、見出し {heads}、{len(html)}バイト"
+        )
     return {name: "\n".join(values) for name, values in rows.items()}
 
 

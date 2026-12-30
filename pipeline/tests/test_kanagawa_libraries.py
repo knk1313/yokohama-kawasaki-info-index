@@ -8,7 +8,10 @@ from info_pipeline.adapters.base import ExtractContext
 from info_pipeline.adapters.kanagawa_libraries import KANAGAWA_LIBRARIES, PAGE, library_facts
 from info_pipeline.http import FetchResult, PoliteFetcher
 
-HEADER = "ID,設置者,名称,所在地,電話番号,緯度,経度,利用可能曜日,開始時間,終了時間,利用可能日時特記事項,URL,飲食スペース"
+HEADER = (
+    "ID,設置者,名称,所在地,電話番号,緯度,経度,"
+    "利用可能曜日,開始時間,終了時間,利用可能日時特記事項,URL,飲食スペース（1＝有、0＝無）"
+)
 CITY_NOTE = "土・日・祝9：30～17：00。定期休館日：第3月曜日（祝日は除く）、年末年始、特別整理期間。"
 YOKOHAMA_NOTE = (
     "土・日・月・祝（休）日、12月28日9：30～17：00、１月４日正午～17：00。"

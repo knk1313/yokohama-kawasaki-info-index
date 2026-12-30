@@ -25,6 +25,7 @@ class PoliteFetcher:
     client: httpx.Client
     user_agent: str
     min_interval: float = 1.0
+    retry_after: float = 5.0
     clock: Callable[[], float] = time.monotonic
     sleep: Callable[[float], None] = time.sleep
     _last_request: dict[str, float] = field(default_factory=dict)
@@ -40,9 +41,14 @@ class PoliteFetcher:
         if not self._allowed(url):
             raise RobotsDisallowed(url)
         self._wait_turn(url)
-        response = self.client.request(
-            method, url, data=data, headers={"User-Agent": self.user_agent}, follow_redirects=True
-        )
+        try:
+            response = self._send(method, url, data)
+        except httpx.TransportError:
+            if method != "GET":
+                raise
+            self.sleep(self.retry_after)
+            self._wait_turn(url)
+            response = self._send(method, url, data)
         response.raise_for_status()
         return FetchResult(
             url=url,
@@ -50,6 +56,11 @@ class PoliteFetcher:
             content_type=response.headers.get("content-type"),
             body=response.content,
             final_url=str(response.url),
+        )
+
+    def _send(self, method: str, url: str, data: dict[str, str] | None) -> httpx.Response:
+        return self.client.request(
+            method, url, data=data, headers={"User-Agent": self.user_agent}, follow_redirects=True
         )
 
     def _wait_turn(self, url: str) -> None:

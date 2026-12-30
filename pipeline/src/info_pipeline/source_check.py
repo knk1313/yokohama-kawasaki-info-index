@@ -1,13 +1,14 @@
 from collections import Counter
 from collections.abc import Iterator
 from datetime import date
+from pathlib import Path
 
 from info_pipeline.adapters.base import Adapter, ExtractContext
 from info_pipeline.http import PoliteFetcher
 from info_pipeline.records import EventRecord, Record
 
 SAMPLES = 3
-FAILURES_SHOWN = 10
+FAILURES_SHOWN = 30
 
 
 def _counted(title: str, values: Counter[str]) -> str:
@@ -19,7 +20,9 @@ def _sample(record: Record) -> str:
     return f"  例: {facts}"
 
 
-def check_source(adapter: Adapter, fetcher: PoliteFetcher, today: date) -> tuple[bool, Iterator[str]]:
+def check_source(
+    adapter: Adapter, fetcher: PoliteFetcher, today: date, save_to: Path | None = None
+) -> tuple[bool, Iterator[str]]:
     lines = [f"{adapter.spec.slug}（{adapter.spec.name}）"]
     try:
         documents = adapter.fetch(fetcher)
@@ -32,6 +35,10 @@ def check_source(adapter: Adapter, fetcher: PoliteFetcher, today: date) -> tuple
             records += adapter.extract(document, ExtractContext(today=today))
         except Exception as error:
             failures.append((document.url, repr(error)))
+    if save_to:
+        save_to.mkdir(parents=True, exist_ok=True)
+        rows = "".join(f"{record.model_dump_json()}\n" for record in records)
+        (save_to / f"{adapter.spec.slug}.jsonl").write_text(rows, encoding="utf-8")
     lines.append(f"  文書 {len(documents)}、レコード {len(records)}、読めなかったもの {len(failures)}")
     if records:
         lines.append(_counted("市と区", Counter(record.city_slug or "なし" for record in records)))

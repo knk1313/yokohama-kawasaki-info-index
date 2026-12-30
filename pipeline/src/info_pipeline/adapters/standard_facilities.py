@@ -8,19 +8,18 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
-
 from info_pipeline.http import FetchResult
 from info_pipeline.municipalities import CITIES, ward_in
 from info_pipeline.records import in_region
 from info_pipeline.texts import nfkc, one_line
+from info_pipeline.web_page import read_html
 
 ENCODINGS = ("utf-8-sig", "cp932")
 Row = Mapping[str, str]
 
 
 def _label(text: str) -> str:
-    return re.sub(r"\s", "", nfkc(text))
+    return re.sub(r"\s|\(\d=[^()]*\)$", "", nfkc(text))
 
 
 def read_table(body: bytes, needs: Sequence[str]) -> list[dict[str, str]]:
@@ -36,7 +35,7 @@ def read_table(body: bytes, needs: Sequence[str]) -> list[dict[str, str]]:
     labels = [_label(cell) for cell in next(lines, [])]
     missing = [name for name in needs if _label(name) not in labels]
     if missing:
-        raise LookupError(f"CSVに要る列が見つからない: {'、'.join(missing)}")
+        raise LookupError(f"CSVに要る列が見つからない: {'、'.join(missing)}。ある列: {'、'.join(filter(None, labels))}")
     rows = [dict(zip(labels, cells, strict=False)) for cells in lines if any(cell.strip() for cell in cells)]
     if not rows:
         raise LookupError("CSVに行がない")
@@ -78,7 +77,7 @@ def full_width_brackets(text: str) -> str:
 
 
 def newest_file(html: str, page: str, name: str) -> str:
-    links = (urljoin(page, str(a["href"])) for a in BeautifulSoup(html, "lxml").find_all("a", href=True))
+    links = (urljoin(page, str(a["href"])) for a in read_html(html).find_all("a", href=True))
     dated = {link: found[1] for link in links if (found := re.search(rf"/{name}_?(\d{{8}})\.csv$", link))}
     if not dated:
         raise LookupError(f"{name}のCSVが、ページに見つからない: {page}")

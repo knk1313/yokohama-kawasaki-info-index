@@ -20,6 +20,7 @@ from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import WARDS, ward_in
 from info_pipeline.records import PlaceRecord, Record
 from info_pipeline.texts import clean_address, nfkc, one_line, tidy_closed, tidy_hours, tidy_text
+from info_pipeline.web_page import read_html
 
 INDEX = "https://www.city.kawasaki.jp/kodomo/category/272-12-0-0-0-0-0-0-0-0.html"
 KIND = "こども文化センター"
@@ -28,7 +29,7 @@ NOT_SAID = "年末年始は公式サイトで確認"
 
 
 def _links(html: str, page: str) -> list[tuple[str, str]]:
-    found = BeautifulSoup(html, "lxml").find_all("a", href=True)
+    found = read_html(html).find_all("a", href=True)
     return [(one_line(a.get_text(" ")), urljoin(page, str(a["href"])).split("#")[0]) for a in found]
 
 
@@ -65,7 +66,7 @@ def _under(soup: BeautifulSoup, *labels: str) -> list[str]:
 
 
 def center_facts(html: str, name: str) -> dict[str, Any]:
-    soup = BeautifulSoup(html, "lxml")
+    soup = read_html(html)
     written = nfkc(" ".join(_under(soup, "所在地", "住所")))
     town = re.sub(r"^〒?\s*\d{3}\D\d{4}\s*", "", written).removeprefix("神奈川県").removeprefix("川崎市")
     address = clean_address(f"川崎市{town}")

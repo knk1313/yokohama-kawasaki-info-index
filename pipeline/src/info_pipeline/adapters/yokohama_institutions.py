@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
-
 from info_pipeline.adapters.base import (
     SITE_FACTS_LICENSE,
     ExtractContext,
@@ -30,6 +28,7 @@ from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import WARDS, ward_in
 from info_pipeline.records import PlaceRecord, Record
 from info_pipeline.texts import clean_address, nfkc, one_line, tidy_closed, tidy_hours, tidy_text
+from info_pipeline.web_page import read_html
 
 CENTRES_LIST = "https://cgi.city.yokohama.lg.jp/shimin/chikucenter/all.php"
 CENTRE_LINK = re.compile(r"center\.php\?(?:.*&)?d=(c\d+)")
@@ -115,7 +114,8 @@ def _afternoon(match: re.Match[str]) -> str:
 
 
 def opening_hours(text: str) -> str | None:
-    said = "。".join(part for part in re.split(r"。|\n", nfkc(text)) if part.strip() and not TALK.search(part))
+    dotted = re.sub(r"\s*\.{2,}\s*", " ", nfkc(text))
+    said = "。".join(part for part in re.split(r"。|\n", dotted) if part.strip() and not TALK.search(part))
     said = NO_AFTERNOON.sub(_afternoon, said)
     tidied = tidy_hours(re.sub(r"\s*[~～〜]\s*", "〜", said))
     if tidied is None or not re.search(r"\d", tidied):
@@ -165,7 +165,7 @@ def outline(text: str) -> tuple[str | None, str | None]:
 
 
 def _site(html: bytes, *labels: str) -> str | None:
-    soup = BeautifulSoup(html, "lxml")
+    soup = read_html(html)
     for head in soup.find_all(["th", "td", "dt"]):
         if re.sub(r"\s", "", nfkc(head.get_text())) not in labels:
             continue
@@ -248,7 +248,7 @@ class Centre:
 
 def read_centres(html: bytes) -> list[Centre]:
     centres: dict[str, Centre] = {}
-    for link in BeautifulSoup(html, "lxml").find_all("a", href=CENTRE_LINK):
+    for link in read_html(html).find_all("a", href=CENTRE_LINK):
         found = CENTRE_LINK.search(str(link["href"]))
         name = one_line(link.get_text(" "))
         cell = link.find_parent(["td", "th"])

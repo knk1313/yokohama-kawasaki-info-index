@@ -81,3 +81,27 @@ def test_keeps_the_requested_address_and_also_tells_where_a_redirect_ended():
     with httpx.Client() as client:
         result = fetcher(client, FakeClock()).get("https://f.example/old")
     assert (result.url, result.final_url) == ("https://f.example/old", "https://f.example/new")
+
+
+@respx.mock
+def test_asks_once_more_after_a_pause_when_the_server_hangs_up_without_an_answer():
+    respx.get("https://g.example/robots.txt").respond(404)
+    page = respx.get("https://g.example/x")
+    page.side_effect = [httpx.RemoteProtocolError("Server disconnected"), httpx.Response(200, text="ok")]
+    clock = FakeClock()
+    with httpx.Client() as client:
+        assert fetcher(client, clock).get("https://g.example/x").body == b"ok"
+    assert 5.0 in clock.slept
+
+
+@respx.mock
+def test_gives_up_after_the_second_hang_up_and_never_sends_a_form_twice():
+    respx.get("https://h.example/robots.txt").respond(404)
+    page = respx.get("https://h.example/x").mock(side_effect=httpx.ConnectError("down"))
+    form = respx.post("https://h.example/x").mock(side_effect=httpx.ConnectError("down"))
+    with httpx.Client() as client:
+        with pytest.raises(httpx.ConnectError):
+            fetcher(client, FakeClock()).get("https://h.example/x")
+        with pytest.raises(httpx.ConnectError):
+            fetcher(client, FakeClock()).post("https://h.example/x", {"a": "b"})
+    assert (page.call_count, form.call_count) == (2, 1)
