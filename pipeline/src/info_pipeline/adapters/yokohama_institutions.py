@@ -23,6 +23,7 @@ from info_pipeline.adapters.yokohama_events import (
     walk_list,
 )
 from info_pipeline.adapters.yokohama_facilities import PLAYROOMS_PAGE, newest_table, playroom_facts
+from info_pipeline.adapters.yokohama_wording import closed_weekdays, weekly_hours
 from info_pipeline.clock import japan_today
 from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import WARDS, ward_in
@@ -77,11 +78,6 @@ TALK = re.compile("問い?合わ?せ|電話|ご覧|予約|ホームページ|受
 NO_AFTERNOON = re.compile(
     r"(?P<before>(?P<half>午前|午後)(?P<begin>\d{1,2})時(?:\d{1,2}分|半)?\s*(?:~|から)\s*)(?P<end>\d{1,2})時"
 )
-SPAN = r"(\d{1,2}:\d{2})〜(\d{1,2}:\d{2})"
-USUAL_AND_SUNDAY = re.compile(
-    rf"(?:(平日・土|平日|月〜土)[はの:、 ]*)?{SPAN}[、。 (（]*"
-    rf"日[・、]?祝日?[はの:、 ]*(?:(\d{{1,2}}:\d{{2}})?〜)(\d{{1,2}}:\d{{2}})\s*[)）]?"
-)
 
 
 def centre_names(name: str) -> set[str]:
@@ -124,13 +120,11 @@ def opening_hours(text: str) -> str | None:
         return None
     value = tidied.replace("月から土", "月〜土").replace("日及び祝日", "日・祝日").replace("日、祝日", "日・祝日")
     value = re.sub(r"(?<=[土日])は(?=\d)", " ", value)
-    if found := USUAL_AND_SUNDAY.fullmatch(value):
-        named, opens, closes, sunday, until = found.groups()
-        return f"{'平日' if named == '平日' else '月〜土'} {opens}〜{closes}、日・祝日 {sunday or opens}〜{until}"
+    value = weekly_hours(value)
     return value if len(value) <= 80 else None
 
 
-def closed_days(text: str) -> str | None:
+def closed_days(text: str, today: date | None = None) -> str | None:
     parts = [part for part in re.split(r"。|\n|;", nfkc(text)) if part.strip()]
     said = "。".join(part for part in parts if not MAY_MOVE.search(part))
     moves = "。変わることもある" if any(MAY_MOVE.search(part) for part in parts) else ""
@@ -139,7 +133,7 @@ def closed_days(text: str) -> str | None:
     said = re.sub(r"(?<=日)から(?=\d+月)", "~", said)
     said = re.sub(r"[。:※、\s]*この日が祝日の(?:場合|時)[はの、]*(?:その)?翌日", "(祝日の場合は翌日)", said)
     tidied = re.sub(r"(?<!\d)(\d{1,2})/(\d{1,2})(?!\d)", r"\1月\2日", tidy_closed(said) or "")
-    tidied = tidied.replace("）。年末年始", "）、年末年始").replace("曜日。年末年始", "曜日、年末年始")
+    tidied = closed_weekdays(tidied, today or japan_today())
     return f"{tidied}{moves}" if 0 < len(tidied) <= 100 else None
 
 

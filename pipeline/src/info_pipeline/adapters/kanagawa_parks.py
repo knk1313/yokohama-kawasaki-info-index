@@ -18,7 +18,7 @@ from info_pipeline.adapters.standard_facilities import (
 )
 from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.records import AmenityValue, PlaceRecord, Record
-from info_pipeline.texts import clean_address, nfkc, one_line, tidy_hours, tidy_text
+from info_pipeline.texts import clean_address, nfkc, one_line, tidy_closed, tidy_hours, tidy_text
 
 PAGE = "https://www.pref.kanagawa.jp/docs/b8k/cnt/f536260/index.html"
 FILE = "140007_park"
@@ -63,14 +63,19 @@ def park_hours(text: str) -> str | None:
     plain = re.sub(r"(?<=[時分半])\s*(?=\d{1,2}(?:[~〜]\d{1,2})?月)", "、", _labelled(text).removeprefix("公園:"))
     seasons = re.sub(r"月、(?=\d{1,2}[~〜]?\d*月/)", "月・", plain)
     seasons = re.sub(r"(\d)[~〜](?=\d{1,2}月)", r"\1〜", seasons).replace("/", "は")
-    return _short(tidy_hours(re.sub(rf":(?={_CLOCK})", "は", seasons)))
+    hours = tidy_hours(re.sub(rf":(?={_CLOCK})", "は", seasons)) or ""
+    return _short(re.sub(r"\s*(?:（(?:最終)?入園は(\d+:\d{2})）|※最終入園は(\d+:\d{2}))", _last_entry, hours) or None)
+
+
+def _last_entry(match: re.Match[str]) -> str:
+    return f"（入園は{match[1] or match[2]}まで）"
 
 
 def park_closed(text: str) -> str | None:
     plain = _labelled(text)
     if "。" not in plain:
         plain = plain.removeprefix("公園:")
-    return _short(re.sub(r"[~〜]", "〜", plain.replace(":", "は")) or None)
+    return _short(tidy_closed(re.sub(r"(?:但し|ただし)、?", "ただし", plain.replace(":", "は"))))
 
 
 def park_facts(body: bytes) -> list[dict[str, Any]]:
