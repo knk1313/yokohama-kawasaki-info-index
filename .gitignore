@@ -24,8 +24,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# AIの抽出をオフラインで行うときの作業ファイル
-pipeline/offline-ai/
-
 # Vercel のリンク
 .vercel
