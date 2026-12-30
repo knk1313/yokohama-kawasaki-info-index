@@ -1,0 +1,19 @@
+name: probe
+
+on:
+  push:
+    paths:
+      - tools/probe_sources.py
+      - .github/workflows/probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/probe_sources.py

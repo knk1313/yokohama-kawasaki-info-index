@@ -1,0 +1,31 @@
+# OS・エディター
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 秘密情報（.env.example だけを追跡する）
+.env
+.env.*
+!.env.example
+
+# Claude Code の個人設定
+.claude/settings.local.json
+.claude/.credentials.json
+
+# ログ
+*.log
+
+# 言語
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# AIの抽出をオフラインで行うときの作業ファイル
+pipeline/offline-ai/
+
+# Vercel のリンク
+.vercel
