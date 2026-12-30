@@ -4,6 +4,7 @@ import { isAdminClaims } from "@/lib/admin/claims";
 import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
 import { PUBLIC_CACHE_LIFE } from "@/lib/search/cache";
 import { canonicalRedirect } from "@/lib/seo/canonical-host";
+import { siteUrl } from "@/lib/seo/config";
 import { createDetailGate, detailTarget } from "@/lib/seo/detail-gate";
 import { isImpossiblePath } from "@/lib/seo/paths";
 import { createRegionGate, regionCategoryKeys, regionTarget } from "@/lib/seo/region-gate";
@@ -62,7 +63,7 @@ export async function proxy(request: NextRequest) {
       headers: { "WWW-Authenticate": `Basic realm="${SITE.authRealm}", charset="UTF-8"` },
     });
   }
-  const canonical = canonicalRedirect(request.nextUrl, process.env.SITE_URL, process.env.VERCEL_ENV);
+  const canonical = canonicalRedirect(request.nextUrl, siteUrl(), process.env.VERCEL_ENV);
   if (canonical) return NextResponse.redirect(canonical, 308);
   if (isImpossiblePath(request.nextUrl.pathname)) return notFoundResponse(request);
   const detail = detailTarget(request.nextUrl.pathname);

@@ -36,11 +36,12 @@ class SupabaseStore:
     bucket: str = "raw-documents"
 
     def put(self, path: str, body: bytes, content_type: str | None) -> None:
+        signed = {} if self.service_role_key.startswith("sb_") else {"Authorization": f"Bearer {self.service_role_key}"}
         response = self.client.post(
             f"{self.supabase_url}/storage/v1/object/{self.bucket}/{path}",
             content=body,
             headers={
-                "Authorization": f"Bearer {self.service_role_key}",
+                **signed,
                 "apikey": self.service_role_key,
                 "Content-Type": content_type or "application/octet-stream",
                 "x-upsert": "true",

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOTS } from "./src/lib/seo/bots";
 import { gaMeasurementId } from "./src/lib/analytics";
+import { openToSearchEngines } from "./src/lib/seo/config";
 import { ANY_VERSION, SHARE_IMAGE_ID } from "./src/lib/seo/paths";
 import { securityHeaders } from "./src/lib/security-headers";
 
@@ -19,7 +20,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production", { analytics: Boolean(gaMeasurementId()) }) }];
+    return [{ source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production", { analytics: Boolean(gaMeasurementId()), hidden: !openToSearchEngines() }) }];
   },
 };
 

@@ -2,21 +2,40 @@
 
 公開に要るもの、管理者の作り方、毎日の取り込みをまとめる。開発のコマンドは[AGENTS.md](../AGENTS.md)にある。
 
-サイトはまだ公開していない。ホスティング、ドメイン、本番のDBも決めていないため、それらに触れる手順は「何が要るか」だけを書く。
+サイトはまだ公開していない。DBはSupabase、置き場所はVercelの、どちらも無料枠で始める（2026年12月30日に決定）。ドメインは決めていない。
 
-## 公開までに要るもの
+## 最初に出すとき
 
-1. 情報源を実際に読み、[data-sources.md](data-sources.md)の「まだ確かめていないこと」を片付ける
-2. ホスティング、ドメイン、本番のDB（Supabaseのプロジェクト）を決める
-3. 本番のDBにマイグレーションと初期データを入れる。先にローカルで`supabase db reset`と`supabase test db`を通す
-4. 本番のSupabase Authで新規登録を切り、管理者のユーザーを手で作る
-5. webの環境変数を入れる（[architecture.md](architecture.md)の「環境変数」）
-6. GitHub Actionsのシークレットと変数を入れ、情報源を1つずつ手で取り込んで、中身を確かめる
-7. 毎日の取り込みを有効にする
+次の順に進める。Vercelのビルドは、DBの中身を読んでページを作るので、取り込みより後にする。
 
-`supabase/config.jsonc`はローカルのための設定で、新規登録を許している。本番では別に設定する。
+1. SupabaseにTokyoの新しいプロジェクトを作り、下の表のシークレットをGitHubに入れる
+2. `main`にマージしてから、Actionsの`database`を手で動かす。マイグレーションと初期データを入れ、続けて全部の情報源を取り込む。もう一度動かしても、入れ直しにはならない
+3. Supabaseの**Authentication**で、新規登録（Allow new users to sign up）を切る。`supabase/config.jsonc`はローカルのための設定で、新規登録を許している
+4. Vercelに出す（下の「Vercelに出す」）
+5. リポジトリの変数`PIPELINE_ENABLED`を`true`にし、毎日の取り込みを始める
 
-`GA_MEASUREMENT_ID`は本番だけに入れ、公開前の確認用の環境には入れない。確認用の環境を外から見えなくするには、`BASIC_AUTH_USER`と`BASIC_AUTH_PASSWORD`を入れる。
+2026年5月30日より後に作ったSupabaseのプロジェクトは、新しい表をAPIに自動では見せない。必要な権限はマイグレーションに書いてあり、ローカルも同じ設定にしてある。表を足したら、権限も同じマイグレーションに書く。
+
+全件を入れたDBは168MBで、無料枠の上限は500MBである。無料のプロジェクトは1週間使わないと止まるが、毎日の取り込みが動いていれば止まらない。
+
+## Vercelに出す
+
+つくば版と同じチームに、別のプロジェクトとして作る。
+
+1. **Add New > Project**で、このリポジトリを選ぶ
+2. **Root Directory**を`web`にする。Framework PresetはNext.jsのまま変えない
+3. **Environment Variables**に次の2つを入れ、**Deploy**を押す
+
+| 名前 | 値 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | SupabaseのProject URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabaseの**Settings > API Keys**のpublishable key。secret keyは入れない |
+
+- `SITE_URL`は入れなくてよい。Vercelが教える本番のアドレスを使う
+- `.vercel.app`のアドレスの間は、全ての応答に`X-Robots-Tag: noindex`が付き、検索に載らない。独自のドメインを付けて出し直すと外れる
+- 詳細ページは、種類ごとに100件だけビルドで作り、残りは最初に開かれたときに作る。公園が約4,000件あり、全部を作るとビルドの出力が800MBを超えるためである
+- 無料枠の使用量は、同じチームのつくば版と共有する。無料枠は商用に使えないので、広告などを入れる前に有料のプランへ移る
+- `GA_MEASUREMENT_ID`は本番だけに入れる。確認用の環境を外から見えなくするには、`BASIC_AUTH_USER`と`BASIC_AUTH_PASSWORD`を入れる
 
 ## 自動の検査
 
@@ -37,7 +56,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 
 | 種類 | 名前 |
 | --- | --- |
-| シークレット | `DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` |
+| シークレット | `DATABASE_URL`（Connectの**Session pooler**の文字列。直接の接続先には、GitHubからつながらない）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（secret key） |
 | 変数 | `PIPELINE_ENABLED`、`SITE_URL` |
 
 予定の時刻は日本時間の1時17分である。GitHubの都合で数時間遅れることがあるため、朝のうちに終わるように早めにしてある。

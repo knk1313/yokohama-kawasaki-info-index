@@ -111,7 +111,7 @@ select results_eq(
 );
 
 select is((select count(*)::int from public.places where entity_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004')), 2, 'anon reads places only of public entities');
-select is((select count(*)::int from public.review_queue), 0, 'anon reads nothing from the review queue');
+select throws_ok('select 1 from public.review_queue', '42501', null, 'anon cannot open the review queue');
 select is((select count(*)::int from public.cities), 27, 'anon reads cities and wards');
 
 select throws_ok(

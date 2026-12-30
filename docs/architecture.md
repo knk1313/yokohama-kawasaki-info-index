@@ -69,7 +69,7 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 
 | 環境変数 | 使う所 | 中身 |
 | --- | --- | --- |
-| `SITE_URL` | web、pipeline | サイトの正規のURL。webではサイトマップなどの絶対URLに、pipelineでは取得のときの名乗り（User-Agent）に使う。設定しないか空のとき、webは`http://localhost:3000`、pipelineはこのリポジトリのURLを使う |
+| `SITE_URL` | web、pipeline | サイトの正規のURL。webではサイトマップなどの絶対URLに、pipelineでは取得のときの名乗り（User-Agent）に使う。設定しないか空のとき、webはVercelの本番のアドレスか`http://localhost:3000`、pipelineはこのリポジトリのURLを使う |
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。読める範囲はRLSで決まる |
 | `GOOGLE_SITE_VERIFICATION` | web | Google Search Consoleの所有権の確認に使う値。設定したときだけメタタグを出す |
@@ -83,5 +83,4 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 
 | 項目 | 今の状態 | 決める人 |
 | --- | --- | --- |
-| ホスティングとドメイン | 決めていない。`vercel.json`と正規のホストへの転送は、Vercelで動かすときだけ効く設定である | 運営者 |
-| 本番のDB | 決めていない。ローカルのSupabaseだけで開発している | 運営者 |
+| ドメイン | 決めていない。先にVercelの無料のアドレスで確かめる | 運営者 |

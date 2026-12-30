@@ -25,7 +25,8 @@ insert into public.cities (slug, name, pref_code, city_code, sort_order) values
   ('kawasaki-takatsu', '川崎市高津区', '14', '14134', 204),
   ('kawasaki-tama', '川崎市多摩区', '14', '14135', 205),
   ('kawasaki-miyamae', '川崎市宮前区', '14', '14136', 206),
-  ('kawasaki-asao', '川崎市麻生区', '14', '14137', 207);
+  ('kawasaki-asao', '川崎市麻生区', '14', '14137', 207)
+on conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order;
 
 update public.cities ward set parent_id = city.id
 from public.cities city
@@ -52,4 +53,5 @@ insert into public.categories (kind, slug, name, sort_order) values
   ('spot', 'museum', '博物館・美術館', 40),
   ('spot', 'leisure', 'レジャー施設', 50),
   ('spot', 'nature', '自然スポット', 60),
-  ('spot', 'other', 'その他のお出かけ先', 99);
+  ('spot', 'other', 'その他のお出かけ先', 99)
+on conflict (kind, slug) do update set name = excluded.name, sort_order = excluded.sort_order;

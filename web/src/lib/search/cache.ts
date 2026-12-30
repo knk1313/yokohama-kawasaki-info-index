@@ -46,7 +46,9 @@ export function eventSearchArgs(query: EventQuery, now: Date, limit: number): Ev
 
 export const UNUSED_ID = "0000000000";
 
+export const BUILT_AHEAD = 100;
+
 export function staticIds(rows: readonly { public_id: string; kind: string }[], kind: string): { id: string }[] {
-  const ids = rows.filter((row) => row.kind === kind).map((row) => ({ id: row.public_id }));
+  const ids = rows.filter((row) => row.kind === kind).slice(0, BUILT_AHEAD).map((row) => ({ id: row.public_id }));
   return ids.length ? ids : [{ id: UNUSED_ID }];
 }

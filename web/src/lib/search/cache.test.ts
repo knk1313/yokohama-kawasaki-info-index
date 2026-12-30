@@ -103,6 +103,12 @@ describe("ids listed for prerendering", () => {
     expect(staticIds(rows, "event")).toEqual([{ id: "a1" }]);
   });
 
+  it("builds only some pages of a kind ahead and leaves the rest to their first visit, since thousands of parks would use up the build and the cache of a free plan", async () => {
+    const { staticIds, BUILT_AHEAD } = await import("./cache");
+    const parks = Array.from({ length: 4000 }, (_, n) => ({ public_id: String(n), kind: "spot" }));
+    expect(staticIds(parks, "spot")).toHaveLength(BUILT_AHEAD);
+  });
+
   it("lists one id that no entity has when none is published, since Cache Components refuses an empty list", async () => {
     const { staticIds, UNUSED_ID } = await import("./cache");
     expect(staticIds([], "event")).toEqual([{ id: UNUSED_ID }]);

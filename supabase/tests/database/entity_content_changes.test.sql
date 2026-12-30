@@ -124,7 +124,7 @@ select results_eq(
   $$ values ('c000000002'::text) $$,
   'gives one row for each record, so it can be read in pages in the order of the id'
 );
-select is((select count(*)::int from public.entity_revisions), 0, 'the history itself stays closed to anonymous visitors');
+select throws_ok('select 1 from public.entity_revisions', '42501', null, 'the history itself stays closed to anonymous visitors');
 
 reset role;
 select * from finish();
