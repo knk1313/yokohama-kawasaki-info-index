@@ -1,0 +1,93 @@
+import { getEventStatus } from "@/components";
+import { toEventSummary, type EventRow } from "./search/mappers";
+import { SITE } from "@/site";
+
+export interface EventPlace {
+  event_id: string;
+  place: { public_id: string; kind: string; name: string };
+}
+
+export interface Venue {
+  name: string;
+  place: EventPlace["place"] | null;
+  events: EventRow[];
+}
+
+interface Building extends Venue {
+  key: string;
+}
+
+const LEAST_EVENTS = 2;
+const PREFIX_LENGTH = 4;
+const NOT_ONE_BUILDING = /\/|、|\(\d\)|[①-⑳⑴-⒇]|オンライン|各所|各地|市内|区内|町内/;
+const NO_BUILDING_NAMED = /^(?:当館|同館|(?:地下)?\d+\s*(?:階|F))/;
+const PREFECTURE = new RegExp(`^${SITE.prefecture}(?![立庁民])`);
+const APART = /別館|分館|分室/;
+const PLACE_NAME = new RegExp(`^(?:${SITE.prefecture})?(?:\\S{1,4}市)?(?:\\S{1,4}区)?$`);
+const CITY_AND_WARD = /^(\S+市)(\S+区)$/;
+const PART_OF_THE_NAME = /^(?:役所|役場|民)/;
+
+function buildingName(venue: string | null): string | null {
+  const text = venue?.normalize("NFKC").trim();
+  if (!venue || !text || NOT_ONE_BUILDING.test(text) || NOT_ONE_BUILDING.test(venue) || NO_BUILDING_NAMED.test(text)) return null;
+  const words = text.split(/\s+/);
+  if (PLACE_NAME.test(words[0])) words.shift();
+  if (words.length === 0) return null;
+  const last = words.findIndex((word) => APART.test(word));
+  return words.slice(0, Math.max(last, 0) + 1).join(" ").replace(/(?:\([^()]*\))+$/, "") || null;
+}
+
+function keyOf(building: string, city: string): string {
+  const oneKe = (text: string) => text.replace(/ヶ/g, "ケ");
+  const name = oneKe(building.normalize("NFKC").replace(/\s/g, "")).replace(PREFECTURE, "");
+  const rests = [city, ...(CITY_AND_WARD.exec(city)?.slice(1) ?? [])].map(oneKe).flatMap((prefix) => (name.startsWith(prefix) ? [name.slice(prefix.length)] : []));
+  const rest = rests.find((text) => text && !PART_OF_THE_NAME.test(text));
+  return rest?.replace(/^立/, "") ?? name;
+}
+
+function collect(rows: readonly EventRow[], links: ReadonlyMap<string, EventPlace["place"]>, city: string): Building[] {
+  const buildings = new Map<string, Building>();
+  for (const row of rows) {
+    const place = links.get(row.public_id) ?? null;
+    const name = place?.name ?? buildingName(row.venue_name);
+    const key = name && keyOf(name, city);
+    if (!name || !key) continue;
+    const id = place ? `place:${place.public_id}` : key;
+    const known = buildings.get(id);
+    if (!known) buildings.set(id, { key, name, place, events: [row] });
+    else {
+      known.events.push(row);
+      if (name.length > known.name.length) known.name = name;
+    }
+  }
+  return [...buildings.values()];
+}
+
+function isRoomOf(room: string, building: string): boolean {
+  const rest = room.slice(building.length);
+  return building.length >= PREFIX_LENGTH && room.startsWith(building) && !/^\d\d/.test(building.slice(-1) + rest) && !rest.startsWith("・") && !APART.test(rest);
+}
+
+function withRooms(buildings: readonly Building[]): Building[] {
+  const hosts = buildings.filter(({ place }) => place);
+  const rest = buildings.filter(({ place }) => !place).sort((a, b) => a.key.length - b.key.length);
+  for (const building of rest) {
+    const [host] = hosts
+      .filter(({ key }) => building.key === key || isRoomOf(building.key, key))
+      .sort((a, b) => b.key.length - a.key.length);
+    if (host) host.events.push(...building.events);
+    else hosts.push(building);
+  }
+  return hosts;
+}
+
+export function venuesOf(events: readonly EventRow[], places: readonly EventPlace[], city: string, now: Date): Venue[] {
+  const once = [...new Map(events.map((row) => [row.public_id, row])).values()];
+  const coming = once.filter((row) => ["upcoming", "ongoing"].includes(getEventStatus(toEventSummary(row), now.toISOString())));
+  const order = new Map(coming.map((row, index) => [row, index]));
+  const at = (row: EventRow) => order.get(row) ?? 0;
+  return withRooms(collect(coming, new Map(places.map(({ event_id, place }) => [event_id, place])), city))
+    .filter((building) => building.events.length >= LEAST_EVENTS)
+    .map(({ name, place, events: own }) => ({ name, place, events: own.sort((a, b) => at(a) - at(b)) }))
+    .sort((a, b) => b.events.length - a.events.length || at(a.events[0]) - at(b.events[0]));
+}

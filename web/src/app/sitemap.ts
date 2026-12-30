@@ -1,0 +1,70 @@
+import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
+import { regionPath, regionTotal, summarize } from "@/lib/regions";
+import { FACILITY_INDEX_PATH } from "@/lib/facilities";
+import { PARK_MAP_PATH } from "@/lib/parks/parks";
+import { eventPath, placePath } from "@/lib/search/mappers";
+import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
+import { PLACE_KINDS } from "@/lib/places";
+import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
+import { detailLastmod } from "@/lib/seo/lastmod";
+
+async function regionUrls(): Promise<string[]> {
+  const urls: string[] = [];
+  for (const region of await listRegions()) {
+    const summaries = summarize(await regionCounts(region.slug));
+    if (meetsThreshold(regionTotal(summaries), INDEX_THRESHOLDS.areaSummary)) urls.push(regionPath(region.slug));
+    for (const summary of summaries) {
+      if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, count: summary.total })) {
+        urls.push(regionPath(region.slug, summary.kind.segment));
+      }
+      for (const category of summary.categories) {
+        if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, category: category.slug, count: category.count })) {
+          urls.push(regionPath(region.slug, summary.kind.segment, category.slug));
+        }
+      }
+    }
+  }
+  return urls;
+}
+
+async function landingUrls(now: Date): Promise<string[]> {
+  const lists = [
+    { path: "/events", kind: "event", total: (slug: string) => searchEvents(parseEventQuery({ category: slug }), now, 1) },
+    ...(["facility", "spot"] as const).map((kind) => ({
+      path: PLACE_KINDS[kind].path,
+      kind,
+      total: (slug: string) => searchPlaces(kind, parsePlaceQuery({ category: slug }), 1),
+    })),
+  ];
+  const urls: string[] = [];
+  if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
+  if ((await searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)).total > 0) urls.push("/events?date=weekend&category=kids");
+  if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);
+  if ((await searchPlaces("facility", parsePlaceQuery({}), 1)).total > 0) urls.push(FACILITY_INDEX_PATH);
+  for (const list of lists) {
+    for (const category of await listCategories(list.kind)) {
+      if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);
+    }
+  }
+  return urls;
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
+  const now = new Date();
+  const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionUrls(), landingUrls(now)]);
+  return [
+    ...["/", "/events", "/calendar", "/facilities", "/spots", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
+    ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
+    ...regions.map((path) => ({ url: absoluteUrl(path) })),
+    ...entities.map((entity) => ({
+      url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),
+      lastModified: detailLastmod(entity.kind, changedAt.get(entity.public_id), now),
+    })),
+  ];
+}
+
+
