@@ -1,16 +1,13 @@
-import Link from "next/link";
+import { SiteHeader as Header } from "@/area/SiteHeader";
+import { SITE } from "@/site";
 import { SiteNav } from "./SiteNav";
 import { SiteSearch } from "./SiteSearch";
-import { SITE } from "@/site";
 
 export function SiteHeader() {
   return (
-    <header className="app__header">
-      <Link className="app__logo" href="/">
-        {SITE.name}
-      </Link>
+    <Header name={SITE.name}>
       <SiteNav />
       <SiteSearch />
-    </header>
+    </Header>
   );
 }

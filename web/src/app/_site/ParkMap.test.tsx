@@ -93,7 +93,7 @@ describe("park map page", () => {
 
   it("is linked with the ward chosen from the page of a ward that has a park, and not from an area or a whole city, which the list cannot choose", () => {
     expect(region).toContain('region.region_type === "city" && region.parent_slug && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")');
-    expect(region).toContain("href={parkMapHref(slug)}");
+    expect(region).toContain("href: parkMapHref(slug),");
   });
 });
 

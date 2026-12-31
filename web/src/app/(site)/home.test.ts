@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import css from "../site.css?raw";
+import common from "@/area/page.css?raw";
+import own from "../site.css?raw";
 import layout from "../layout.tsx?raw";
 import source from "./page.tsx?raw";
 import { SITE } from "@/site";
+
+const css = `${common}${own}`;
 
 describe("home page top", () => {
   it("starts straight with the shortcuts and sections, with no lead text or second search box, since the header already has search", () => {
