@@ -1,4 +1,5 @@
 import { SITE } from "../../site";
+import type { SectionKind } from "../../site/sections";
 
 export const SITE_NAME = SITE.name;
 
@@ -14,10 +15,11 @@ export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: SITE_NA
 
 export function siteUrl(env: Record<string, string | undefined> = process.env): string {
   const onVercel = env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined;
-  return (env.SITE_URL?.trim() || onVercel || SITE.defaultUrl).replace(/\/+$/, "");
+  return (env.SITE_URL?.trim() || SITE.ownUrl || onVercel || SITE.defaultUrl).replace(/\/+$/, "");
 }
 
 export function openToSearchEngines(env: Record<string, string | undefined> = process.env): boolean {
+  if (SITE.ownUrl) return true;
   const { protocol, hostname } = new URL(siteUrl(env));
   return protocol === "https:" && !hostname.endsWith(`.${FREE_HOST}`);
 }
@@ -32,7 +34,7 @@ export function meetsThreshold(count: number, threshold: number): boolean {
 
 export interface RegionList {
   regionType: "city" | "area";
-  kind: "event" | "facility" | "spot";
+  kind: SectionKind;
   category?: string;
   count: number;
 }

@@ -5,6 +5,7 @@ import { PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { siteUrl } from "@/lib/seo/config";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { KINDS } from "@/site/sections";
 import { changesFromForm, type EntityKind } from "./changes";
 import { flash } from "./flash";
 import { trustedOrigin } from "./notice";
@@ -16,8 +17,6 @@ export interface ActionState {
   message: string | null;
   errors: string[];
 }
-
-const KINDS: readonly EntityKind[] = ["event", "facility", "spot"];
 
 function field(form: FormData, name: string): string {
   const value = form.get(name);

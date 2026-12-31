@@ -6,6 +6,8 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from info_pipeline.municipalities import HERE, Municipalities
+
 Point = tuple[float, float]
 
 COLUMNS = (
@@ -21,7 +23,6 @@ REMOVED = "3"
 MAX_SPREAD_METERS = 500
 MAX_LOTS_PER_POINT = 3
 KANJI = "〇一二三四五六七八九"
-CITY = re.compile(r"^(?:神奈川県)?((?:横浜市|川崎市)[^\d市区]{1,4}?区)")
 
 
 def _plain(text: str) -> str:
@@ -68,14 +69,15 @@ def _town_and_lot(rest: str, towns: Iterable[str]) -> tuple[str, str] | None:
 @dataclass(frozen=True)
 class AddressPoints:
     lots: Mapping[str, Mapping[str, Mapping[str, Sequence[Point]]]]
+    places: Municipalities = HERE
 
     def covers(self, address: str | None) -> bool:
-        city = CITY.match(_plain(address or ""))
+        city = self.places.at_start.match(_plain(address or ""))
         return bool(city) and city[1] in self.lots
 
     def locate(self, address: str | None) -> Point | None:
         text = _plain(address or "")
-        city = CITY.match(text)
+        city = self.places.at_start.match(text)
         if not city:
             return None
         towns = self.lots.get(city[1], {})
@@ -89,18 +91,18 @@ class AddressPoints:
         return _middle(points)
 
 
-def load_address_points(lines: Iterable[str]) -> AddressPoints:
+def load_address_points(lines: Iterable[str], places: Municipalities = HERE) -> AddressPoints:
     reader = csv.DictReader(lines)
     missing = [name for name in COLUMNS if name not in (reader.fieldnames or [])]
     if missing:
         raise ValueError(f"街区レベル位置参照情報の列が見つからない: {'、'.join(missing)}")
     lots: dict[str, dict[str, dict[str, list[Point]]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for row in reader:
-        city = CITY.match(_plain(row["市区町村名"]))
+        city = places.at_start.match(_plain(row["市区町村名"]))
         if not city or REMOVED in (row["更新前履歴フラグ"], row["更新後履歴フラグ"]):
             continue
         point = (float(row["緯度"]), float(row["経度"]))
         lots[city[1]][_town(row["大字・丁目名"])][_plain(row["街区符号・地番"])].append(point)
     if not lots:
-        raise ValueError("街区レベル位置参照情報に、対象の区の行がない")
-    return AddressPoints(lots)
+        raise ValueError("街区レベル位置参照情報に、対象の地域の行がない")
+    return AddressPoints(lots, places)

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { calendarDays, type CalendarEvent } from "@/lib/calendar";
 import { weekendTimetable } from "@/lib/weekend";
+import { SITE } from "@/site";
 import css from "../../area/WeekendTimetable.css?raw";
 import { WeekendTimetable } from "./WeekendTimetable";
 
@@ -114,10 +115,10 @@ describe("WeekendTimetable", () => {
   it("links the weekend list on an empty day that a longer run covers, and still says a day without one is empty", () => {
     const run = event("run", [slot("2026-12-01", null, null, "2027-01-09")]);
     const [saturday, sunday] = render([run]).split("<h3").slice(1);
-    expect(saturday).toContain('<p class="app__week-none"><a href="/events?date=weekend">期間で載せているイベント</a></p>');
+    expect(saturday).toContain(`<p class="app__week-none"><a href="/events?date=weekend">${SITE.calendarLongHeading}</a></p>`);
     expect(saturday).not.toContain("ありません");
     expect(sunday).toContain('<p class="app__week-none">まだありません</p>');
-    expect(render([story, run]).split("<h3")[1]).not.toContain("期間で載せている");
+    expect(render([story, run]).split("<h3")[1]).not.toContain(SITE.calendarLongHeading);
   });
 
   it("marks a rescheduled event, since the date a reader heard before may be wrong", () => {

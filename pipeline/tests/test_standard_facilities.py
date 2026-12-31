@@ -6,6 +6,7 @@ from info_pipeline.adapters.standard_facilities import (
     area_of,
     as_json,
     cell,
+    file_on,
     full_width_brackets,
     keyed,
     newest_file,
@@ -80,6 +81,34 @@ def test_the_newest_dated_csv_of_the_page_is_used_and_other_files_are_not():
     assert newest_file(html, PAGE, "140007_park") == "https://www.pref.example.jp/documents/1/140007_park_20260708.csv"
     with pytest.raises(LookupError, match="140007_park"):
         newest_file("<a href='/a.csv'>a</a>", PAGE, "140007_park")
+
+
+@pytest.mark.parametrize(
+    ("links", "found"),
+    [
+        (["/a/992011_event.csv"], "/a/992011_event.csv"),
+        (["/a/992011_EVENT.CSV"], None),
+        (["/a/992011_event.CSV"], "/a/992011_event.CSV"),
+        (["/a/992011_event.csv?ver=2"], "/a/992011_event.csv?ver=2"),
+        (["/a/992011_event_20250401.csv", "/a/992011_event-20260401.csv"], "/a/992011_event-20260401.csv"),
+        (["/a/992011_event.csv", "/a/992011_event20260401.csv"], "/a/992011_event20260401.csv"),
+        (["/a/992011_event.xlsx", "/a/992011_event_old.csv", "/992011_event/x.csv"], None),
+    ],
+)
+def test_a_file_is_found_by_its_name_and_a_date_in_the_name_is_optional_but_the_newest_date_wins(links, found):
+    html = "".join(f'<a href="{link}">CSV</a>' for link in links)
+    if found is None:
+        with pytest.raises(LookupError, match="992011_event"):
+            file_on(html, PAGE, "992011_event")
+    else:
+        assert file_on(html, PAGE, "992011_event") == f"https://www.pref.example.jp{found}"
+
+
+def test_a_file_named_in_japanese_is_found_however_the_link_writes_it_and_the_name_may_be_a_pattern():
+    html = '<a href="/%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E4%B8%80%E8%A6%A7R7.csv">a</a>'
+    assert file_on(html, PAGE, "イベント一覧.*").endswith("R7.csv")
+    html = '<a href="/event_a_20250401.csv">a</a><a href="/event_b_20260401.csv">b</a>'
+    assert file_on(html, PAGE, "event.*").endswith("/event_b_20260401.csv")
 
 
 def test_the_stored_body_is_the_same_whatever_the_order_of_the_facts():

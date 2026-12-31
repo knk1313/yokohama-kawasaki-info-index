@@ -110,7 +110,7 @@ describe("reads that fail for a moment", () => {
 
 describe("where reads are repeated", () => {
   it("is the public client only, which reads and never writes, and not on top of the library's own repeats, which skip the function calls every page is made of", () => {
-    expect(supabase).toContain("db: { retry: false }");
+    expect(supabase).toContain("db: { schema: SITE.schema as \"public\", retry: false }");
   });
 
   it("covers the function calls every page is made of, which the library itself never repeats", async () => {

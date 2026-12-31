@@ -6,6 +6,10 @@ from typing import Protocol
 
 import httpx
 
+from info_pipeline.area import current_area
+
+SCHEMA = current_area().schema_name
+
 
 def content_hash(body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
@@ -13,7 +17,8 @@ def content_hash(body: bytes) -> str:
 
 def storage_path(source_slug: str, fetched_at: datetime, digest: str, content_type: str | None) -> str:
     extension = mimetypes.guess_extension((content_type or "").split(";")[0].strip()) or ".bin"
-    return f"{source_slug}/{fetched_at:%Y/%m/%d}/{digest}{extension}"
+    folder = "" if SCHEMA == "public" else f"{SCHEMA}/"
+    return f"{folder}{source_slug}/{fetched_at:%Y/%m/%d}/{digest}{extension}"
 
 
 class RawStore(Protocol):

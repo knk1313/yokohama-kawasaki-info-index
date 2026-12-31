@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { Breadcrumb, SourceAttribution } from "@/components";
-import { PARK_MAP_LABEL, PARK_MAP_PATH, chosenWard, parkMapHref, parksByWard, parksIn, type City, type CityParks, type Park } from "@/lib/parks/parks";
+import { PARK_MAP_LABEL, PARK_MAP_PATH, chosenWard, parkMapHref, parksByWard, type City, type CityParks, type Park } from "@/lib/parks/parks";
 import { PLACE_KINDS } from "@/lib/places";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toSources, type EntitySourceRow } from "@/lib/search/mappers";
 import type { RawParams } from "@/lib/search/params";
-import { listCities, listParkSources, listParks } from "@/lib/search/repository";
+import { listCities, listParkSources, listParks, regionCounts } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd, type Crumb } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { ParkFinder } from "./ParkFinder";
@@ -28,10 +28,20 @@ export function parkMapMetadata(count: number, ward: City | null): Metadata {
   );
 }
 
+async function parkCount(region: string): Promise<number> {
+  return (await regionCounts(region)).find(({ kind, category_slug }) => kind === "spot" && category_slug === "park")?.count ?? 0;
+}
+
+async function offeredWards() {
+  const cities = await listCities();
+  const counts = await Promise.all(cities.map(async ({ slug }) => [slug, await parkCount(slug)] as const));
+  return { cities, offered: parksByWard(new Map(counts), cities) };
+}
+
 export async function parkMapPageMetadata(searchParams: Promise<RawParams>): Promise<Metadata> {
-  const [parks, params] = await Promise.all([listParks(), searchParams]);
-  const ward = chosenWard(parks, params);
-  return parkMapMetadata(ward ? parksIn(parks, ward.slug).length : parks.length, ward);
+  const [{ cities, offered }, params, everywhere] = await Promise.all([offeredWards(), searchParams, parkCount("")]);
+  const ward = chosenWard(offered, cities, params);
+  return parkMapMetadata(ward?.count ?? everywhere, ward);
 }
 
 function ParkMapHead({ ward }: { ward: City | null }) {
@@ -60,16 +70,22 @@ export function ParkMapContent({ ward, parks, sources }: { ward: City; parks: re
   );
 }
 
+const wardLinks = (cities: readonly CityParks[]) =>
+  cities.flatMap((city) => city.wards.map((ward) => ({ href: parkMapHref(ward.slug), label: `${ward.name}（${ward.count}件）` })));
+
 export function ParkWards({ cities }: { cities: readonly CityParks[] }) {
+  const divided = cities.some((city) => city.wards.some(({ slug }) => slug !== city.slug));
   return (
     <>
       <ParkMapHead ward={null} />
       {cities.length === 0 && <EmptyState>公園はまだありません。</EmptyState>}
-      {cities.map((city) => (
-        <PageSection key={city.slug} heading={`${city.name}（${city.count}件）`}>
-          <LinkList links={city.wards.map((ward) => ({ href: parkMapHref(ward.slug), label: `${ward.name}（${ward.count}件）` }))} />
-        </PageSection>
-      ))}
+      {divided
+        ? cities.map((city) => (
+            <PageSection key={city.slug} heading={`${city.name}（${city.count}件）`}>
+              <LinkList links={wardLinks([city])} />
+            </PageSection>
+          ))
+        : cities.length > 0 && <LinkList links={wardLinks(cities)} />}
     </>
   );
 }
@@ -78,14 +94,15 @@ async function CachedParkMap({ ward }: { ward: City | null }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
-  const parks = await listParks();
-  if (!ward) return <ParkWards cities={parksByWard(parks, await listCities())} />;
-  return <ParkMapContent ward={ward} parks={parksIn(parks, ward.slug)} sources={await listParkSources(ward.slug)} />;
+  if (!ward) return <ParkWards cities={(await offeredWards()).offered} />;
+  const [parks, sources] = await Promise.all([listParks(ward.slug), listParkSources(ward.slug)]);
+  return <ParkMapContent ward={ward} parks={parks} sources={sources} />;
 }
 
 async function ChosenParkMap({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const params = await searchParams;
-  return <CachedParkMap ward={chosenWard(await listParks(), params)} />;
+  const [{ cities, offered }, params] = await Promise.all([offeredWards(), searchParams]);
+  const ward = chosenWard(offered, cities, params);
+  return <CachedParkMap ward={ward && { slug: ward.slug, name: ward.name }} />;
 }
 
 export function ParkMapPage({ searchParams }: { searchParams: Promise<RawParams> }) {

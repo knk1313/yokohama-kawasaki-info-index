@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chosenWard, filterParks, parkMapHref, parksByWard, parksIn, toParks, type ParkRow } from "./parks";
+import { chosenWard, filterParks, parkMapHref, parksByWard, toParks, type ParkRow } from "./parks";
 
 const cities = {
   naka: { slug: "yokohama-naka", name: "横浜市中区", sort_order: 10 },
@@ -62,7 +62,7 @@ describe("filterParks", () => {
   });
 
   it("can end with none", () => {
-    expect(filterParks(parksIn(parks, "kawasaki-nakahara"), ["free"])).toEqual([]);
+    expect(filterParks(parks.filter((park) => park.city?.slug === "kawasaki-nakahara"), ["free"])).toEqual([]);
     expect(filterParks([], [])).toEqual([]);
   });
 });
@@ -78,20 +78,27 @@ describe("parks by ward", () => {
     { slug: "kawasaki-nakahara", name: "川崎市中原区", parent: kawasaki },
   ];
 
-  it("counts the parks of each ward under its city, and leaves out a ward without a park", () => {
-    expect(parksByWard(parks, known)).toEqual([
+  const offered = parksByWard(new Map([["yokohama", 3], ["yokohama-naka", 3], ["kawasaki", 1], ["kawasaki-nakahara", 1]]), known);
+
+  it("takes the counts of the regions, which are ready for every page, and not the 4,000 parks themselves, and leaves out a ward without a park", () => {
+    expect(offered).toEqual([
       { slug: "yokohama", name: "横浜市", count: 3, wards: [{ slug: "yokohama-naka", name: "中区", count: 3 }] },
       { slug: "kawasaki", name: "川崎市", count: 1, wards: [{ slug: "kawasaki-nakahara", name: "中原区", count: 1 }] },
     ]);
   });
 
   it("offers the parks of which only the city is known under the name of the city, and leaves out a city without a park", () => {
-    const unsorted = toParks([row("a", {}, { cities: { ...yokohama, sort_order: 1 } })]);
-    expect(parksByWard(unsorted, known)).toEqual([{ slug: "yokohama", name: "横浜市", count: 1, wards: [{ slug: "yokohama", name: "横浜市", count: 1 }] }]);
+    expect(parksByWard(new Map([["yokohama", 1]]), known)).toEqual([{ slug: "yokohama", name: "横浜市", count: 1, wards: [{ slug: "yokohama", name: "横浜市", count: 1 }] }]);
+    expect(parksByWard(new Map([["yokohama", 5], ["yokohama-naka", 3]]), known)[0].wards.map(({ slug, count }) => [slug, count])).toEqual([["yokohama", 2], ["yokohama-naka", 3]]);
   });
 
-  it("gives the parks of one ward alone", () => {
-    expect(names(parksIn(parks, "yokohama-naka"))).toEqual(["all", "play", "unknown"]);
+  it("chooses the ward named in the address by its full name, the first when it names two", () => {
+    expect(chosenWard(offered, known, { city: "yokohama-naka" })).toEqual({ slug: "yokohama-naka", name: "横浜市中区", count: 3 });
+    expect(chosenWard(offered, known, { city: ["kawasaki-nakahara", "yokohama-naka"] })?.slug).toBe("kawasaki-nakahara");
+  });
+
+  it("chooses no ward when the address names none or one without a park", () => {
+    for (const params of [{}, { city: "" }, { city: "yokohama-sakae" }, { city: "yokohama" }, { utm_source: "x" }]) expect(chosenWard(offered, known, params)).toBeNull();
   });
 });
 
@@ -99,11 +106,5 @@ describe("the address of the map", () => {
   it("names the ward whose parks it shows", () => {
     expect(parkMapHref()).toBe("/spots/map");
     expect(parkMapHref("yokohama-naka")).toBe("/spots/map?city=yokohama-naka");
-    expect(chosenWard(parks, { city: "yokohama-naka" })).toEqual({ slug: "yokohama-naka", name: "横浜市中区" });
-    expect(chosenWard(parks, { city: ["kawasaki-nakahara", "yokohama-naka"] })?.slug).toBe("kawasaki-nakahara");
-  });
-
-  it("chooses no ward when it names none or one without a park", () => {
-    for (const params of [{}, { city: "" }, { city: "yokohama-sakae" }, { utm_source: "x" }]) expect(chosenWard(parks, params)).toBeNull();
   });
 });

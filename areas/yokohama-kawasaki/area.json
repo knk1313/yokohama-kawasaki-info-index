@@ -1,0 +1,73 @@
+{
+  "name": "横浜・川崎について",
+  "url": "https://yokohama-kawasaki-about.com",
+  "prefecture": "神奈川県",
+  "schema": "public",
+  "dailyImport": true,
+  "bounds": { "south": 35.29, "north": 35.66, "west": 139.44, "east": 139.85 },
+  "words": {
+    "around": "横浜・川崎",
+    "covered": "横浜市と川崎市",
+    "region": "区",
+    "homeHeading": ["横浜・川崎の", "イベント・", "公共施設・", "公園を探す"],
+    "description": "横浜市と川崎市のイベント、図書館や地区センター、市民館などの公共施設、公園を、区ごとに、出典と最終確認日時つきで探せます。",
+    "regionGroupsNote": "横浜市の18区と川崎市の7区ごとに、イベント、公共施設、公園をまとめています。",
+    "noEventsNote": "0件の区の催しは、まだ集めていません。",
+    "facilityKinds": "図書館、市民館、地区センター、スポーツセンター、文化施設",
+    "facilityExamples": "図書館や市民館などの公共施設",
+    "shareImage": ["横浜市と川崎市の", "イベント・公共施設・公園"]
+  },
+  "filters": {
+    "facility": {
+      "amenities": ["parking", "food_allowed"],
+      "fee": false
+    },
+    "spot": {
+      "amenities": ["playground", "sandbox", "parking"],
+      "fee": false
+    }
+  },
+  "eventSteps": [1, 10, 20, 50],
+  "tileColumns": 5,
+  "cities": [
+    {
+      "slug": "yokohama",
+      "name": "横浜市",
+      "code": "14100",
+      "wards": [
+        { "slug": "yokohama-tsurumi", "name": "鶴見区", "code": "14101", "tile": { "row": 1, "col": 5, "rows": 2 } },
+        { "slug": "yokohama-kanagawa", "name": "神奈川区", "code": "14102", "tile": { "label": "神奈|川区", "row": 2, "col": 4 } },
+        { "slug": "yokohama-nishi", "name": "西区", "code": "14103", "tile": { "row": 3, "col": 4 } },
+        { "slug": "yokohama-naka", "name": "中区", "code": "14104", "tile": { "row": 3, "col": 5 } },
+        { "slug": "yokohama-minami", "name": "南区", "code": "14105", "tile": { "row": 4, "col": 3, "cols": 2 } },
+        { "slug": "yokohama-hodogaya", "name": "保土ケ谷区", "code": "14106", "tile": { "label": "保土|ケ谷区", "row": 3, "col": 3 } },
+        { "slug": "yokohama-isogo", "name": "磯子区", "code": "14107", "tile": { "row": 5, "col": 4 } },
+        { "slug": "yokohama-kanazawa", "name": "金沢区", "code": "14108", "tile": { "row": 6, "col": 4 } },
+        { "slug": "yokohama-kohoku", "name": "港北区", "code": "14109", "tile": { "row": 1, "col": 4 } },
+        { "slug": "yokohama-totsuka", "name": "戸塚区", "code": "14110", "tile": { "row": 4, "col": 2, "rows": 2 } },
+        { "slug": "yokohama-konan", "name": "港南区", "code": "14111", "tile": { "row": 5, "col": 3 } },
+        { "slug": "yokohama-asahi", "name": "旭区", "code": "14112", "tile": { "row": 3, "col": 2 } },
+        { "slug": "yokohama-midori", "name": "緑区", "code": "14113", "tile": { "row": 2, "col": 2, "cols": 2 } },
+        { "slug": "yokohama-seya", "name": "瀬谷区", "code": "14114", "tile": { "row": 3, "col": 1 } },
+        { "slug": "yokohama-sakae", "name": "栄区", "code": "14115", "tile": { "row": 6, "col": 3 } },
+        { "slug": "yokohama-izumi", "name": "泉区", "code": "14116", "tile": { "row": 4, "col": 1 } },
+        { "slug": "yokohama-aoba", "name": "青葉区", "code": "14117", "tile": { "row": 1, "col": 2 } },
+        { "slug": "yokohama-tsuzuki", "name": "都筑区", "code": "14118", "tile": { "row": 1, "col": 3 } }
+      ]
+    },
+    {
+      "slug": "kawasaki",
+      "name": "川崎市",
+      "code": "14130",
+      "wards": [
+        { "slug": "kawasaki-kawasaki", "name": "川崎区", "code": "14131", "tile": { "row": 3, "col": 5 } },
+        { "slug": "kawasaki-saiwai", "name": "幸区", "code": "14132", "tile": { "row": 3, "col": 4 } },
+        { "slug": "kawasaki-nakahara", "name": "中原区", "code": "14133", "tile": { "row": 2, "col": 4 } },
+        { "slug": "kawasaki-takatsu", "name": "高津区", "code": "14134", "tile": { "row": 2, "col": 3 } },
+        { "slug": "kawasaki-tama", "name": "多摩区", "code": "14135", "tile": { "row": 1, "col": 2 } },
+        { "slug": "kawasaki-miyamae", "name": "宮前区", "code": "14136", "tile": { "row": 2, "col": 2 } },
+        { "slug": "kawasaki-asao", "name": "麻生区", "code": "14137", "tile": { "row": 1, "col": 1 } }
+      ]
+    }
+  ]
+}

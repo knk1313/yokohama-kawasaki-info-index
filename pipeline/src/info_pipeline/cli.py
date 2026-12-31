@@ -7,11 +7,15 @@ import httpx
 
 from info_pipeline.adapters.base import Adapter
 from info_pipeline.address_points import load_address_points
+from info_pipeline.area import AREAS, current_area
+from info_pipeline.area_new import area_facts, create_area
+from info_pipeline.area_schema import migrate
+from info_pipeline.area_schema import seed as seed_area
+from info_pipeline.area_seed import seed_path, seed_sql
 from info_pipeline.clock import japan_today, utcnow
 from info_pipeline.config import load_settings, site_url, user_agent
 from info_pipeline.db import Repository, connect
 from info_pipeline.http import PoliteFetcher
-from info_pipeline.registry import ADAPTERS
 from info_pipeline.runner import (
     Runner,
     RunSummary,
@@ -25,6 +29,18 @@ from info_pipeline.runner import (
 )
 from info_pipeline.source_check import check_source
 from info_pipeline.storage import SupabaseStore
+
+
+def _sources() -> dict[str, Adapter]:
+    from info_pipeline.registry import ADAPTERS
+
+    return ADAPTERS
+
+
+def _source(slug: str) -> str:
+    if slug not in _sources():
+        raise argparse.ArgumentTypeError(f"知らない情報源です: {slug}（ある情報源: {', '.join(sorted(_sources()))}）")
+    return slug
 
 
 def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: list[str]) -> list:
@@ -53,7 +69,8 @@ def _print_check(adapter: Adapter, fetcher: PoliteFetcher, show_all: bool) -> bo
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="pipeline", description="横浜・川崎について: 情報源の取得と取り込み")
+    area = current_area()
+    parser = argparse.ArgumentParser(prog="pipeline", description=f"{area.name}: 情報源の取得と取り込み")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources", help="登録済みのアダプターを一覧する")
     sub.add_parser(
@@ -67,18 +84,34 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("classify-events", help=classify_help, description=classify_help)
     locate_help = "位置のない場所に、住所から求めたおおよその位置を付ける"
     locate = sub.add_parser("locate-places", help=locate_help, description=locate_help)
-    locate.add_argument("--points", type=Path, required=True, help="国土交通省の街区レベル位置参照情報（神奈川県）")
+    locate.add_argument(
+        "--points", type=Path, required=True, help=f"国土交通省の街区レベル位置参照情報（{area.prefecture}）"
+    )
+    new_help = "新しい地域の設定、初期データ、情報源の一覧のひな形を作る。データベースにも鍵にも触れない"
+    new = sub.add_parser("area-new", help=new_help, description=new_help)
+    new.add_argument("id", help="地域のID（英小文字とハイフン。フォルダとスキーマの名前になる）")
+    new.add_argument("--around", required=True, help="サイトで使う地域の呼び名（例: あおぞら周辺）")
+    new.add_argument("--prefecture", required=True, help="県の名前（例: 青空県）")
+    new.add_argument("--bounds", required=True, metavar="南,北,西,東", help="地域を囲む緯度と経度")
+    new.add_argument("--city", action="append", required=True, metavar="ID=名前:コード", help="市町村（くり返す）")
+    ward_help = "区（IDは「市のID-」で始まる）"
+    new.add_argument("--ward", action="append", default=[], metavar="ID=名前:コード", help=ward_help)
+    seed_help = "地域の設定（area.json）から、市と区の初期データのSQLを作る。データベースにも鍵にも触れない"
+    seed = sub.add_parser("area-seed", help=seed_help, description=seed_help)
+    seed.add_argument("--write", action="store_true", help="画面に出す代わりに、地域のフォルダの seed.sql に書く")
+    schema_help = "地域のスキーマの表をマイグレーションに合わせ、カテゴリと、市と区の行を入れる。何度動かしてもよい"
+    sub.add_parser("area-db", help=schema_help, description=schema_help)
     prune_help = "中身が変わらなかった古い取得の記録を消す"
     sub.add_parser("prune-documents", help=prune_help, description=prune_help)
     check_help = "情報源を読み、件数と例を出す。データベースにも鍵にも触れない"
     check = sub.add_parser("check", help=check_help, description=check_help)
     checked = check.add_mutually_exclusive_group(required=True)
-    checked.add_argument("--source", choices=sorted(ADAPTERS))
+    checked.add_argument("--source", type=_source, metavar="SOURCE", help="情報源のID（一覧は pipeline sources）")
     checked.add_argument("--all", action="store_true")
     check.add_argument("--show-all", action="store_true", help="例の代わりに、読み取ったレコードを全部出す")
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
-    target.add_argument("--source", choices=sorted(ADAPTERS))
+    target.add_argument("--source", type=_source, metavar="SOURCE", help="情報源のID（一覧は pipeline sources）")
     target.add_argument("--all", action="store_true")
     run.add_argument("--force", action="store_true", help="取得の間隔を待たず、中身が前回と同じでも抽出し直す")
     run.add_argument(
@@ -92,19 +125,39 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
+    if args.command == "area-new":
+        facts = area_facts(args.id, args.around, args.prefecture, args.bounds, args.city, args.ward)
+        for path in create_area(args.id, facts):
+            print(path.relative_to(AREAS.parent))
+        return 0
+
+    if args.command == "area-seed":
+        if args.write:
+            seed_path(area).write_text(seed_sql(area), encoding="utf-8")
+        else:
+            sys.stdout.write(seed_sql(area))
+        return 0
+
     if args.command == "sources":
-        for slug, adapter in sorted(ADAPTERS.items()):
+        for slug, adapter in sorted(_sources().items()):
             print(f"{slug}\t{adapter.spec.name}")
         return 0
 
     if args.command == "check":
-        chosen = select_adapters(ADAPTERS, args.all, args.source, [])
+        chosen = select_adapters(_sources(), args.all, args.source, [])
         with httpx.Client(timeout=60) as client:
             fetcher = PoliteFetcher(client=client, user_agent=user_agent(site_url()))
             passed = [_print_check(adapter, fetcher, args.show_all) for adapter in chosen]
         return 0 if all(passed) else 1
 
     settings = load_settings()
+    if args.command == "area-db":
+        with connect(settings.database_url) as conn:
+            added = [] if area.schema_name == "public" else migrate(conn, area)
+            seed_area(conn, area)
+        print(f"{area.name}: マイグレーションを{len(added)}件流し、カテゴリと、市と区の行を入れた")
+        return 0
+
     if args.command == "dedupe":
         with connect(settings.database_url) as conn:
             added = scan_duplicates(Repository(conn))
@@ -140,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"イベントを{classified}件、名前と対象者からカテゴリに分けた")
         return 0
 
-    selected = select_adapters(ADAPTERS, args.all, args.source, args.exclude)
+    selected = select_adapters(_sources(), args.all, args.source, args.exclude)
     with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
         runner = Runner(
             repo=Repository(conn),

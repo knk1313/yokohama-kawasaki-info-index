@@ -18,7 +18,17 @@ from info_pipeline.event_status import status_in_title, without_status
 from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import CITIES, WARDS, ward_slug
 from info_pipeline.records import EventRecord, Occurrence, Record, in_region
-from info_pipeline.texts import FLOORS, NOT_LISTED, clean_address, event_name, fee_of, nfkc, one_line, said_audiences
+from info_pipeline.texts import (
+    CONTACT,
+    FLOORS,
+    NOT_LISTED,
+    clean_address,
+    event_name,
+    fee_of,
+    nfkc,
+    one_line,
+    said_audiences,
+)
 
 API = "https://eventapp.city.kawasaki.jp/data/api/v1/events"
 ABOUT = "https://www.city.kawasaki.jp/170/page/0000111012.html"
@@ -40,9 +50,6 @@ STATE_NOTES = re.compile(rf"[【\[(<]{_STATE}[】\])>]|[※☆★◎●→]{_STA
 CLOSED_FOR_ENTRY = re.compile("申込(?:み|受付)?(?:は|を)?終了")
 FORMS = re.compile(r"forms\.(?:gle|cloud\.microsoft|office\.com)|docs\.google\.com/forms|logoform\.jp|qrqrq\.com")
 CENTER = re.compile(r"[^\s【】「」『』]+?こども文化センター")
-CONTACT = re.compile(
-    r"[\w.+-]+@[\w-]+\.\w|(?<!\d)0\d{1,4}[-‐－ー(（]\d{1,4}[-‐－ー)）]\d{3,4}(?!\d)|(?<!\d)0\d{9,10}(?!\d)"
-)
 WARD_BOUNDS = {
     "kawasaki-kawasaki": (35.47, 35.56, 139.67, 139.82),
     "kawasaki-saiwai": (35.52, 35.57, 139.64, 139.72),

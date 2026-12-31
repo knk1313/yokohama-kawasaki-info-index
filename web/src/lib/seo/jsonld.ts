@@ -117,6 +117,8 @@ const PLACE_TYPES: Record<string, string> = {
   tourist: "TouristAttraction",
   viewpoint: "TouristAttraction",
   museum: "Museum",
+  coworking: "LocalBusiness",
+  "study-room": "CivicStructure",
 };
 
 export interface PlaceLdInput {

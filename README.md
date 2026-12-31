@@ -4,6 +4,8 @@
 
 https://yokohama-kawasaki-about.com で公開している。
 
+同じコードで、ほかの地域のサイトも立てられる。地域の設定は`areas/`に置き、足し方は[docs/new-area.md](docs/new-area.md)に書く。
+
 ## 手元で動かす
 
 Docker、[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)、Node.js 26、[uv](https://docs.astral.sh/uv/)（Pythonの環境を管理する道具）を使う。
@@ -31,6 +33,7 @@ Docker、[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/g
 | `web/` | 公開ページと管理画面 | Next.js、TypeScript、素のCSS |
 | `pipeline/` | 情報源の取得、変換、照合 | Python 3.13、httpx、BeautifulSoup |
 | `supabase/` | テーブルの定義、初期データ、DBのテスト | PostgreSQL、PostGIS、PGroonga |
+| `areas/` | 地域ごとの設定、画像、市と区の初期データ | JSON、SQL |
 | `docs/` | 設計の文書 | [docs/README.md](docs/README.md)が索引 |
 
 ## データの出典

@@ -77,7 +77,7 @@ describe("what is on each day", () => {
     expect(calendarDays(events, NOW).find((d) => d.date === "2027-01-10")!.entries.map((e) => e.times)).toEqual([["10:00〜"], []]);
   });
 
-  it("shows only the period for an event over several days, since a day of the calendar has no room for the hours too, and the page of the event has them", () => {
+  it("shows only the period for an event over several days, since a day of the calendar has no room for the hours too, and those may belong to the first and last day only", () => {
     expect(calendarDays([event("a", [slot("2027-01-22", "2027-01-26", "10:00:00", "18:00:00")])], NOW).find((d) => d.date === "2027-01-23")!.entries[0].times).toEqual(["1/22〜1/26"]);
   });
 
