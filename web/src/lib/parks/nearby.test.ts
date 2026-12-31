@@ -39,7 +39,7 @@ describe("the position of the place itself", () => {
 
   it("is read only for public places, and apart from get_entity, which keeps positions worked out from an address out of the structured data", () => {
     const body = repository.slice(repository.indexOf("export async function placePosition("));
-    expect(body.slice(0, body.indexOf("\n}\n"))).toMatch(/"use cache: remote";\n {2}publicCache\(\);[\s\S]*\.in\("entities\.status", \["published", "stale"\]\)/);
+    expect(body.slice(0, body.indexOf("\n}\n"))).toMatch(/"use cache";\n {2}publicCache\(\);[\s\S]*\.in\("entities\.status", \["published", "stale"\]\)/);
   });
 });
 

@@ -30,8 +30,8 @@ import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
 import { isThinPlace, orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources, type PlaceRow } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, hasRecords, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds, untilTomorrow } from "@/lib/search/cache";
+import { closuresReadable, getEntity, hasRecords, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, parksById, placePosition, placesOfWard, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { openWeek } from "@/lib/open-hours";
@@ -155,7 +155,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
 
 export async function placeDetailMetadata(config: PlaceKindConfig, params: Promise<{ id: string }>): Promise<Metadata> {
   const { id } = await params;
-  return cachedPlaceMetadata(config.kind, id);
+  return cachedPlaceMetadata(config.kind, await getEntity(id));
 }
 
 export async function placeStaticParams(kind: string): Promise<{ id: string }[]> {
@@ -197,13 +197,13 @@ async function applicationDeskLink(entity: EntityDetail): Promise<(ApplicationDe
   return href ? { ...desk, href } : null;
 }
 
-async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): Promise<Metadata> {
+async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], entity: EntityDetail | null): Promise<Metadata> {
   "use cache";
-  cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
   const config = PLACE_KINDS[kind];
-  const entity = await getEntity(id);
-  if (!entity || entity.kind !== config.kind || !entity.place) {
+  const found = entity?.kind === config.kind && entity.place !== null;
+  cacheLife(found ? untilTomorrow(new Date()) : PUBLIC_CACHE_LIFE);
+  if (!entity?.place || !found) {
     return { title: title(`${config.label}が見つかりません`), robots: { index: false } };
   }
   const facts = describedFacts(entity, entity.place);
@@ -222,7 +222,7 @@ export function PlaceDetailPage({ config, params }: { config: PlaceKindConfig; p
 
 async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <CachedPlaceDetail kind={config.kind} id={id} />;
+  return <CachedPlaceDetail kind={config.kind} entity={await getEntity(id)} />;
 }
 
 async function knownPosition(id: string, { latitude, longitude }: NonNullable<EntityDetail["place"]>): Promise<PlacePosition | null> {
@@ -233,37 +233,34 @@ async function knownPosition(id: string, { latitude, longitude }: NonNullable<En
 async function loadCompound(entity: EntityDetail): Promise<Compound<PlaceRow, Park> | null> {
   if (!entity.city || !parkNameOf(entity.name)) return null;
   const [sports, parks] = await Promise.all([
-    searchPlaces("facility", { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: ["sports"] }, RELATED_CANDIDATES),
-    listParks(),
+    placesOfWard("facility", entity.city.slug, "sports", RELATED_CANDIDATES),
+    listParks(entity.city.slug),
   ]);
-  return compoundOf({ id: entity.public_id, name: entity.name, city: entity.city.slug }, sports.items, parks);
+  return compoundOf({ id: entity.public_id, name: entity.name, city: entity.city.slug }, sports, parks);
 }
 
-async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; id: string }) {
+async function CachedPlaceDetail({ kind, entity }: { kind: PlaceKindConfig["kind"]; entity: EntityDetail | null }) {
   "use cache";
-  cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
   const config = PLACE_KINDS[kind];
-  const entity = await getEntity(id);
-  if (!entity || entity.kind !== config.kind || !entity.place) notFound();
+  if (!entity || entity.kind !== config.kind || !entity.place) {
+    cacheLife(PUBLIC_CACHE_LIFE);
+    notFound();
+  }
   const now = new Date().toISOString();
   const place = entity.place;
   const [events, parks, position, nearby, compound] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
     nearbyPlaces(entity.public_id, "park"),
     knownPosition(entity.public_id, place),
-    entity.city
-      ? searchPlaces(
-          config.kind,
-          { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: entity.category ? [entity.category.slug] : [] },
-          RELATED_CANDIDATES,
-        )
-      : Promise.resolve(null),
+    entity.city ? placesOfWard(config.kind, entity.city.slug, entity.category?.slug, RELATED_CANDIDATES) : [],
     loadCompound(entity),
   ]);
+  const changesOnlyWithTheDay = events.items.length === 0 && (await closuresReadable());
+  cacheLife(changesOnlyWithTheDay ? untilTomorrow(new Date(now)) : PUBLIC_CACHE_LIFE);
   const inCompound = new Set([...(compound?.parks ?? []).map((park) => park.id), ...(compound?.facilities ?? []).map((row) => row.public_id)]);
-  const pins = position && parks.length > 0 ? nearbyPins(parks, await listParks()) : [];
-  const related = relatedRows((nearby?.items ?? []).filter((row) => !inCompound.has(row.public_id)), entity.public_id);
+  const pins = position && parks.length > 0 ? nearbyPins(parks, await parksById(parks.map((park) => park.public_id))) : [];
+  const related = relatedRows(nearby.filter((row) => !inCompound.has(row.public_id)), entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;

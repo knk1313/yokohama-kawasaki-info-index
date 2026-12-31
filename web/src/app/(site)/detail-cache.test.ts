@@ -12,17 +12,35 @@ function section(source: string, from: string, to: string): string {
 
 describe("detail pages served whole from the cache", () => {
   it("renders the detail and its metadata in cached scopes tagged as public data, so a finished page can be kept and sent as is", () => {
-    for (const [source, names] of [
-      [event, ["async function CachedEventDetail", "async function cachedEventMetadata"]],
-      [places, ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"]],
+    for (const [source, names, life] of [
+      [event, ["async function CachedEventDetail", "async function cachedEventMetadata"], "cacheLife(PUBLIC_CACHE_LIFE);"],
+      [places, ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"], "untilTomorrow("],
     ] as const) {
       for (const name of names) {
         const code = section(source, name, "\n}\n");
         expect(code, name).toContain('"use cache";');
-        expect(code, name).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+        expect(code, name).toContain(life);
         expect(code, name).toContain("cacheTag(PUBLIC_DATA_TAG);");
       }
     }
+  });
+
+  it("keeps the page of a place until the day ends, since crawlers come back for thousands of parks and each drawing uses the free computing time, but not while it lists events, whose 開催中 and 終了 turn with the hour", () => {
+    const code = section(places, "async function CachedPlaceDetail", "\n}\n");
+    expect(code).toContain("const changesOnlyWithTheDay = events.items.length === 0 && (await closuresReadable());");
+    expect(code).toContain("cacheLife(changesOnlyWithTheDay ? untilTomorrow(new Date(now)) : PUBLIC_CACHE_LIFE);");
+  });
+
+  it("draws the page of a place from the record it is given, read from the cache that all servers share, so what the admin corrected shows at once and an older copy in the memory of another server is not used until midnight", () => {
+    for (const name of ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"]) {
+      expect(section(places, name, "\n}\n"), name).toMatch(/entity: EntityDetail \| null/);
+      expect(section(places, name, "\n}\n"), name).not.toContain("getEntity(");
+    }
+  });
+
+  it("asks again within minutes for a place that was not found, so one published today does not stay missing until midnight", () => {
+    expect(section(places, "async function CachedPlaceDetail", "\n}\n")).toContain("cacheLife(PUBLIC_CACHE_LIFE);\n    notFound();");
+    expect(section(places, "async function cachedPlaceMetadata", "\n}\n")).toContain("cacheLife(found ? untilTomorrow(new Date()) : PUBLIC_CACHE_LIFE);");
   });
 
   it("does not wait for the request to start, which would make every visit render again", () => {

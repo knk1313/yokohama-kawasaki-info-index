@@ -88,7 +88,9 @@ describe("park map page", () => {
   });
 
   it("reads only parks that are public, and only parks: museums and sights lack playgrounds and sandboxes, so the filters would hide them for no reason", () => {
-    expect(repository).toContain('.in("entities.status", ["published", "stale"])\n        .eq("entities.kind", "spot")\n        .eq("entities.categories.slug", "park")');
+    expect(repository).toContain('.in("entities.status", ["published", "stale"])\n    .eq("entities.kind", "spot")\n    .eq("entities.categories.slug", "park")');
+    expect(repository.match(/rowsOf<ParkRow>\("places", publicParks\(/g)).toHaveLength(2);
+    expect(repository.match(/rowsOf<ParkRow>/g)).toHaveLength(2);
   });
 
   it("is linked with the ward chosen from the page of a ward that has a park, and not from an area or a whole city, which the list cannot choose", () => {

@@ -42,7 +42,7 @@ describe("the places of the same park on a detail page", () => {
   it("cost a read only for a place whose name tells its park, and share that read among all places of the city", () => {
     const load = pages.slice(pages.indexOf("async function loadCompound"), pages.indexOf("async function CachedPlaceDetail"));
     expect(load).toContain("if (!entity.city || !parkNameOf(entity.name)) return null;");
-    expect(load).toContain('{ ...parsePlaceQuery({}), cities: [entity.city.slug], categories: ["sports"] }, RELATED_CANDIDATES');
-    expect(load).toContain("listParks()");
+    expect(load).toContain('placesOfWard("facility", entity.city.slug, "sports", RELATED_CANDIDATES)');
+    expect(load).toContain("listParks(entity.city.slug)");
   });
 });
