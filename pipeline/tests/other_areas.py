@@ -26,7 +26,9 @@ FLAT_FACTS = FACTS | {
     ],
 }
 FLAT = Area.model_validate({"id": "lakeside", **FLAT_FACTS})
-MIXED = Area.model_validate({"id": "mixed", **FACTS, "cities": [*FACTS["cities"], _flat("zushi", "逗子市", "14208", 1)]})
+MIXED = Area.model_validate(
+    {"id": "mixed", **FACTS, "cities": [*FACTS["cities"], _flat("zushi", "逗子市", "14208", 1)]}
+)
 
 
 def save(area_id: str, facts: dict, areas: Path) -> None:

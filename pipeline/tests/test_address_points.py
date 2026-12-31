@@ -3,6 +3,8 @@ import io
 import pytest
 
 from info_pipeline.address_points import load_address_points
+from info_pipeline.municipalities import Municipalities
+from tests.other_areas import FLAT
 
 HEADER = (
     "都道府県名,市区町村名,大字・丁目名,小字・通称名,街区符号・地番,座標系番号,Ｘ座標,Ｙ座標,緯度,経度,"
@@ -121,3 +123,21 @@ def test_a_file_tells_which_wards_it_covers_and_one_without_any_of_them_is_refus
 def test_a_file_in_another_layout_is_refused():
     with pytest.raises(ValueError):
         load_address_points(io.StringIO("緯度,経度\n35,139"))
+
+
+def test_in_an_area_without_wards_the_lots_are_kept_by_city_and_the_county_may_be_left_out_of_the_address():
+    rows = [
+        lot("つくば市", "研究学園一丁目", "1", 36.08, 140.07),
+        lot("稲敷郡阿見町", "中央一丁目", "1", 36.03, 140.21),
+        lot("土浦市", "大和町", "9", 36.07, 140.20),
+    ]
+    found = load_address_points(io.StringIO("\n".join([HEADER, *rows])), Municipalities(FLAT))
+    assert found.locate("茨城県つくば市研究学園1-1-1") == (36.08, 140.07)
+    assert found.locate("茨城県稲敷郡阿見町中央1-1-1") == found.locate("阿見町中央1-1-1") == (36.03, 140.21)
+    assert found.covers("茨城県つくば市")
+    assert not found.covers("茨城県土浦市大和町9-1")
+
+
+def test_stops_when_the_file_of_another_prefecture_was_given():
+    with pytest.raises(ValueError, match="対象の地域の行がない"):
+        points(lot("つくば市", "研究学園一丁目", "1", 36.08, 140.07))

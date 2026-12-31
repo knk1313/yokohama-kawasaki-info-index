@@ -1,9 +1,10 @@
 import os
 from dataclasses import dataclass
 
+from info_pipeline.area import current_area
 from info_pipeline.database_url import with_encoded_password
 
-SITE = "https://yokohama-kawasaki-about.com"
+AREA = current_area()
 
 
 @dataclass(frozen=True)
@@ -30,11 +31,11 @@ def _optional(name: str, default: str) -> str:
 
 
 def user_agent(site: str) -> str:
-    return f"yokohama-kawasaki-bot/0.1 (+{site})"
+    return f"{AREA.id}-bot/0.1 (+{site})"
 
 
 def site_url() -> str:
-    return _optional("SITE_URL", SITE).rstrip("/")
+    return _optional("SITE_URL", AREA.url).rstrip("/")
 
 
 def load_settings() -> Settings:

@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from info_pipeline.area import current_area
+
 AmenityValue = Literal["yes", "no", "unknown"]
 PlaceKind = Literal["facility", "spot"]
 AMENITIES = (
@@ -17,14 +19,11 @@ AMENITIES = (
     "sandbox",
 )
 
-REGION_LATITUDE = (35.29, 35.66)
-REGION_LONGITUDE = (139.44, 139.85)
+BOUNDS = current_area().bounds
 
 
 def in_region(latitude: float, longitude: float) -> bool:
-    return (
-        REGION_LATITUDE[0] <= latitude <= REGION_LATITUDE[1] and REGION_LONGITUDE[0] <= longitude <= REGION_LONGITUDE[1]
-    )
+    return BOUNDS.south <= latitude <= BOUNDS.north and BOUNDS.west <= longitude <= BOUNDS.east
 
 
 class Occurrence(BaseModel):

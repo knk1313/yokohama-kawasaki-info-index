@@ -1,6 +1,10 @@
 import re
 import unicodedata
 
+from info_pipeline.area import current_area
+
+PREFECTURE = current_area().prefecture
+
 
 def nfkc(text: str) -> str:
     return unicodedata.normalize("NFKC", text)
@@ -29,7 +33,7 @@ KANJI = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6",
 
 
 def clean_address(raw: str) -> str:
-    text = one_line(raw).removeprefix("神奈川県")
+    text = one_line(raw).removeprefix(PREFECTURE)
     text = re.sub(r"(?<=\d)ー(?=\d)", "-", re.sub(r"[‐‑–—−ｰ－]", "-", nfkc(text))).replace("ニ子", "二子")
     text = re.sub(r"(?<=[^\d\s]) (?=\d+-\d)", "", text, count=1)
     text = re.sub(
