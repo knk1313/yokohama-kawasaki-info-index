@@ -56,7 +56,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 
 | 種類 | 名前 |
 | --- | --- |
-| シークレット | `DATABASE_URL`（Connectの**Session pooler**の文字列。直接の接続先には、GitHubからつながらない）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（secret key） |
+| シークレット | `DATABASE_URL`（Connectの**Session pooler**の文字列。直接の接続先には、GitHubからつながらない。パスワードの記号は、そのまま入れてよい）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（secret key） |
 | 変数 | `PIPELINE_ENABLED`、`SITE_URL` |
 
 予定の時刻は日本時間の1時17分である。GitHubの都合で数時間遅れることがあるため、朝のうちに終わるように早めにしてある。
