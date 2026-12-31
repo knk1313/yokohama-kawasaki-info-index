@@ -46,6 +46,15 @@ jobs:
         run: supabase db push --db-url "$ENCODED_DATABASE_URL" --include-seed --dry-run
       - name: Apply the migrations and the first data
         run: supabase db push --db-url "$ENCODED_DATABASE_URL" --include-seed --yes
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+        working-directory: pipeline
+      - name: Bring the schema and the cities of every area up to date
+        working-directory: pipeline
+        run: |
+          for file in ../areas/*/area.json; do
+            AREA="$(basename "$(dirname "$file")")" uv run pipeline area-db
+          done
 
   import:
     needs: migrate

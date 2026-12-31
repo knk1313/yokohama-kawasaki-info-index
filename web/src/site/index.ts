@@ -8,6 +8,7 @@ export interface SiteConfig {
   defaultUrl: string;
   authRealm: string;
   prefecture: string;
+  schema: string;
   around: string;
   covered: string;
   regionWord: string;
@@ -21,13 +22,14 @@ export interface SiteConfig {
   feeFilter: Record<PlaceKind, boolean>;
 }
 
-const { id, name, prefecture, words, filters } = current as SiteFacts;
+const { id, name, prefecture, schema, words, filters } = current as SiteFacts;
 
 export const SITE: SiteConfig = {
   name,
   defaultUrl: "http://localhost:3000",
   authRealm: id,
   prefecture,
+  schema,
   around: words.around,
   covered: words.covered,
   regionWord: words.region,

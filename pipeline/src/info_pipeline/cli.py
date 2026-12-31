@@ -8,6 +8,8 @@ import httpx
 from info_pipeline.adapters.base import Adapter
 from info_pipeline.address_points import load_address_points
 from info_pipeline.area import current_area
+from info_pipeline.area_schema import migrate
+from info_pipeline.area_schema import seed as seed_area
 from info_pipeline.area_seed import seed_path, seed_sql
 from info_pipeline.clock import japan_today, utcnow
 from info_pipeline.config import load_settings, site_url, user_agent
@@ -87,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     seed_help = "地域の設定（area.json）から、市と区の初期データのSQLを作る。データベースにも鍵にも触れない"
     seed = sub.add_parser("area-seed", help=seed_help, description=seed_help)
     seed.add_argument("--write", action="store_true", help="画面に出す代わりに、地域のフォルダの seed.sql に書く")
+    schema_help = "地域のスキーマの表をマイグレーションに合わせ、カテゴリと、市と区の行を入れる。何度動かしてもよい"
+    sub.add_parser("area-db", help=schema_help, description=schema_help)
     prune_help = "中身が変わらなかった古い取得の記録を消す"
     sub.add_parser("prune-documents", help=prune_help, description=prune_help)
     check_help = "情報源を読み、件数と例を出す。データベースにも鍵にも触れない"
@@ -131,6 +135,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if all(passed) else 1
 
     settings = load_settings()
+    if args.command == "area-db":
+        with connect(settings.database_url) as conn:
+            added = [] if area.schema_name == "public" else migrate(conn, area)
+            seed_area(conn, area)
+        print(f"{area.name}: マイグレーションを{len(added)}件流し、カテゴリと、市と区の行を入れた")
+        return 0
+
     if args.command == "dedupe":
         with connect(settings.database_url) as conn:
             added = scan_duplicates(Repository(conn))
