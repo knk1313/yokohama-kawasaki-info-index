@@ -2,6 +2,7 @@ import re
 import unicodedata
 
 from info_pipeline.municipalities import CITIES
+from info_pipeline.texts import PREFECTURE
 
 SIMILARITY_THRESHOLD = 0.6
 PLACE_DISTANCE_METERS = 200
@@ -48,8 +49,7 @@ def _kanji_number(text: str) -> str:
 
 def normalize_address(address: str) -> str:
     text = re.sub(r"\s", "", unicodedata.normalize("NFKC", address)).replace("ヶ", "ケ")
-    text = re.sub(r"^神奈川県", "", text)
-    text = text.replace("大字", "")
+    text = text.removeprefix(PREFECTURE).replace("大字", "")
     text = re.sub(r"[〇一二三四五六七八九十]+", lambda m: _kanji_number(m.group()), text)
     text = re.sub(r"(\d)(丁目|番地の|番地|番|号)", r"\1-", text)
     text = re.sub(r"(\d)の(\d)", r"\1-\2", text)
@@ -91,10 +91,11 @@ KIND_OF_PLACE = re.compile(
     "(?:センター|ハウス|プラザ|ホール|会館|館)"
 )
 BOUNDARY = r"\s()\[\]「」、・/"
+MUNICIPALITIES = tuple(normalize_name(name) for name in CITIES.values())
 
 
 def _without_municipality(key: str) -> tuple[str, str] | None:
-    for municipality in CITIES.values():
+    for municipality in MUNICIPALITIES:
         if key.startswith(municipality):
             rest = key[len(municipality) :]
             if rest.startswith(("役所", "民")):

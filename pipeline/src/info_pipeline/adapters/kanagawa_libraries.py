@@ -7,6 +7,7 @@ from typing import Any
 
 from info_pipeline.adapters.base import ExtractContext, SourceSpec
 from info_pipeline.adapters.standard_facilities import (
+    COVERED,
     Row,
     area_of,
     as_json,
@@ -120,7 +121,7 @@ def library_facts(body: bytes) -> list[dict[str, Any]]:
             }
         )
     if not facts:
-        raise LookupError("図書館のCSVに、横浜市と川崎市の行がない")
+        raise LookupError(f"図書館のCSVに、{COVERED}の行がない")
     return facts
 
 
@@ -166,6 +167,6 @@ KANAGAWA_LIBRARIES = KanagawaLibrariesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="横浜市と川崎市にある図書館だけを使う。CSVの名前に日付が入るので、毎回ページから探す。電話番号は使わない",
+        notes=f"{COVERED}にある図書館だけを使う。CSVの名前に日付が入るので、毎回ページから探す。電話番号は使わない",
     )
 )

@@ -1,7 +1,7 @@
 [project]
 name = "info-pipeline"
 version = "0.1.0"
-description = "横浜・川崎について: 地域情報の取得、検証、照合"
+description = "地域情報サイト: 情報の取得、検証、照合"
 requires-python = ">=3.13"
 dependencies = [
     "beautifulsoup4>=4.15.0",

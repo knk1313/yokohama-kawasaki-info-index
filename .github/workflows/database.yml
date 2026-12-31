@@ -3,6 +3,11 @@ name: database
 on:
   workflow_dispatch:
     inputs:
+      area:
+        description: "続けて取り込む地域のID（areas/ の下のフォルダの名前）"
+        type: string
+        required: true
+        default: yokohama-kawasaki
       import:
         description: "続けて、全部の情報源を取り込む"
         type: boolean
@@ -46,4 +51,6 @@ jobs:
     needs: migrate
     if: inputs.import
     uses: ./.github/workflows/pipeline.yml
+    with:
+      area: ${{ inputs.area }}
     secrets: inherit

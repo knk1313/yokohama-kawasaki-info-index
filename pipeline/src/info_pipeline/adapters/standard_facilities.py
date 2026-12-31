@@ -8,14 +8,17 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urljoin
 
+from info_pipeline.area import current_area
 from info_pipeline.http import FetchResult
-from info_pipeline.municipalities import CITIES, ward_in
+from info_pipeline.municipalities import HERE
 from info_pipeline.records import in_region
 from info_pipeline.texts import nfkc, one_line
 from info_pipeline.web_page import read_html
 
 ENCODINGS = ("utf-8-sig", "cp932")
 Row = Mapping[str, str]
+COVERED = current_area().words.covered
+area_of = HERE.area_of
 
 
 def _label(text: str) -> str:
@@ -60,11 +63,6 @@ def position(latitude: object, longitude: object) -> tuple[float | None, float |
         return None, None
     found = float(numbers[0][0]), float(numbers[1][0])
     return found if in_region(*found) else (None, None)
-
-
-def area_of(address: str) -> str | None:
-    city = re.match(r"(?:神奈川県)?\s*(横浜市|川崎市)", nfkc(address).strip())
-    return ward_in(address) or next((slug for slug, name in CITIES.items() if city and city[1] == name), None)
 
 
 def web_page(value: str) -> str | None:
