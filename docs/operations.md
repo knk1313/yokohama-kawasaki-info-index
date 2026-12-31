@@ -2,7 +2,7 @@
 
 公開に要るもの、管理者の作り方、毎日の取り込みをまとめる。開発のコマンドは[AGENTS.md](../AGENTS.md)にある。
 
-サイトは`https://yokohama-kawasaki-about.com`で公開している。DBはSupabase、置き場所はVercelで、どちらも無料枠を使う。ドメインはVercelで買い、毎年自動で更新する。
+サイトは`https://yokohama-kawasaki-about.com`で公開している。DBはSupabase、置き場所はVercelで、どちらも無料枠を使う。ドメインはVercelで買った。自動の更新は切ってあるため、期限（2027年12月31日）の前に手で更新する。
 
 ## 最初に出すとき
 
