@@ -1,42 +1,27 @@
-import type { PlaceAmenityFilter } from "@/lib/search/params";
-import type { PlaceKind } from "@/lib/places";
 import type { SiteFacts } from "./area";
+import type { SiteConfig } from "./config";
 import current from "./current/site.json";
-
-export interface SiteConfig {
-  name: string;
-  defaultUrl: string;
-  authRealm: string;
-  prefecture: string;
-  schema: string;
-  around: string;
-  covered: string;
-  regionWord: string;
-  regionGroupsNote: string;
-  noEventsNote: string;
-  facilityKinds: string;
-  facilityExamples: string;
-  description: string;
-  homeHeading: readonly string[];
-  amenityFilters: Record<PlaceKind, readonly PlaceAmenityFilter[]>;
-  feeFilter: Record<PlaceKind, boolean>;
-}
 
 const { id, name, prefecture, schema, words, filters } = current as SiteFacts;
 
 export const SITE: SiteConfig = {
   name,
+  ownUrl: null,
   defaultUrl: "http://localhost:3000",
   authRealm: id,
   prefecture,
   schema,
   around: words.around,
   covered: words.covered,
+  calendarCovered: words.covered,
+  calendarLongHeading: "期間で載せているイベント",
   regionWord: words.region,
   regionGroupsNote: words.regionGroupsNote,
   noEventsNote: words.noEventsNote,
   facilityKinds: words.facilityKinds,
   facilityExamples: words.facilityExamples,
+  mapPages: "公共施設、公園・スポット、公園の一覧",
+  mapThings: "公園、施設",
   description: words.description,
   homeHeading: words.homeHeading,
   amenityFilters: { facility: filters.facility.amenities, spot: filters.spot.amenities },

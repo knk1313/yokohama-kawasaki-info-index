@@ -8,12 +8,12 @@ import { SITE } from "@/site";
 export { DayStrip } from "@/area/Calendar";
 
 const HEADING = `${SITE.around}のイベントカレンダー`;
-export const LONG_HEADING = "期間で載せているイベント";
+export const LONG_HEADING = SITE.calendarLongHeading;
 const BREADCRUMBS = [{ label: "ホーム", href: "/" }, { label: "イベント", href: "/events" }, { label: "カレンダー" }];
 
 export function calendarMetadata(now: Date): Metadata {
   const months = monthsLabel(now);
-  const description = `${months}に${SITE.covered}で開かれるイベントの日程。日ごとの件数と開始時刻、無料の催し、子供向けの催し。`;
+  const description = `${months}に${SITE.calendarCovered}で開かれるイベントの日程。日ごとの件数と開始時刻、無料の催し、子供向けの催し。`;
   return regionMetadata(CALENDAR_PATH, `${HEADING} ${months}`, description, true);
 }
 

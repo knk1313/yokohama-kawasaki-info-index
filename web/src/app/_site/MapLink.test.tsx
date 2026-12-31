@@ -31,6 +31,7 @@ describe("the map link beside an address", () => {
       expect(mapUrl({ name: "会場", address, city: "横浜市西区" }), address).toContain(encodeURIComponent(`会場 ${address}`));
     }
     expect(mapUrl({ name: "会場", address: "横浜市泉区中央1-1", city: "横浜市泉区" })).toContain(encodeURIComponent("会場 横浜市泉区中央1-1"));
+    expect(mapUrl({ name: "会場", address: "葉山町堀内1-1", city: "葉山町" })).toContain(encodeURIComponent("会場 葉山町堀内1-1"));
     expect(mapUrl({ name: "会場", address: "中央町1-1", city: "横浜市西区" })).toContain(encodeURIComponent("会場 横浜市西区中央町1-1"));
   });
 

@@ -7,6 +7,8 @@ import { llmsText } from "@/lib/seo/llms";
 import { eventFilterGroups } from "@/app/_site/filters";
 import { SCENE } from "@/area/LookScene";
 import { SITE } from "@/site";
+import { MENU, NOT_FOUND_LINKS } from "@/site/menu";
+import { KINDS } from "@/site/sections";
 
 const sources = import.meta.glob<string>(["../**/*.{ts,tsx}", "!./site.test.ts", "!../area/names.test.ts"], {
   query: "?raw",
@@ -144,15 +146,22 @@ describe("the words of the site", () => {
   });
 
   it("offer neither seasons nor work places, which this site has no page for, to language models, in the menu or in the sitemap", () => {
-    const offered = [llmsText(), sources["../app/_site/SiteNav.tsx"], sources["../app/_site/NotFoundContent.tsx"], sources["../app/sitemap.ts"]];
+    const offered = [llmsText(), JSON.stringify([MENU, NOT_FOUND_LINKS]), sources["../app/sitemap.ts"]];
     for (const text of offered) expect(text).not.toMatch(/季節|作業場所|\/seasons|\/workspaces/);
+  });
+
+  it("have a menu of the three kinds of records and the regions, and pages with a map that are named as the menu and the headings name them", () => {
+    expect(KINDS).toEqual(["event", "facility", "spot"]);
+    expect(MENU.map(({ label }) => label)).toEqual(["イベント", "公共施設", "公園・スポット", "地域"]);
+    expect(NOT_FOUND_LINKS.map(({ label }) => label)).toEqual(["イベント", "公共施設", "公園・スポット", "地域から探す"]);
+    expect([SITE.mapPages, SITE.mapThings, SITE.calendarLongHeading]).toEqual(["公共施設、公園・スポット、公園の一覧", "公園、施設", "期間で載せているイベント"]);
   });
 
   it("carry no address, analytics id or verification code of any site, since those come from the environment of each deployment", () => {
     for (const [file, source] of Object.entries(sources)) {
       if (!file.includes(".test.")) expect(source, file).not.toMatch(/G-[A-Z0-9]{8,}|google-site-verification|[a-z0-9]\.supabase\.co|\.vercel\.app/);
     }
-    expect(SITE.defaultUrl).toBe("http://localhost:3000");
+    expect([SITE.ownUrl, SITE.defaultUrl]).toEqual([null, "http://localhost:3000"]);
   });
 });
 

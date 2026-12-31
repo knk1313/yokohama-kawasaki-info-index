@@ -1,0 +1,9 @@
+[
+  {
+    "name": "blog-ui-template",
+    "repository": "knk1313/blog-ui-template",
+    "root": "",
+    "folders": ["src/area", "src/canvas", "src/components"],
+    "files": ["src/styles/besideText.test.ts", "src/styles/tokens.css", "src/theme.test.ts", "src/theme.ts"]
+  }
+]

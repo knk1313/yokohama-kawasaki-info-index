@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { KINDS } from "@/site/sections";
 import { regionListMetadata } from "../../app/_site/RegionPages";
 import sitemap from "../../app/sitemap";
 import { regionListIndexable } from "./config";
@@ -55,8 +56,8 @@ describe("which lists under a region are offered to search engines", () => {
     expect(regionListIndexable({ regionType: area, kind: "event", count: 5 })).toBe(true);
   });
 
-  it("asks for five places in the lists of facilities and spots, whose number does not go up and down with the calendar", () => {
-    for (const kind of ["facility", "spot"] as const) {
+  it("asks for five places in the lists of every kind of place, whose number does not go up and down with the calendar", () => {
+    for (const kind of KINDS.filter((k) => k !== "event")) {
       for (const category of [undefined, "park"]) {
         expect(regionListIndexable({ regionType: city, kind, category, count: 4 }), kind).toBe(false);
         expect(regionListIndexable({ regionType: city, kind, category, count: 5 }), kind).toBe(true);

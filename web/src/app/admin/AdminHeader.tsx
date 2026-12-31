@@ -8,7 +8,7 @@ export function AdminHeader({ email }: { email?: string | null }) {
   return (
     <header className="admin__header">
       <Link className="admin__brand" href="/admin">
-        {SITE.name} 管理
+        {`${SITE.name} 管理`}
       </Link>
       <Link className="admin__site" href="/">
         サイトを見る
