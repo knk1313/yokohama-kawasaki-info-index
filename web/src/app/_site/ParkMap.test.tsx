@@ -2,14 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { toParks, type ParkFeature, type ParkRow, type PlacedPark } from "@/lib/parks/parks";
 import repository from "@/lib/search/repository.ts?raw";
-import css from "./ParkFinder.css?raw";
 import finder from "./ParkFinder.tsx?raw";
-import nearbyMap from "./NearbyMap.tsx?raw";
-import source from "./ParkMap.tsx?raw";
-import tileMap from "./TileMap.tsx?raw";
+import source from "../../area/ParkMap.tsx?raw";
 import region from "./RegionPages.tsx?raw";
 import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, UnknownNote } from "./ParkFinder";
-import { ParkCard, pinName } from "./ParkMap";
+import { pinName } from "../../area/ParkMap";
+import { ParkCard } from "./ParkMap";
 import { ParkMapContent, ParkWards, parkMapMetadata } from "./ParkMapPage";
 
 const row = (public_id: string, name: string, over: Partial<ParkRow> = {}, matched: string | null = null): ParkRow => ({
@@ -95,7 +93,7 @@ describe("park map page", () => {
 
   it("is linked with the ward chosen from the page of a ward that has a park, and not from an area or a whole city, which the list cannot choose", () => {
     expect(region).toContain('region.region_type === "city" && region.parent_slug && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")');
-    expect(region).toContain("href={parkMapHref(slug)}");
+    expect(region).toContain("href: parkMapHref(slug),");
   });
 });
 
@@ -110,10 +108,6 @@ describe("park filters", () => {
     expect(filters()).toContain("遊具");
     expect(filters()).toContain("無料");
     expect(filters()).not.toMatch(/砂場|駐車場/);
-  });
-
-  it("are hidden where scripts are off, since they do nothing there and the list is whole", () => {
-    expect(css).toMatch(/@media \(scripting: none\) \{\s*\.app__park-filters \{\s*display: none;/);
   });
 
   it("say the number aloud when it changes, and how many of the parks have no pin, so a missing pin is not read as no park, unless there is no map at all", () => {
@@ -166,57 +160,8 @@ describe("park card and list", () => {
     expect(html(<ParkList parks={[byId("p2")]} />)).not.toContain("app__park-features");
   });
 
-  it("gives the name of a park the height of its lines and some room below, so a name in two lines does not run into 遊具 and 駐車場", () => {
-    const link = css.match(/\.app__park-list > li > a \{([^}]*)\}/)?.[1];
-    expect(link).toContain("min-height: 44px;");
-    expect(link).toContain("padding-block: 10px;");
-  });
-
   it("names a pin by its park, and a pin that stands for several by their number and what pressing it does", () => {
     expect(pinName([byId("p1")])).toBe("山下公園");
     expect(pinName([byId("p1"), byId("p2")])).toBe("公園2か所、拡大");
-  });
-});
-
-describe("park map", () => {
-  it("loads nothing until it is near, lets the page scroll through it, credits its tiles, and can be used with the keyboard", () => {
-    const lines = [
-      "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
-      "https://maps.gsi.go.jp/development/ichiran.html",
-      "new IntersectionObserver(",
-      'import("leaflet")',
-      "scrollWheelZoom: false",
-      'dragging: !window.matchMedia("(any-pointer: coarse)").matches',
-      'if (event.key !== "Enter" && event.key !== " ") return;',
-      'if (event.key === "Escape") onClose();',
-    ];
-    for (const line of lines) expect(tileMap + source, line).toContain(line);
-    expect(source).toContain('useTileMap("公園の位置を追記", ');
-    expect(tileMap).toContain("地理院タイル</a>");
-  });
-
-  it("fetches neither the script nor the style sheet of Leaflet with the page, only when the map comes near, since most readers of a place's page never reach its map", () => {
-    for (const file of [source, tileMap, nearbyMap]) expect(file).not.toMatch(/^import (?!type).*"leaflet/m);
-    expect(tileMap).toContain('Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")])');
-  });
-
-  it("shares one base with the map on a place's page, so tiles, credit, zoom and scrolling cannot differ between them", () => {
-    for (const file of [source, nearbyMap]) {
-      expect(file).toContain("useTileMap(");
-      expect(file).not.toMatch(/L\.map\(|L\.tileLayer\(|IntersectionObserver/);
-    }
-  });
-
-  it("never asks where the reader is, which the site forbids in its headers", () => {
-    expect(source + tileMap + nearbyMap + finder).not.toContain("geolocation");
-    expect(source + tileMap + nearbyMap + finder).not.toContain("locate(");
-  });
-
-  it("comes back to the same streets after a look at a park's page, but frames the ward anew when another one was chosen meanwhile", () => {
-    expect(source).toContain("if (left.current?.frame === latest.current.frame) map.setView(left.current.center, left.current.zoom);\n    else fit();");
-  });
-
-  it("closes the card when the filters change, since its park may no longer be among the pins", () => {
-    expect(source).toContain("pressed?.among === parks");
   });
 });

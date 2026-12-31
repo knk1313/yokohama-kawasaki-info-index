@@ -4,7 +4,7 @@ import { llmsText } from "@/lib/seo/llms";
 import { eventFilterGroups } from "@/app/_site/filters";
 import { SITE } from "@/site";
 
-const sources = import.meta.glob<string>(["../**/*.{ts,tsx}", "!./site.test.ts"], {
+const sources = import.meta.glob<string>(["../**/*.{ts,tsx}", "!./site.test.ts", "!../area/names.test.ts"], {
   query: "?raw",
   import: "default",
   eager: true,

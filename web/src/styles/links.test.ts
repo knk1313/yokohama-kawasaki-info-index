@@ -41,9 +41,9 @@ const textLinks: [string, string][] = [
   ["../components/ReviewComparison.css", ".bu-review__source"],
   ["../components/Alert.css", ".bu-alert__action"],
   ["../app/site.css", ".app__section-head a"],
-  ["../app/site.css", ".app__empty a"],
-  ["../app/site.css", ".app__note a"],
-  ["../app/site.css", ".app__links a"],
+  ["../area/page.css", ".app__empty a"],
+  ["../area/page.css", ".app__note a"],
+  ["../area/page.css", ".app__links a"],
   ["../app/admin/admin.css", ".admin__main > p a"],
   ["../app/admin/admin.css", ".admin__crumb a"],
   ["../app/admin/admin.css", ".admin__site"],
@@ -60,8 +60,8 @@ const controls: [string, string][] = [
   ["../components/Menu.css", ".bu-menu__item"],
   ["../components/LinkCard.css", ".bu-linkcard"],
   ["../components/DataTable.css", ".bu-table__sort"],
-  ["../app/_site/CityTiles.css", ".app__city-link"],
-  ["../app/site.css", ".app__logo"],
+  ["../area/CityTiles.css", ".app__city-link"],
+  ["../area/SiteHeader.css", ".app__logo"],
   ["../app/admin/admin.css", ".admin__brand"],
 ];
 

@@ -1,6 +1,6 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Breadcrumb, SourceAttribution } from "@/components";
 import { PARK_MAP_LABEL, PARK_MAP_PATH, chosenWard, parkMapHref, parksByWard, parksIn, type City, type CityParks, type Park } from "@/lib/parks/parks";
@@ -13,6 +13,9 @@ import { breadcrumbJsonLd, serializeJsonLd, type Crumb } from "@/lib/seo/jsonld"
 import { regionMetadata } from "@/lib/seo/metadata";
 import { ParkFinder } from "./ParkFinder";
 import { SITE } from "@/site";
+import { EmptyState } from "@/area/EmptyState";
+import { LinkList } from "@/area/LinkList";
+import { PageSection } from "@/area/Sections";
 
 const headingOf = (ward: City | null) => `${ward?.name ?? SITE.around}の${PARK_MAP_LABEL}`;
 
@@ -42,7 +45,7 @@ function ParkMapHead({ ward }: { ward: City | null }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(crumbs, parkMapHref(ward?.slug))) }} />
       <Breadcrumb items={crumbs} />
-      <h1 className="app__page-title">{headingOf(ward)}</h1>
+      <PageTitle>{headingOf(ward)}</PageTitle>
     </>
   );
 }
@@ -61,20 +64,11 @@ export function ParkWards({ cities }: { cities: readonly CityParks[] }) {
   return (
     <>
       <ParkMapHead ward={null} />
-      {cities.length === 0 && <p className="app__empty">公園はまだありません。</p>}
+      {cities.length === 0 && <EmptyState>公園はまだありません。</EmptyState>}
       {cities.map((city) => (
-        <section key={city.slug} className="app__section">
-          <div className="app__section-head">
-            <h2>{`${city.name}（${city.count}件）`}</h2>
-          </div>
-          <ul className="app__links">
-            {city.wards.map((ward) => (
-              <li key={ward.slug}>
-                <Link href={parkMapHref(ward.slug)}>{`${ward.name}（${ward.count}件）`}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <PageSection key={city.slug} heading={`${city.name}（${city.count}件）`}>
+          <LinkList links={city.wards.map((ward) => ({ href: parkMapHref(ward.slug), label: `${ward.name}（${ward.count}件）` }))} />
+        </PageSection>
       ))}
     </>
   );
@@ -97,7 +91,7 @@ async function ChosenParkMap({ searchParams }: { searchParams: Promise<RawParams
 export function ParkMapPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<p className="app__empty">公園を読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>公園を読み込んでいます</EmptyState>}>
         <ChosenParkMap searchParams={searchParams} />
       </Suspense>
     </main>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NoEvents as Empty } from "@/area/NoEvents";
 import { pageHref, parseEventQuery, type EventQuery, type RawParams } from "@/lib/search/params";
 
 const LIST_PATH = "/events";
@@ -11,9 +11,5 @@ export async function thisMonthHref(params: RawParams, count: (query: EventQuery
 }
 
 export function NoEvents({ monthHref }: { monthHref: string | null }) {
-  return (
-    <p className="app__empty">
-      条件に合うイベントはありません。{monthHref ? <Link href={monthHref}>今月のイベント</Link> : <Link href={LIST_PATH}>条件をクリア</Link>}
-    </p>
-  );
+  return <Empty monthHref={monthHref} listHref={LIST_PATH} />;
 }

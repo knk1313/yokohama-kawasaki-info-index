@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import css from "../site.css?raw";
+import common from "@/area/page.css?raw";
+import own from "../site.css?raw";
 import layout from "../layout.tsx?raw";
 import source from "./page.tsx?raw";
 import { SITE } from "@/site";
+
+const css = `${common}${own}`;
 
 describe("home page top", () => {
   it("starts straight with the shortcuts and sections, with no lead text or second search box, since the header already has search", () => {
@@ -12,15 +15,16 @@ describe("home page top", () => {
   });
 
   it("shows one visible h1 above the sections, styled like other page titles and naming the same three things as the page title in search results", () => {
-    expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toMatch(/<h1 className="app__page-title">\s*\{SITE\.homeHeading\.map\(/);
+    expect(source.match(/<PageTitle\b/g)).toHaveLength(1);
+    expect(source).toMatch(/<PageTitle>\s*\{SITE\.homeHeading\.map\(/);
     expect(SITE.homeHeading.join("")).toBe("横浜・川崎のイベント・公共施設・公園を探す");
     expect(layout).toContain('title: { absolute: `${SITE_NAME}｜${SITE.homeHeading.join("")}` }');
     expect(source).not.toContain("app__sr-only");
   });
 
   it("keeps the same size and spacing as the h1 of other pages, without a style of its own", () => {
-    expect(css).not.toContain(".app__home-title");
+    expect(own).not.toContain(".app__home-title");
+    expect(source).not.toContain("keepWords");
   });
 
   it("starts the first section right after the title's own bottom margin, as the content of other pages does", () => {
@@ -28,7 +32,7 @@ describe("home page top", () => {
   });
 
   it("wraps the home title only after 横浜・川崎の or a ・ on narrow screens, never inside a word", () => {
-    const rule = css.match(/\.app__page-title\s*\{([^}]*)\}/)?.[1] ?? "";
+    const rule = own.match(/\.app__page-title\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("word-break: keep-all");
     expect(rule).toContain("overflow-wrap: anywhere");
     expect(source).toContain("{index > 0 && <wbr />}");

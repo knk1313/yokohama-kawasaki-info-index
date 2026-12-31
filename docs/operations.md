@@ -96,7 +96,7 @@ where email = '<管理者のメールアドレス>';
 
 - 番地まで当たった場所だけに付ける。基準と理由は`pipeline/tests/test_address_points.py`にある
 - 取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、CSVが年に1回更新されたときに動かす
-- 新しい年度のCSVを使ったら、`web/src/app/_site/`の`NearbyParks.tsx`と`ParkFinder.tsx`にある出典の年も直す
+- 新しい年度のCSVを使ったら、`web/src/app/_site/credits.ts`の出典の年も直す
 
 ## 運営者のアクセスを集計から除く
 
@@ -111,9 +111,12 @@ IPアドレスで見分けるGA4のフィルタは、回線の変わるスマー
 
 ## テンプレートの取り込み
 
-`.github/workflows/template-sync.yml`を手で動かすと、テンプレート（`knk1313/blog-ui-template`）の`main`を見る。前回取り込んだコミット（`web/template-version`）から変わっていれば、取り込みのPRを作る。
+画面の部品はテンプレート（`knk1313/blog-ui-template`）が持ち、このリポジトリにはコピーを置く。部品の直し方は、テンプレートの[area-parts.md](https://github.com/knk1313/blog-ui-template/blob/main/docs/area-parts.md)に書く。
 
-- 写すのは部品、`/canvas`、共通のスタイル、テーマの差分だけである。範囲は`web/scripts/template-sync.mts`にある
-- テスト、lint、型チェックの結果と、手で合わせるファイルはPRの本文に出る
+`.github/workflows/template-sync.yml`が、6時間ごとにテンプレートの`main`を見る。部品が違っていれば、丸ごとコピーしたPRを作る。手で動かすこともできる。
+
+- コピーする範囲は`web/scripts/template-sync.mts`にある
+- テスト、lint、型チェック、ビルドがすべて通れば、PRを自動でマージする。落ちたときと、部品の使うパッケージが足りないときは、PRを開いたまま残し、次の回に調べ直す
+- ここで部品を直すと、`web/template-files.json`のハッシュと合わなくなり、`npm test`が落ちる
 - 新しい取り込みのPRを作るときは、前の取り込みのPRを閉じる
 - リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく

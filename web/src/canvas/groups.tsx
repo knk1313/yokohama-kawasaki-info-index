@@ -83,6 +83,9 @@ import {
   TrashIcon,
   TreeIcon,
 } from "../components";
+import { AREA_FRAME_GROUPS } from "./areaFrame";
+import { AREA_MAP_GROUPS } from "./areaMaps";
+import { AREA_SCHEDULE_GROUPS } from "./areaSchedule";
 import { ADMIN_AUTHORS, ARTICLE_SETTING_FIELDS } from "./samples/sampleAdmin";
 import { adminPath } from "../routes";
 import { formatDate } from "../components/format";
@@ -880,7 +883,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         "レイアウト（layout）",
         "layout",
         PLACE_CARD_LAYOUTS,
-        (layout) => <PlaceCard layout={layout} place={places.center} />,
+        (layout) => <PlaceCard layout={layout} place={places.workspace} />,
         400,
       ),
       {
@@ -889,7 +892,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         minSlotWidth: 260,
         slots: AMENITY_AVAILABILITIES.map((value) => ({
           label: value,
-          render: () => <PlaceCard place={{ ...places.center, amenities: allAmenities(value) }} />,
+          render: () => <PlaceCard place={{ ...places.workspace, amenities: allAmenities(value) }} />,
         })),
       },
       {
@@ -898,7 +901,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         minSlotWidth: 260,
         slots: AMENITY_AVAILABILITIES.map((value) => ({
           label: value,
-          render: () => <PlaceCard layout="compact" place={{ ...places.center, amenities: allAmenities(value) }} />,
+          render: () => <PlaceCard layout="compact" place={{ ...places.workspace, amenities: allAmenities(value) }} />,
         })),
       },
       examples(
@@ -906,6 +909,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         "詳細ページの設備（AmenityTiles）",
         [
           { label: "公共施設", render: () => <AmenityTiles amenities={places.facility.amenities} /> },
+          { label: "作業場所", render: () => <AmenityTiles amenities={places.workspace.amenities ?? []} /> },
         ],
         360,
       ),
@@ -915,6 +919,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         [
           { label: "公共施設", render: () => <PlaceCard place={places.facility} /> },
           { label: "公園・スポット", render: () => <PlaceCard place={places.park} /> },
+          { label: "作業場所", render: () => <PlaceCard place={places.workspace} /> },
         ],
         260,
       ),
@@ -922,7 +927,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         "content",
         "中身（layout=list）",
         [
-          { label: "名前が1行、設備あり", render: () => <PlaceCard place={places.center} /> },
+          { label: "名前が1行、設備あり", render: () => <PlaceCard place={places.workspace} /> },
           { label: "長い名前", render: () => <PlaceCard place={places.longName} /> },
           { label: "設備なし", render: () => <PlaceCard place={places.noAmenities} /> },
           { label: "項目が欠けている", render: () => <PlaceCard place={places.sparse} /> },
@@ -933,7 +938,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         "content-compact",
         "中身（layout=compact）",
         [
-          { label: "名前が1行、設備あり", render: () => <PlaceCard layout="compact" place={places.center} /> },
+          { label: "名前が1行、設備あり", render: () => <PlaceCard layout="compact" place={places.workspace} /> },
           { label: "長い名前", render: () => <PlaceCard layout="compact" place={places.longName} /> },
           { label: "設備なし", render: () => <PlaceCard layout="compact" place={places.noAmenities} /> },
           { label: "項目が欠けている", render: () => <PlaceCard layout="compact" place={places.sparse} /> },
@@ -1471,4 +1476,7 @@ export const GROUPS: readonly CanvasGroup[] = [
       examples("detail", "詳細ページ", [{ label: "イベントの詳細", render: () => <LocalDetailPageDemo /> }]),
     ],
   },
+  ...AREA_SCHEDULE_GROUPS,
+  ...AREA_MAP_GROUPS,
+  ...AREA_FRAME_GROUPS,
 ];

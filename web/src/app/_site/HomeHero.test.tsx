@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest";
 import { HOME_LOOKS } from "@/lib/home-looks";
 import { BRIDGE, SKYLINE } from "@/site/skyline";
 import page from "../(site)/page.tsx?raw";
-import { HOME_ART } from "./home-scenes";
-import css from "./HomeHero.css?raw";
+import { HOME_ART } from "@/area/home-scenes";
+import css from "@/area/Look.css?raw";
 import { HomeHeroContent } from "./HomeHero";
 import source from "./HomeHero.tsx?raw";
-import { SCENE, HomeScene } from "./HomeScene";
+import { SCENE } from "@/area/LookScene";
+import { HomeScene } from "./HomeScene";
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -67,16 +68,6 @@ describe("the picture of the season on the home page", () => {
     }
   });
 
-  it("shows what stands at the right end only on screens where the title ends before it", () => {
-    expect(rule(".app__look-wide")).toContain("display: none");
-    expect(css).toMatch(/@media \(min-width: 60em\) \{[\s\S]*\.app__look--title \.app__look-wide \{\s*display: block;/);
-  });
-
-  it("wraps the title before the art at the right end even when the reader enlarges the text", () => {
-    const right = Number(css.match(/@media \(min-width: 60em\) \{\s*\.app__look--title \{[^}]*padding-right: ([\d.]+)%/)?.[1]);
-    expect(right / 100).toBeGreaterThanOrEqual(1 - SCENE.wideLeft / SCENE.width);
-  });
-
   it.each(looks)("draws %s as decoration within 3KB, with no words, ids, emoji, gradients or motion", (_, look) => {
     const markup = scene(look);
     expect(markup).toMatch(/^<svg class="app__look-scene"[^>]* aria-hidden="true" focusable="false"/);
@@ -118,19 +109,5 @@ describe("the title of the home page over the picture", () => {
     expect(body.indexOf('"use cache";')).toBeLessThan(body.indexOf("new Date()"));
     expect(source).toContain("{ stale: 300, revalidate: 1800, expire: 3600 }");
     expect(source).not.toMatch(/repository|use client/);
-  });
-
-  it("fixes the height of the picture in CSS, so nothing moves while the page loads", () => {
-    expect(rule(".app__look-scene")).toMatch(/position: absolute;[\s\S]*height: \d+px;/);
-  });
-
-  it("prints the title in the normal text color with no picture, since browsers leave out backgrounds and white letters would vanish", () => {
-    const print = css.slice(css.indexOf("@media print"));
-    expect(print).toContain("color: var(--color-text) !important;");
-    expect(print).toMatch(/\.app__look-scene \{\s*display: none;/);
-  });
-
-  it("hides the picture when the reader has forced their own colors, since those change the letters but not the drawing", () => {
-    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__look-scene \{\s*display: none;/);
   });
 });

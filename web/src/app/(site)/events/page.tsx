@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { connection } from "next/server";
@@ -13,6 +14,9 @@ import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams 
 import { hasRecords, listCategories, listCities, regionCounts, searchEvents } from "@/lib/search/repository";
 import { listLanding, listMetadata, namesPageNumber, type ListLanding } from "@/lib/seo/metadata";
 import { SITE } from "@/site";
+import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
+import { ResultsBar, ResultsLayout } from "@/area/ResultsLayout";
 
 const HEADING = "イベントを探す";
 
@@ -45,10 +49,10 @@ const FILTER_NAMES = ["date", "city", "category", "fee"];
 export default function EventsPage({ searchParams }: PageProps<"/events">) {
   return (
     <main className="app__main">
-      <Suspense fallback={<h1 className="app__page-title">{HEADING}</h1>}>
+      <Suspense fallback={<PageTitle>{HEADING}</PageTitle>}>
         <EventsHeading searchParams={searchParams} />
       </Suspense>
-      <Suspense fallback={<p className="app__empty">イベントを読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>イベントを読み込んでいます</EmptyState>}>
         <EventResults searchParams={searchParams} />
       </Suspense>
     </main>
@@ -59,7 +63,7 @@ async function EventsHeading({ searchParams }: { searchParams: Promise<RawParams
   const params = await searchParams;
   await io();
   const landing = await eventLanding(params, new Date());
-  return <h1 className="app__page-title">{landing?.heading ?? HEADING}</h1>;
+  return <PageTitle>{landing?.heading ?? HEADING}</PageTitle>;
 }
 
 async function EventResults({ searchParams }: { searchParams: Promise<RawParams> }) {
@@ -75,54 +79,59 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
   const monthHref = result.total === 0 ? await thisMonthHref(params, async (month) => (await searchEvents(month, now, 1)).total) : null;
   const search = toSearchParams(params);
   return (
-    <div className="app__events">
-      <FilterPanel
-        breakpoint={960}
-        groups={eventFilterGroups(cities, categories)}
-        values={params}
-        action={LIST_PATH}
-        clearHref={LIST_PATH}
-        hiddenFields={hiddenFieldsFrom(search, [...FILTER_NAMES, "page"])}
-      />
-      <div className="app__events-main">
-        <div className="app__events-bar">
-          <span>
+    <ResultsLayout
+      filter={
+        <FilterPanel
+          breakpoint={960}
+          groups={eventFilterGroups(cities, categories)}
+          values={params}
+          action={LIST_PATH}
+          clearHref={LIST_PATH}
+          hiddenFields={hiddenFieldsFrom(search, [...FILTER_NAMES, "page"])}
+        />
+      }
+    >
+      <ResultsBar
+        summary={
+          <>
             {query.q ? `「${query.q}」で ` : ""}
             {result.total}件
-          </span>
+          </>
+        }
+        sort={
           <SortSelect
             options={EVENT_SORTS}
             value={query.sort}
             action={LIST_PATH}
             hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])}
           />
-        </div>
-        {result.items.length === 0 ? (
-          <NoEvents monthHref={monthHref} />
-        ) : (
-          <div className="app__event-grid">
-            {result.items.map((row) => (
-              <EventCard
-                key={row.public_id}
-                event={toEventSummary(row)}
-                now={now.toISOString()}
-                headingLevel={2}
-              />
-            ))}
-          </div>
-        )}
-        <Pagination
-          page={result.page}
-          totalPages={result.totalPages}
-          hrefFor={(page) => pageHref(LIST_PATH, params, page)}
-        />
-        <LaterCategoryLinks
-          path={LIST_PATH}
-          label="イベント"
-          current={query.categories}
-          load={() => categoriesWithRecords(Promise.resolve(categories), (c) => hasRecords("event", c.slug))}
-        />
-      </div>
-    </div>
+        }
+      />
+      {result.items.length === 0 ? (
+        <NoEvents monthHref={monthHref} />
+      ) : (
+        <CardGrid>
+          {result.items.map((row) => (
+            <EventCard
+              key={row.public_id}
+              event={toEventSummary(row)}
+              now={now.toISOString()}
+              headingLevel={2}
+            />
+          ))}
+        </CardGrid>
+      )}
+      <Pagination
+        page={result.page}
+        totalPages={result.totalPages}
+        hrefFor={(page) => pageHref(LIST_PATH, params, page)}
+      />
+      <LaterCategoryLinks
+        path={LIST_PATH}
+        label="イベント"
+        current={query.categories}
+        load={() => categoriesWithRecords(Promise.resolve(categories), (c) => hasRecords("event", c.slug))}
+      />
+    </ResultsLayout>
   );
 }

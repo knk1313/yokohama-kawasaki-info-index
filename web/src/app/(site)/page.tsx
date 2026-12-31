@@ -1,6 +1,8 @@
+import { PageTitle } from "@/area/PageText";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
+import { EmptyState } from "@/area/EmptyState";
 import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
 import { HomeHero } from "../_site/HomeHero";
@@ -21,16 +23,16 @@ export default function HomePage() {
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       <HomeHero>
-        <h1 className="app__page-title">
+        <PageTitle>
           {SITE.homeHeading.map((part, index) => (
             <Fragment key={part}>
               {index > 0 && <wbr />}
               {part}
             </Fragment>
           ))}
-        </h1>
+        </PageTitle>
       </HomeHero>
-      <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>読み込んでいます</EmptyState>}>
         <HomeSections />
       </Suspense>
     </main>
