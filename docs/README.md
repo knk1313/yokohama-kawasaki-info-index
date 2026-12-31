@@ -12,6 +12,7 @@
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [database-schema.md](database-schema.md) | テーブル、権限、関数 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
+| [improvement-log/](improvement-log/README.md) | データを見て直した記録、KPI、仮説 |
 | [site-copy.md](site-copy.md) | 公開ページの文の書き方 |
 | [operations.md](operations.md) | 公開に要るもの、管理者の作り方、毎日の取り込み |
 

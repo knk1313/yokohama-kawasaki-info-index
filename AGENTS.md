@@ -35,7 +35,7 @@ See `README.md` (tech stack, directory layout).
 
 Before replying "done", run the tests, lint, and build from the table above, and write the results in the reply. After changing a screen, open it and check. If a check could not be run, say so.
 
-There is no production site yet. Once there is one, open it in a browser starting at `/count/off?to=<path>` (for example `/count/off?to=/facilities`), so that your visit stays out of the visit count. See [docs/operations.md](docs/operations.md#運営者のアクセスを集計から除く).
+When you open the production site in a browser, always start at `https://yokohama-kawasaki-about.com/count/off?to=<path>` (for example `/count/off?to=/facilities`), so that your visit stays out of the visit count. See [docs/operations.md](docs/operations.md#運営者のアクセスを集計から除く).
 
 Before opening a PR, review the diff in a fresh context (in Claude Code, `/code-review`; for changes that touch auth or input handling, also `/security-review`). If the same finding keeps recurring, add it here as a rule.
 
