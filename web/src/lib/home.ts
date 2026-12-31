@@ -1,6 +1,6 @@
 import type { ShortcutLink } from "@/components";
 import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH } from "./facilities";
-import { PARK_MAP_LABEL, PARK_MAP_PATH } from "./parks/parks";
+import { PARK_MAP_PATH } from "./parks/parks";
 import { REGION_KINDS, type RegionKind } from "./regions";
 import type { Option } from "./search/repository";
 
@@ -20,17 +20,17 @@ function categoryShortcut(path: string, slug: string, categories: readonly Optio
   return categories.filter((c) => c.slug === slug).map((c) => ({ label: c.name, href: `${path}?category=${c.slug}` }));
 }
 
-function parkShortcuts(spots: readonly Option[]): ShortcutLink[] {
-  const parks = categoryShortcut("/spots", "park", spots);
-  return parks.length > 0 ? [...parks, { label: PARK_MAP_LABEL, href: PARK_MAP_PATH }] : [];
+function parkShortcut(spots: readonly Option[]): ShortcutLink[] {
+  return spots.filter((c) => c.slug === "park").map((c) => ({ label: c.name, href: PARK_MAP_PATH }));
 }
 
 export function homeShortcuts({ weekend, weekendKids, facilities, spots }: ShortcutInput): ShortcutLink[] {
   return [
     ...(weekendKids > 0 ? [{ label: "今週末の子供向けイベント", href: WEEKEND_KIDS_HREF }] : []),
     ...(weekend > 0 ? [{ label: "今週末のイベント", href: WEEKEND_HREF }] : []),
-    ...parkShortcuts(spots),
+    ...parkShortcut(spots),
     ...categoryShortcut("/facilities", "childcare", facilities),
+    ...categoryShortcut("/facilities", "community-center", facilities),
     ...categoryShortcut("/facilities", "library", facilities),
   ];
 }
