@@ -19,7 +19,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "area-"));
   areas = join(root, "areas");
   web = join(root, "web");
-  cpSync(AREAS, areas, { recursive: true });
+  for (const id of ["_default", "yokohama-kawasaki"]) cpSync(join(AREAS, id), join(areas, id), { recursive: true });
   mkdirSync(web);
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -47,12 +47,12 @@ describe("choosing the area", () => {
   it("takes the area that AREA names", () => {
     addFlatArea("hinode");
     expect(chosenArea(areas, "hinode")).toBe("hinode");
-    expect(areaIds(areas)).toEqual(expect.arrayContaining(["hinode", "yokohama-kawasaki"]));
+    expect(areaIds(areas)).toEqual(["hinode", "yokohama-kawasaki"]);
   });
 
   it("stops at an area that does not exist and lists the ones that do, instead of building the default site under another address", () => {
     addFlatArea("hinode");
-    expect(() => chosenArea(areas, "atlantis")).toThrow(`AREA=atlantis の設定がありません（ある地域: ${areaIds(areas).join(", ")}）`);
+    expect(() => chosenArea(areas, "atlantis")).toThrow("AREA=atlantis の設定がありません（ある地域: hinode, yokohama-kawasaki）");
     expect(() => chosenArea(areas, "../areas/hinode")).toThrow("の設定がありません");
   });
 
