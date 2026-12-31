@@ -59,6 +59,30 @@ const park = (index: number) => ({
 
 const many = <T>(count: number, row: (index: number) => T) => Array.from({ length: count }, (_, index) => row(index));
 
+describe("the number of records in each region", () => {
+  const counted = (region_slug: string, kind: string, category_slug: string | null, count: number) => ({ region_slug, kind, category_slug, category_name: category_slug, count });
+
+  it("comes from one read for all regions, since a page that asked ward by ward ran into the time limit of the database", async () => {
+    const { regionCounts } = await import("./repository");
+    server.rows.all_region_counts = [counted("", "facility", "library", 3), counted("yokohama", "facility", "library", 2), counted("yokohama", "spot", null, 1), counted("kawasaki", "facility", "library", 1)];
+    expect(await regionCounts("yokohama")).toEqual([
+      { kind: "facility", category_slug: "library", category_name: "library", count: 2 },
+      { kind: "spot", category_slug: null, category_name: null, count: 1 },
+    ]);
+    expect(await regionCounts("nowhere")).toEqual([]);
+    expect(new Set(server.reads.map((read) => read.table))).toEqual(new Set(["all_region_counts"]));
+    expect(repository).toContain("const countsByRegion = cache(");
+  });
+
+  it("tells whether a category has something to show in any region, without a search for each category", async () => {
+    const { hasRecords } = await import("./repository");
+    server.rows.all_region_counts = [counted("", "facility", "library", 3), counted("yokohama", "spot", "park", 2)];
+    expect(await hasRecords("facility", "library")).toBe(true);
+    expect(await hasRecords("spot", "library")).toBe(false);
+    expect(await hasRecords("spot", "park")).toBe(false);
+  });
+});
+
 describe("the places of the events of a city", () => {
   it("are read for the city and for the wards that name it as their parent, whatever their slugs look like", async () => {
     const { eventPlaces } = await import("./repository");

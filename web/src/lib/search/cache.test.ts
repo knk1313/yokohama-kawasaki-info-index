@@ -20,7 +20,7 @@ const PUBLIC_READS = [
   "loadListFacilities",
   "loadListParks",
   "loadListRegions",
-  "loadRegionCounts",
+  "loadAllRegionCounts",
 ];
 
 function body(name: string): string {

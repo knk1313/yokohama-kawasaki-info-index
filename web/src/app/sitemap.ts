@@ -6,7 +6,7 @@ import { PARK_MAP_PATH } from "@/lib/parks/parks";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
-import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { contentChangedAt, hasRecords, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { detailLastmod } from "@/lib/seo/lastmod";
 
@@ -30,14 +30,7 @@ async function regionUrls(): Promise<string[]> {
 }
 
 async function landingUrls(now: Date): Promise<string[]> {
-  const lists = [
-    { path: "/events", kind: "event", total: (slug: string) => searchEvents(parseEventQuery({ category: slug }), now, 1) },
-    ...(["facility", "spot"] as const).map((kind) => ({
-      path: PLACE_KINDS[kind].path,
-      kind,
-      total: (slug: string) => searchPlaces(kind, parsePlaceQuery({ category: slug }), 1),
-    })),
-  ];
+  const lists = [{ path: "/events", kind: "event" }, ...(["facility", "spot"] as const).map((kind) => ({ path: PLACE_KINDS[kind].path, kind }))];
   const urls: string[] = [];
   if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
   if ((await searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)).total > 0) urls.push("/events?date=weekend&category=kids");
@@ -45,7 +38,7 @@ async function landingUrls(now: Date): Promise<string[]> {
   if ((await searchPlaces("facility", parsePlaceQuery({}), 1)).total > 0) urls.push(FACILITY_INDEX_PATH);
   for (const list of lists) {
     for (const category of await listCategories(list.kind)) {
-      if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);
+      if (await hasRecords(list.kind, category.slug)) urls.push(`${list.path}?category=${category.slug}`);
     }
   }
   return urls;

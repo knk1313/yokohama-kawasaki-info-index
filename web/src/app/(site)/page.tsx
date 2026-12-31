@@ -8,7 +8,7 @@ import { calendarDays, stripDays, type CalendarDay } from "@/lib/calendar";
 import { HOME_SECTION_SIZE } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
-import { calendarEvents, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { calendarEvents, hasRecords, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { weekendTimetable, type Weekend } from "@/lib/weekend";
 import { SITE } from "@/site";
@@ -53,14 +53,14 @@ async function HomeSections() {
   await connection();
   const now = new Date();
   const placeCategories = (kind: "facility" | "spot") =>
-    categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
+    categoriesWithRecords(listCategories(kind), (c) => hasRecords(kind, c.slug));
   const [ahead, latest, facilities, spots, cities, event, facility, spot] = await Promise.all([
     daysAhead(now),
     searchEvents(parseEventQuery({ sort: "new" }), now, HOME_SECTION_SIZE),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), HOME_SECTION_SIZE),
     searchPlaces("spot", parsePlaceQuery({}), HOME_SECTION_SIZE),
     listCities().then((all) => withRecords(all, regionCounts)),
-    categoriesWithRecords(listCategories("event"), async (c) => (await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0),
+    categoriesWithRecords(listCategories("event"), (c) => hasRecords("event", c.slug)),
     placeCategories("facility"),
     placeCategories("spot"),
   ]);
