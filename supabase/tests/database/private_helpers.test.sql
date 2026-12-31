@@ -16,7 +16,7 @@ set local role anon;
 select is(
   (select count(*)::int from public.places where entity_id in
     ('80000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-000000000002')),
-  1, 'row security still uses the moved check to hide unpublished places'
+  1, 'row security hides unpublished places'
 );
 select is(
   (select count(*)::int from information_schema.routines

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 insert into public.entities (id, kind, status, name, published_at, city_id, category_id, search_extra) values
   ('10000000-0000-0000-0000-000000000001', 'facility', 'published', 'テスト作業室A', now(),
@@ -97,5 +97,27 @@ select is(
 );
 
 reset role;
+reset role;
+insert into public.entities (id, kind, status, name, published_at, public_id, city_id) values
+  ('10000000-0000-0000-0000-000000000011', 'spot', 'published', 'テスト同名公園', now(), 'testsame03', (select id from public.cities where slug = 'yokohama-nishi')),
+  ('10000000-0000-0000-0000-000000000012', 'spot', 'published', 'テスト同名公園', now(), 'testsame01', (select id from public.cities where slug = 'yokohama-nishi')),
+  ('10000000-0000-0000-0000-000000000013', 'spot', 'published', 'テスト同名公園', now(), 'testsame02', (select id from public.cities where slug = 'yokohama-nishi'));
+insert into public.places (entity_id, kind, is_free) values
+  ('10000000-0000-0000-0000-000000000011', 'spot', true),
+  ('10000000-0000-0000-0000-000000000012', 'spot', true),
+  ('10000000-0000-0000-0000-000000000013', 'spot', false);
+set local role anon;
+
+select results_eq(
+  $$ select x.public_id from generate_series(0, 2) page, lateral public.search_places('spot', p_q => 'テスト同名公園', p_limit => 1, p_offset => page) x order by page $$,
+  $$ values ('testsame01'::text), ('testsame02'::text), ('testsame03'::text) $$,
+  'parks of the same name in the same ward keep one order, so no page repeats or skips one'
+);
+select results_eq(
+  $$ select public_id, total_count from public.search_places('spot', p_q => 'テスト同名公園', p_free => true, p_limit => 1) $$,
+  $$ values ('testsame01'::text, 2::bigint) $$,
+  'a filter on a value of the place counts only the places that match it'
+);
+
 select * from finish();
 rollback;

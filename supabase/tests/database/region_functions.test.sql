@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(8);
 
 insert into public.areas (slug, name, boundary) values ('t-harbor', 'テスト港周辺',
   extensions.st_buffer(extensions.st_makepoint(139.6325, 35.4575)::extensions.geography, 500));
@@ -47,6 +47,23 @@ select is(
 );
 
 select is((select count(*)::int from public.region_counts('nowhere')), 0, 'an unknown region has no counts');
+
+select set_eq(
+  $$ select r.slug, x.kind, x.category_slug, x.category_name, x.count from public.list_regions() r, lateral public.region_counts(r.slug) x $$,
+  $$ select region_slug, kind, category_slug, category_name, count from public.all_region_counts() where region_slug <> '' $$,
+  'one read gives the same counts as asking region by region, so a page does not ask once for every ward'
+);
+
+select is(
+  (select sum(count)::bigint from public.all_region_counts() where region_slug = '' and kind = 'facility'),
+  (select count(*) from public.entities where kind = 'facility'),
+  'the row without a region counts every published entity once, though it is in a ward, a city and an area'
+);
+
+select ok(
+  not exists (select 1 from public.all_region_counts() where region_slug = 'yokohama-nishi' and kind = 'facility' and category_slug is null),
+  'an unpublished entity is in no count of the one read'
+);
 
 reset role;
 

@@ -98,6 +98,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 - 管理者（`app_metadata.role`が`admin`のユーザー）は、全ての行を読み書きできる
 - パイプラインは、RLSを越える接続で書き込む
 - 権限の判定や集計の部品になる関数は、APIから呼べない`private`スキーマに置く
+- 一覧で読むテーブルのポリシーは、行ごとに関数を呼ばず、`entities`を見る条件を直接書く。関数だと、公園が約4,000件のときに、anonの制限時間（3秒）を超えた
 
 ## 関数
 
@@ -107,6 +108,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `search_places`、`get_entity` | 誰でも | 場所の検索と、データ1件の詳細。`get_entity`は、住所から求めたおおよその位置を返さない |
 | `nearby_places` | 誰でも | 2km以内にある、指定したカテゴリの場所を近い順に返す |
 | `list_regions`、`region_counts` | 誰でも | 市、区、エリアの一覧（区は`parent_slug`つき）と、種類やカテゴリごとの件数。市の件数は全ての区を含む |
+| `all_region_counts` | 誰でも | `region_counts`の、全ての地域の分をまとめて返す。`region_slug`が空の行は、地域を問わない件数。画面は区ごとに聞かず、これを1回だけ読む |
 | `entity_content_changes` | 誰でも | ページに見える値が、最後に変わった日時 |
 | `admin_list_reviews`、`admin_approve_review`、`admin_reject_review` | 管理者 | 確認待ちの一覧、承認、却下。却下した新規のデータは`archived`にする |
 | `admin_update_entity`、`admin_set_status` | 管理者 | 値と状態の変更。変えた項目の出どころを`human`にし、履歴に残す |
