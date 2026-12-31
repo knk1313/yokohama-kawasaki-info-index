@@ -31,6 +31,10 @@ describe("the venues of a ward or a city that have events", () => {
     expect(named(["横浜市民ギャラリーあざみ野 2F アトリエ", "ＫＡＡＴ神奈川芸術劇場", "KAAT神奈川芸術劇場（横浜市中区山下町）"], "横浜市中区")).toEqual([["KAAT神奈川芸術劇場", 2]]);
   });
 
+  it("drop the name of a town or a village in front of the building too, as they do for a city and a ward", () => {
+    expect(named(["みさき町 中央公民館 ホール", "中央公民館"], "みさき町")).toEqual([["中央公民館", 2]]);
+  });
+
   it("keep two buildings apart although their names look alike", () => {
     expect(named(["本牧地区センター", "本牧地区センター", "竹之丸地区センター", "竹之丸地区センター"])).toEqual([
       ["本牧地区センター", 2],

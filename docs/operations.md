@@ -20,7 +20,7 @@
 
 ## Vercelに出す
 
-つくば版と同じチームに、別のプロジェクトとして作る。
+つくば版と同じチームに、別のプロジェクトとして作る。2つ目からの地域は[new-area.md](new-area.md)に従う。
 
 1. **Add New > Project**で、このリポジトリを選ぶ
 2. **Root Directory**を`web`にする。Framework PresetはNext.jsのまま変えない
@@ -44,7 +44,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 
 ## 毎日の取り込み
 
-`.github/workflows/pipeline.yml`が、毎日1回、次の順に動かす。
+`.github/workflows/pipeline.yml`が、毎日1回、次の順に動かす。対象は、`area.json`の`dailyImport`が`true`の地域で、1つずつ順番に動かす。手動の実行では、地域を`area`で選ぶ。
 
 1. `pipeline run --all`
 2. `pipeline dedupe`
@@ -65,7 +65,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 | 種類 | 名前 |
 | --- | --- |
 | シークレット | `DATABASE_URL`（Connectの**Session pooler**の文字列。直接の接続先には、GitHubからつながらない。パスワードの記号は、そのまま入れてよい）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（secret key） |
-| 変数 | `PIPELINE_ENABLED`、`SITE_URL` |
+| 変数 | `PIPELINE_ENABLED` |
 
 予定の時刻は日本時間の1時17分である。GitHubの都合で数時間遅れることがあるため、朝のうちに終わるように早めにしてある。
 

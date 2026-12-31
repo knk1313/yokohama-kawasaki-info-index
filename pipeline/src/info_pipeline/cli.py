@@ -7,7 +7,8 @@ import httpx
 
 from info_pipeline.adapters.base import Adapter
 from info_pipeline.address_points import load_address_points
-from info_pipeline.area import current_area
+from info_pipeline.area import AREAS, current_area
+from info_pipeline.area_new import area_facts, create_area
 from info_pipeline.area_schema import migrate
 from info_pipeline.area_schema import seed as seed_area
 from info_pipeline.area_seed import seed_path, seed_sql
@@ -86,6 +87,15 @@ def main(argv: list[str] | None = None) -> int:
     locate.add_argument(
         "--points", type=Path, required=True, help=f"国土交通省の街区レベル位置参照情報（{area.prefecture}）"
     )
+    new_help = "新しい地域の設定、初期データ、情報源の一覧のひな形を作る。データベースにも鍵にも触れない"
+    new = sub.add_parser("area-new", help=new_help, description=new_help)
+    new.add_argument("id", help="地域のID（英小文字とハイフン。フォルダとスキーマの名前になる）")
+    new.add_argument("--around", required=True, help="サイトで使う地域の呼び名（例: つくば周辺）")
+    new.add_argument("--prefecture", required=True, help="県の名前（例: 茨城県）")
+    new.add_argument("--bounds", required=True, metavar="南,北,西,東", help="地域を囲む緯度と経度")
+    new.add_argument("--city", action="append", required=True, metavar="ID=名前:コード", help="市町村（くり返す）")
+    ward_help = "区（IDは「市のID-」で始まる）"
+    new.add_argument("--ward", action="append", default=[], metavar="ID=名前:コード", help=ward_help)
     seed_help = "地域の設定（area.json）から、市と区の初期データのSQLを作る。データベースにも鍵にも触れない"
     seed = sub.add_parser("area-seed", help=seed_help, description=seed_help)
     seed.add_argument("--write", action="store_true", help="画面に出す代わりに、地域のフォルダの seed.sql に書く")
@@ -114,6 +124,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    if args.command == "area-new":
+        facts = area_facts(args.id, args.around, args.prefecture, args.bounds, args.city, args.ward)
+        for path in create_area(args.id, facts):
+            print(path.relative_to(AREAS.parent))
+        return 0
 
     if args.command == "area-seed":
         if args.write:

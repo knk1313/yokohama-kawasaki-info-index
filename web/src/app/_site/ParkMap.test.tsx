@@ -91,8 +91,16 @@ describe("park map page", () => {
     expect(repository).toContain('.in("entities.status", ["published", "stale"])\n        .eq("entities.kind", "spot")\n        .eq("entities.categories.slug", "park")');
   });
 
-  it("is linked with the ward chosen from the page of a ward that has a park, and not from an area or a whole city, which the list cannot choose", () => {
-    expect(region).toContain('region.region_type === "city" && region.parent_slug && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")');
+  it("lists the cities themselves in one list, without a heading for each, where no city is divided into wards", () => {
+    const town = (slug: string, name: string, count: number) => ({ slug, name, count, wards: [{ slug, name, count }] });
+    const markup = html(<ParkWards cities={[town("hibari", "ひばり市", 3), town("misaki", "みさき町", 1)]} />);
+    expect(markup.match(/<ul/g)?.length).toBe(html(<ParkWards cities={[town("hibari", "ひばり市", 3)]} />).match(/<ul/g)?.length);
+    expect(markup).not.toContain("<h2");
+    expect(markup).toContain('href="/spots/map?city=misaki"');
+  });
+
+  it("is linked with the ward or the undivided city chosen from its own page when it has a park, and not from an area or a city with wards, which the list cannot choose", () => {
+    expect(region).toContain('region.region_type === "city" && wards.length === 0 && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")');
     expect(region).toContain("href: parkMapHref(slug),");
   });
 });

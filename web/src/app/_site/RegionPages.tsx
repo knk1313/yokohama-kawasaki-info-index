@@ -212,7 +212,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
                     </>
                   ),
                 })),
-                ...(region.region_type === "city" && region.parent_slug && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")
+                ...(region.region_type === "city" && wards.length === 0 && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")
                   ? [
                       {
                         href: parkMapHref(slug),

@@ -60,16 +60,22 @@ export function ParkMapContent({ ward, parks, sources }: { ward: City; parks: re
   );
 }
 
+const wardLinks = (cities: readonly CityParks[]) =>
+  cities.flatMap((city) => city.wards.map((ward) => ({ href: parkMapHref(ward.slug), label: `${ward.name}（${ward.count}件）` })));
+
 export function ParkWards({ cities }: { cities: readonly CityParks[] }) {
+  const divided = cities.some((city) => city.wards.some(({ slug }) => slug !== city.slug));
   return (
     <>
       <ParkMapHead ward={null} />
       {cities.length === 0 && <EmptyState>公園はまだありません。</EmptyState>}
-      {cities.map((city) => (
-        <PageSection key={city.slug} heading={`${city.name}（${city.count}件）`}>
-          <LinkList links={city.wards.map((ward) => ({ href: parkMapHref(ward.slug), label: `${ward.name}（${ward.count}件）` }))} />
-        </PageSection>
-      ))}
+      {divided
+        ? cities.map((city) => (
+            <PageSection key={city.slug} heading={`${city.name}（${city.count}件）`}>
+              <LinkList links={wardLinks([city])} />
+            </PageSection>
+          ))
+        : cities.length > 0 && <LinkList links={wardLinks(cities)} />}
     </>
   );
 }

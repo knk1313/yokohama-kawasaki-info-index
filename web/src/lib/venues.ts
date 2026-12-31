@@ -27,11 +27,11 @@ const PLACE_NAME = new RegExp(`^(?:${SITE.prefecture})?(?:\\S{1,4}市)?(?:\\S{1,
 const CITY_AND_WARD = /^(\S+市)(\S+区)$/;
 const PART_OF_THE_NAME = /^(?:役所|役場|民)/;
 
-function buildingName(venue: string | null): string | null {
+function buildingName(venue: string | null, city: string): string | null {
   const text = venue?.normalize("NFKC").trim();
   if (!venue || !text || NOT_ONE_BUILDING.test(text) || NOT_ONE_BUILDING.test(venue) || NO_BUILDING_NAMED.test(text)) return null;
   const words = text.split(/\s+/);
-  if (PLACE_NAME.test(words[0])) words.shift();
+  if (PLACE_NAME.test(words[0]) || words[0] === city) words.shift();
   if (words.length === 0) return null;
   const last = words.findIndex((word) => APART.test(word));
   return words.slice(0, Math.max(last, 0) + 1).join(" ").replace(/(?:\([^()]*\))+$/, "") || null;
@@ -49,7 +49,7 @@ function collect(rows: readonly EventRow[], links: ReadonlyMap<string, EventPlac
   const buildings = new Map<string, Building>();
   for (const row of rows) {
     const place = links.get(row.public_id) ?? null;
-    const name = place?.name ?? buildingName(row.venue_name);
+    const name = place?.name ?? buildingName(row.venue_name, city);
     const key = name && keyOf(name, city);
     if (!name || !key) continue;
     const id = place ? `place:${place.public_id}` : key;

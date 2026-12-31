@@ -41,7 +41,7 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 - 市と区は、どちらも`cities`の行である。区は`parent_id`で市を指す
 - イベントと場所は区に付ける。市の全域が会場の催しのように、区が決まらないものだけ市に付ける
 - 市で絞り込むと、その市の区にあるものも全て含む（DBの関数`private.city_ids`）
-- 区の並びと図の形は`web/src/site/city-tiles.ts`に、サイト名などの固有の言葉は`web/src/site/index.ts`に、メニューは`menu.ts`に、記録の種類は`sections.ts`にまとめている
+- 市と区の並び、図の形、サイト名、画面の文は、地域の設定（`areas/<ID>/area.json`）にある。画面のコードは`web/src/site/`を通して受け取る（[areas.md](areas.md)）
 
 ## Web（`web/`）
 
@@ -59,7 +59,7 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 
 ## パイプライン（`pipeline/`）
 
-- 情報源ごとに、アダプターを`pipeline/src/info_pipeline/adapters/`に置く。使うアダプターの一覧は`registry.py`にある
+- 情報源ごとに、アダプターを`pipeline/src/info_pipeline/adapters/`に置く。使うアダプターの一覧は、地域ごとに`pipeline/src/info_pipeline/areas/`にある
 - アダプターは、公開に使う事実だけをJSONにして返す。説明文、電話番号、担当者の名前は、保存する前に落とす
 - 情報源の形が変わったとき（列がない、件数が読めないなど）は、0件とみなさずエラーにする
 
@@ -69,7 +69,8 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 
 | 環境変数 | 使う所 | 中身 |
 | --- | --- | --- |
-| `SITE_URL` | web、pipeline | サイトの正規のURL。webではサイトマップなどの絶対URLに、pipelineでは取得のときの名乗り（User-Agent）に使う。設定しないか空のとき、webはVercelの本番のアドレスか`http://localhost:3000`、pipelineは`https://yokohama-kawasaki-about.com`を使う |
+| `SITE_URL` | web、pipeline | サイトの正規のURL。webではサイトマップなどの絶対URLに、pipelineでは取得のときの名乗り（User-Agent）に使う。設定しないか空のとき、webはVercelの本番のアドレスか`http://localhost:3000`、pipelineは`area.json`の`url`を使う |
+| `AREA` | web、pipeline | 地域のID。空のときは`yokohama-kawasaki`になる |
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。読める範囲はRLSで決まる |
 | `GOOGLE_SITE_VERIFICATION` | web | Google Search Consoleの所有権の確認に使う値。設定したときだけメタタグを出す |

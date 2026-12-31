@@ -1,6 +1,6 @@
 # データベース設計
 
-PostgreSQL（Supabase）に、公開するデータと、収集の記録を分けて持つ。実際の定義は`supabase/migrations/`が正であり、この文書は考え方と主な列だけを書く。市と区、カテゴリの初期データは`supabase/seed.sql`にある。
+PostgreSQL（Supabase）に、公開するデータと、収集の記録を分けて持つ。実際の定義は`supabase/migrations/`が正であり、この文書は考え方と主な列だけを書く。初期データは、カテゴリが`supabase/seed.sql`に、市と区が`areas/<ID>/seed.sql`にある。2つ目からの地域は、同じ定義を地域のスキーマに作る（[areas.md](areas.md#dbの共有)）。
 
 ## 設計の方針
 
