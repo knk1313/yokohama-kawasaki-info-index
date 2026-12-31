@@ -288,6 +288,20 @@ def test_a_phone_number_written_into_a_column_that_is_used_is_dropped_with_its_s
     assert (called.venue_name, called.fee_text) == (None, None)
 
 
+@pytest.mark.parametrize(
+    "phone",
+    ["TEL045-000-1234", "（電話 045 000 1234）", "　お問い合わせ先：０４５－０００－１２３４", "、a@example.jp"],
+)
+def test_a_contact_behind_a_name_or_an_address_is_cut_off_and_the_rest_is_kept(phone):
+    [hall] = facilities(
+        NEW_FACILITY | {"名称": f"ひばり市民ホール{phone}", "所在地_連結表記": f"ひばり市本町2-2-36{phone}"}
+    )
+    assert (hall.name, hall.address) == ("ひばり市民ホール", "ひばり市本町2-2-36")
+    found = event(**{"イベント名": f"星空観察会{phone}", "所在地_連結標記": f"ひばり市本町2-2-36{phone}"})
+    assert (found.name, found.address) == ("星空観察会", "ひばり市本町2-2-36")
+    assert event(**{"場所名称": f"ひばり公園{phone}"}).venue_name is None
+
+
 def test_a_new_area_needs_only_a_list_file_and_no_code_of_its_own_to_read_the_standard_files(tmp_path):
     save("lakeside", FLAT_FACTS, tmp_path)
     (tmp_path / "lakeside.py").write_text(LIST_FILE, encoding="utf-8")
@@ -521,7 +535,7 @@ def test_a_facility_with_neither_hours_nor_closing_days_is_left_out_even_with_a_
         ("月・火・水・木・金", "9時", "17時30分", "", "9:00〜17:30", "土・日曜日"),
         ("月曜日,火曜日,水曜日,木曜日,金曜日,土曜日", "9:00", "17:00", "", "9:00〜17:00", "日曜日"),
         ("月火水木金土日祝", "9:00", "17:00", "", "9:00〜17:00", None),
-        ("不定期", "9:00", "17:00", "", "9:00〜17:00", None),
+        ("不定期", "9:00", "17:00", "", "9:00〜17:00（利用できる日は不定期）", None),
         ("", "0:00:00", "23:59:00", "", "24時間", None),
         ("", "00:00", "24:00", "", "24時間", None),
         ("", "", "", "【開館時間】9:00～17:00【休館日】月曜日、年末年始", "9:00〜17:00", "月曜日、年末年始"),
@@ -561,6 +575,21 @@ def test_a_facility_with_neither_hours_nor_closing_days_is_left_out_even_with_a_
         ("火水木金土日", "", "", "【利用時間】夏は19:00まで", None, "月曜日"),
         ("", "9:00", "17:00", "定休日：水曜日", "9:00〜17:00", "水曜日"),
         ("", "9:00", "17:00", "【閉鎖日】12月29日～1月3日", "9:00〜17:00", "12月29日〜1月3日"),
+        ("月～金", "9:00", "17:00", "", "9:00〜17:00", "土・日曜日"),
+        ("月曜～金曜", "9:00", "17:00", "", "9:00〜17:00", "土・日曜日"),
+        ("火曜日から日曜日", "9:00", "17:00", "", "9:00〜17:00", "月曜日"),
+        ("土-月", "9:00", "17:00", "", "9:00〜17:00", "火・水・木・金曜日"),
+        ("平日", "9:00", "17:00", "", "9:00〜17:00", "土・日曜日"),
+        ("平日・土", "9:00", "17:00", "", "9:00〜17:00", "日曜日"),
+        ("毎日", "9:00", "17:00", "", "9:00〜17:00", None),
+        ("第2・第4土曜日", "9:00", "17:00", "", "9:00〜17:00（利用できる日は第2・第4土曜日）", None),
+        ("", "9:00 AM", "5:00 PM", "", "9:00〜17:00", None),
+        ("", "9:00", "17:00", "【夏季利用時間】9:00～19:00", "9:00〜17:00（夏季利用時間は9:00〜19:00）", None),
+        ("", "8:30", "17:00", "【電話受付時間】8:30～12:00", "8:30〜17:00（電話受付時間は8:30〜12:00）", None),
+        ("", "9:00", "17:00", "【受付時間】9:00～16:30", "9:00〜17:00（受付時間は9:00〜16:30）", None),
+        ("", "", "", "【開館時間】9:00～19:00（土日は17:00まで）", "9:00〜19:00（土日は17:00まで）", None),
+        ("", "", "", "【開館時間】9:00～19:00、土日は17:00まで", "9:00〜19:00（土日は17:00まで）", None),
+        ("", "", "", "【開館時間】9:00～19:00（土日は9:00～17:00）", "9:00〜19:00（土日は9:00〜17:00）", None),
     ],
 )
 def test_hours_and_closing_days_are_read_from_the_ways_cities_write_them(days, opens, closes, note, hours, closed):
@@ -681,6 +710,8 @@ def test_a_period_is_only_a_period_unless_the_row_says_the_event_is_held_every_d
         ("0:00", "23:59", (None, None)),
         ("0:00", "0:00", (None, None)),
         ("未定", "未定", (None, None)),
+        ("1:00 PM", "3:30 p.m.", (time(13), time(15, 30))),
+        ("AM 10:00", "PM 1:00", (time(10), time(13))),
         ("", "17:00", (None, None)),
     ],
 )
@@ -700,6 +731,10 @@ def test_times_are_kept_only_when_they_say_when_the_event_begins(begin, end, exp
         ("1500", "大人1500円、子供500円", "", (False, "大人1500円、子供500円")),
         ("0", "教材費500円", "", (None, "無料。教材費500円")),
         ("0", "", "有料", (None, None)),
+        ("0", "一般", "有料", (None, None)),
+        ("0", "要問合せ", "有料", (None, None)),
+        ("0", "無料", "有料", (None, None)),
+        ("0", "一般500円", "有料", (False, "一般500円")),
         ("", "", "有料", (False, "有料")),
         ("", "", "", (None, None)),
     ],
@@ -752,7 +787,13 @@ def test_a_cancelled_event_keeps_its_name_and_key_and_a_cancelled_date_of_severa
 def test_the_column_for_the_state_tells_a_cancelled_or_postponed_event():
     assert event(状態="中止").event_status == "cancelled"
     assert event(状態="延期").event_status == "postponed"
+    assert event(状態="開催中止").event_status == "cancelled"
     assert event(状態="開催予定").event_status == "unknown"
+
+
+@pytest.mark.parametrize("state", ["一部中止", "雨天中止", "雨天延期", "中止の場合あり"])
+def test_an_event_that_is_called_off_only_in_part_or_only_in_the_rain_is_still_held(state):
+    assert event(状態=state).event_status == "unknown"
 
 
 @pytest.mark.parametrize("name", ["年末年始休館のお知らせ", "乳幼児健診", "ボランティア募集"])

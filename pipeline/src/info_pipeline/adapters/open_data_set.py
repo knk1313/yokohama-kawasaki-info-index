@@ -29,6 +29,7 @@ from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import HERE
 from info_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 from info_pipeline.texts import (
+    CONTACT,
     NOT_LISTED,
     PREFECTURE,
     clean_address,
@@ -38,7 +39,6 @@ from info_pipeline.texts import (
     one_line,
     tidy_hours,
     tidy_text,
-    without_contact,
 )
 
 Facts = dict[str, Any]
@@ -90,11 +90,18 @@ DROP_IN = (
 ENROLLED = "保育|幼稚園|こども園|学童|児童クラブ|ナーサリー|病児"
 
 _LABELLED_CLOSED = re.compile(r"【?(?:休[館園所室業場]日|定休日|閉[館鎖所]日)(?:】\s*[:：]?|\s*[:：])\s*")
-_LABELLED_HOURS = re.compile(r"【[^】]*時間(?P<and_more>[^】]*)】\s*(?P<said>.*)")
+_LABELLED_HOURS = re.compile(r"【(?P<label>[^】]*時間[^】]*)】\s*(?P<said>.*)")
+_USUAL_HOURS = re.compile("(?:(?:ご?利用(?:可能)?|開館|開園|開所|開場|営業|供用)時間)(?P<and_more>.*)")
 _A_SPAN = re.compile(r"\d{1,2}(?::\d{2}|時)[^\d、。]{0,4}[~〜-]")
+_A_CLOCK = re.compile(r"\d{1,2}(?::\d{2}|時)")
 _A_WARD = re.compile(r"[^\d\s市]{1,4}?区(?!画)")
 _ANOTHER_PLACE = re.compile(
-    r"東京都|北海道|(?:京都|大阪)府|[^\d\s]{2,3}県|[^\d\s]{1,5}?市(?![場\d])|[^\d\s]{1,4}?区(?!画)|[^\d\s]{1,5}?郡(?=.{1,5}[町村])"
+    r"東京[都]|北海[道]|(?:京都|大阪)府|[^\d\s]{2,3}県|[^\d\s]{1,5}?市(?![場\d])|[^\d\s]{1,4}?区(?!画)|[^\d\s]{1,5}?郡(?=.{1,5}[町村])"
+)
+_CONTACT = re.compile(rf"{CONTACT.pattern}|(?<![\d,.])0\d{{1,4}} \d{{1,4}} \d{{3,4}}(?!\d)")
+_FROM_A_CONTACT = re.compile(
+    rf"[\s(,、/・:;。]*(?:(?:TEL|FAX|電話(?:番号)?|ファクス|☎|(?:お?問い?合わ?せ|申し?込み?|連絡)先?)[\s:・]*)*(?:{_CONTACT.pattern}).*",
+    re.IGNORECASE | re.DOTALL,
 )
 _A_NUMBER_MADE_A_DATE = re.compile(r"\d+月\d+日|[A-Z][a-z]{2}-\d+|\d+-[A-Z][a-z]{2}")
 
@@ -108,7 +115,25 @@ _DATE_AT_HEAD = re.compile(r"^【\d{1,2}[/月]\d{1,2}日?(?:[（(][月火水木�
 _EVERY_DAY = re.compile("毎日|連日")
 _BUT_NOT = re.compile("休|除|以外|のみ|ただし|但し|受付|申込|予約")
 _ONLINE = re.compile("オンライン|Zoom|YouTube|ウェビナー|Web(?:開催|配信)|ウェブ(?:開催|配信)", re.IGNORECASE)
+_HALF_AFTER = re.compile(r"(\d{1,2}(?::\d{2}){0,2})\s*([AP])\.?M\b\.?", re.IGNORECASE)
+_HALF_BEFORE = re.compile(r"\b([AP])\.?M\.?\s*(?=\d)", re.IGNORECASE)
+_HALVES = {"A": "午前", "P": "午後"}
+_DAYS_IN_A_ROW = re.compile(rf"([{WEEK}])(?:曜日?)?\s*(?:[~〜\-‐–—ー]|から)\s*([{WEEK}])")
+_ANY_DAY = re.compile("毎日|全日|全曜日|年中無休|無休")
 _YES = re.compile("有|あり|1|○|〇|オンライン.*")
+
+
+def without_contact(text: str | None) -> str | None:
+    return None if text is None or _CONTACT.search(nfkc(text)) else text
+
+
+def _before_a_contact(text: str) -> str:
+    return _FROM_A_CONTACT.sub("", nfkc(text)) if _CONTACT.search(nfkc(text)) else text
+
+
+def _on_a_24_hour_clock(text: str) -> str:
+    plain = _HALF_AFTER.sub(lambda said: f"{_HALVES[said[2].upper()]}{said[1]}", nfkc(text))
+    return _HALF_BEFORE.sub(lambda said: _HALVES[said[1].upper()], plain)
 
 
 def _standard(row: Row) -> Row:
@@ -125,6 +150,10 @@ def _table(body: bytes, needs: Sequence[str]) -> list[Row]:
 
 
 def _written_address(row: Row) -> str:
+    return _before_a_contact(_joined_address(row))
+
+
+def _joined_address(row: Row) -> str:
     if whole := cell(row, "所在地_連結表記"):
         return whole
     number = cell(row, "所在地_番地以下")
@@ -164,7 +193,23 @@ def _with_building(address: str, building: str) -> str:
 
 
 def _open_days(text: str) -> str:
-    return re.sub(r"曜日?|祝日?|[・、,，/\s]", "", nfkc(text))
+    plain = _ANY_DAY.sub(WEEK, nfkc(text).replace("平日", "月火水木金"))
+    plain = _DAYS_IN_A_ROW.sub(lambda said: _from_day_to_day(said[1], said[2]), plain)
+    return re.sub(r"曜日?|祝日?|[・、,，/\s]", "", plain)
+
+
+def _from_day_to_day(first: str, last: str) -> str:
+    row = (WEEK + WEEK)[WEEK.index(first) :]
+    return row[: row.index(last, 1 if first == last else 0) + 1]
+
+
+def _hours_with_exceptions(said: str) -> tuple[str, list[str]]:
+    exceptions = [inside for inside in re.findall(r"\(([^()]*)\)", said) if _A_CLOCK.search(inside)]
+    plain = re.sub(r"\(([^()]*)\)", lambda found: "" if found[1] in exceptions else found[0], said)
+    parts = [part for part in re.split("[、。]", plain) if part.strip()]
+    spans = [part for part in parts if _A_SPAN.search(part) or not _A_CLOCK.search(part)]
+    exceptions += [part for part in parts if part not in spans]
+    return "、".join(spans), exceptions
 
 
 def _notes(text: str) -> tuple[str, list[str]]:
@@ -174,10 +219,14 @@ def _notes(text: str) -> tuple[str, list[str]]:
         labelled = _LABELLED_HOURS.fullmatch(said)
         if labelled is None:
             about.append(_LABELLED_CLOSED.sub("休館日は", said))
-        elif labelled["and_more"] or "料" in labelled["said"] or not _A_SPAN.search(labelled["said"]):
-            asides.append(tidy_text(labelled["said"]).rstrip("。"))
-        else:
-            about.append(f"利用可能時間は{labelled['said']}")
+            continue
+        usual = _USUAL_HOURS.fullmatch(labelled["label"])
+        if usual and not usual["and_more"] and "料" not in labelled["said"] and _A_SPAN.search(labelled["said"]):
+            spans, exceptions = _hours_with_exceptions(labelled["said"])
+            about.append(f"利用可能時間は{spans}")
+            asides += [tidy_text(exception) for exception in exceptions]
+        elif plain := tidy_text(labelled["said"]).rstrip("。"):
+            asides.append(plain if usual else f"{labelled['label']}は{plain}")
     return "\n".join(about), [aside for aside in asides if aside]
 
 
@@ -192,10 +241,13 @@ def _with_asides(hours: str | None, asides: Sequence[str]) -> str | None:
 
 def _hours(row: Row) -> tuple[str | None, str | None]:
     days = _open_days(cell(row, "利用可能曜日"))
-    clocks = {name: tidy_hours(cell(row, name)) or "" for name in ("開始時間", "終了時間")}
+    clocks = {name: tidy_hours(_on_a_24_hour_clock(cell(row, name))) or "" for name in ("開始時間", "終了時間")}
     note, asides = _notes(cell(row, "利用可能時間特記事項"))
     hours, closed = hours_and_closed({**row, **clocks, "利用可能曜日": days, "利用可能時間特記事項": note})
-    away = [day for day in WEEK if day not in days] if days and set(days) <= set(WEEK) else []
+    read = set(days) <= set(WEEK)
+    if not read and (said := without_contact(tidy_text(cell(row, "利用可能曜日")))):
+        asides.append(f"利用できる日は{said}")
+    away = [day for day in WEEK if day not in days] if days and read else []
     closed = re.sub(r"は休[館園業所室]$", "", closed) if closed else f"{'・'.join(away)}曜日" if away else None
     hours = re.sub(r"^0:00〜(?:0:00|23:59|24:00)(?=$|（)", "24時間", hours) if hours else None
     return _with_asides(hours, asides), closed
@@ -223,7 +275,7 @@ def _childcare_category(row: Row, also: str | None) -> str | None:
 
 
 def _place(row: Row, category: str, city: str | None) -> Facts | None:
-    name, (address, area) = tidy_text(cell(row, "名称")), _placed(row, city)
+    name, (address, area) = tidy_text(_before_a_contact(cell(row, "名称"))), _placed(row, city)
     if not name or address is None or area is None:
         return None
     hours, closed = _hours(row)
@@ -286,7 +338,7 @@ def day_of(text: str) -> date | None:
 
 
 def _clock(text: str) -> time | None:
-    found = re.match(r"(\d{1,2}):(\d{2})", tidy_hours(text) or "")
+    found = re.match(r"(\d{1,2}):(\d{2})", tidy_hours(_on_a_24_hour_clock(text)) or "")
     return time(int(found[1]), int(found[2])) if found and int(found[1]) < 24 and int(found[2]) < 60 else None
 
 
@@ -318,8 +370,9 @@ def _fee(row: Row, name: str) -> tuple[bool | None, str | None]:
     basic = re.sub(r"[,円\s]", "", nfkc(cell(row, "料金（基本）")))
     detail, kind = nfkc(cell(row, "料金（詳細）")), nfkc(cell(row, "料金種別"))
     if basic.isdigit():
-        if int(basic) == 0 and kind.startswith("有料") and not detail:
-            return None, None
+        if int(basic) == 0 and kind.startswith("有料"):
+            free, fee = fee_of(name, detail) if detail else (None, None)
+            return None if free else free, without_contact(fee)
         amount = f"{int(basic):,}円"
         said = [detail, amount] if int(basic) and re.search(r"\d\s*円", detail) else [amount, detail]
     else:
@@ -329,9 +382,11 @@ def _fee(row: Row, name: str) -> tuple[bool | None, str | None]:
 
 
 def _status(row: Row, title: str) -> str:
-    state = nfkc(cell(row, "状態"))
-    said = "cancelled" if "中止" in state else "postponed" if "延期" in state else None
-    return status_in_title(title) or said or "unknown"
+    state = re.fullmatch(
+        r"(?:開催)?(中止|延期)(?:です|(?:に|と)なりました|(?:いた)?しました)?。?", nfkc(cell(row, "状態")).strip()
+    )
+    said = {"中止": "cancelled", "延期": "postponed"}[state[1]] if state else "unknown"
+    return status_in_title(title) or said
 
 
 def _is_online(row: Row, title: str) -> bool:
@@ -341,7 +396,7 @@ def _is_online(row: Row, title: str) -> bool:
 
 
 def _event(row: Row, city: str | None) -> Facts | None:
-    marked = event_name(_DATE_AT_HEAD.sub("", nfkc(cell(row, "イベント名"))))
+    marked = event_name(_DATE_AT_HEAD.sub("", nfkc(_before_a_contact(cell(row, "イベント名")))))
     name = _DATE_AT_HEAD.sub("", without_status(marked))
     address, area = _placed(row, city)
     if not name or area is None:

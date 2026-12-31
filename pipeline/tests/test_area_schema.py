@@ -130,6 +130,16 @@ def test_the_schema_of_an_area_has_the_same_tables_rules_functions_and_rights_as
 
 
 @pytest.mark.db
+def test_nothing_in_the_schema_of_an_area_still_reads_the_schemas_of_the_first_one(built):
+    conn, *_ = built
+    kinds = [kind for kind in SHAPE if kind != "tables"]
+    for schema in (SCRATCH, private_schema(SCRATCH)):
+        for kind in kinds:
+            for row in conn.execute(SHAPE[kind], {"schema": schema}).fetchall():
+                assert not re.search(r"\b(?:public|private)\.", json.dumps(row, default=str)), row
+
+
+@pytest.mark.db
 def test_a_second_run_applies_nothing_again_and_a_new_migration_alone(built):
     conn, area, _, _ = built
     assert migrate(conn, area) == []

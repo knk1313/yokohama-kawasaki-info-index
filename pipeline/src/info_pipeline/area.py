@@ -9,6 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 AREAS = Path(__file__).resolve().parents[3] / "areas"
 DEFAULT_AREA = "yokohama-kawasaki"
+NOT_FOR_AN_AREA = re.compile(
+    "public|private|extensions|auth|storage|realtime|vault|cron|net|graphql|graphql_public|pgbouncer|information_schema"
+    "|(?:pg|supabase)_.*|.*_private"
+)
 
 AreaId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")]
 Schema = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
@@ -100,6 +104,12 @@ class Area(_Strict):
         slugs = [place.slug for city in self.cities for place in (city, *city.wards)]
         if len(set(slugs)) != len(slugs):
             raise ValueError("two places share a slug")
+        return self
+
+    @model_validator(mode="after")
+    def _schema_of_its_own(self) -> "Area":
+        if self.id != DEFAULT_AREA and NOT_FOR_AN_AREA.fullmatch(self.schema_name):
+            raise ValueError(f"{self.schema_name}: the first area or Supabase uses this schema")
         return self
 
 

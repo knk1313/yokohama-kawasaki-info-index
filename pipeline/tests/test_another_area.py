@@ -87,6 +87,7 @@ def test_the_shared_code_names_no_area_so_that_adding_one_does_not_touch_it(path
     names = {place.name for place in places} | {
         fact for area in areas for fact in (area.id, area.prefecture, area.name, area.url)
     }
+    names |= {"北海道", "東京都", "京都府", "大阪府", "茨城県", "つくば市"}
     words = set(re.findall(r"[a-z]+(?:-[a-z]+)*", code))
     assert [name for name in names if name in code] == []
     assert words & {place.slug for place in places} == set()

@@ -26,9 +26,10 @@ uv run pipeline area-new sapporo --around 札幌周辺 --prefecture 北海道 --
 1. `area.json`の`words`の文を、その地域に合わせて直す。書き方は[site-copy.md](site-copy.md)に従う
 2. `tile`の`row`と`col`を、地図に近い並びに直す。長い名前は、折り返す所に`|`を入れた`label`を足す
 3. 市と区を変えたときは、`AREA=sapporo uv run pipeline area-seed --write`で`seed.sql`を作り直す
-4. 情報源の一覧を書く
-5. `AREA=sapporo uv run pipeline check --all`で、読み取った件数と例を確かめる。市のサイトを開けない環境では、PRを出した後にActionsの`check-sources`を動かす
-6. `web/`で`AREA=sapporo npm run build:compile`と`npm test`を動かす
+4. `url`のアドレスを開き、ほかの人のサイトが出ないことを確かめる。取り込みの間、情報源のサイトにこのアドレスを名乗るためである。出たときは、Vercelのプロジェクトに付ける別の名前に変える
+5. 情報源の一覧を書く
+6. `AREA=sapporo uv run pipeline check --all`で、読み取った件数と例を確かめる。市のサイトを開けない環境では、PRを出した後にActionsの`check-sources`を動かす
+7. `web/`で`AREA=sapporo npm run build:compile`と`npm test`を動かす
 
 共有の画像とトップの絵は、なければ共通のものを使う。その地域のものを作るときは、`areas/sapporo/images/`に`icon.svg`と`share-scene.svg`を、`areas/sapporo/`に`scene.json`を置く。画像は、`web/`で`AREA=sapporo node scripts/build-brand-images.mjs`を動かすとできる。
 
@@ -41,7 +42,7 @@ uv run pipeline area-new sapporo --around 札幌周辺 --prefecture 北海道 --
 
 ## 4. 公開する
 
-1. 本人が、Vercelの**Add New > Project**で、このリポジトリをもう一度選ぶ。**Root Directory**は`web`にし、下の表の環境変数を3つ入れて**Deploy**を押す
+1. 本人が、Vercelの**Add New > Project**で、このリポジトリをもう一度選ぶ。名前は、`area.json`の`url`と同じ`sapporo-info-index`にする。**Root Directory**は`web`にし、下の表の環境変数を3つ入れて**Deploy**を押す
 2. 画面を開いて確かめる。横浜・川崎の画面が出たときは、`AREA`が入っていない。`.vercel.app`のアドレスの間は検索に載らない
 3. 本人が、ドメインを買ってつなぐ。`area.json`の`url`をそのドメインに直す
 4. `area.json`の`dailyImport`を`true`にする。次の日から、毎日の取り込みに入る

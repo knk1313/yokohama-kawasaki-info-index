@@ -27,7 +27,7 @@ FLAT_FACTS = FACTS | {
 }
 FLAT = Area.model_validate({"id": "lakeside", **FLAT_FACTS})
 MIXED = Area.model_validate(
-    {"id": "mixed", **FACTS, "cities": [*FACTS["cities"], _flat("zushi", "逗子市", "14208", 1)]}
+    {"id": "mixed", **FACTS, "schema": "mixed", "cities": [*FACTS["cities"], _flat("zushi", "逗子市", "14208", 1)]}
 )
 
 
@@ -35,6 +35,7 @@ FICTIONAL = Area.model_validate(
     {
         "id": "aozora",
         **FACTS,
+        "schema": "aozora",
         "prefecture": "青空県",
         "bounds": {"south": 35.0, "north": 36.0, "west": 139.0, "east": 140.0},
         "cities": [

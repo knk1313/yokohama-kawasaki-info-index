@@ -43,3 +43,14 @@ def test_two_places_of_an_area_cannot_share_a_slug():
 
 def test_the_list_of_sources_of_an_area_is_named_with_underscores_since_python_modules_have_no_hyphens():
     assert module_name("yokohama-kawasaki") == "yokohama_kawasaki"
+
+
+def test_every_area_has_a_schema_of_its_own_since_two_in_one_would_show_each_others_places():
+    schemas = [load_area(area_id).schema_name for area_id in area_ids()]
+    assert len(set(schemas)) == len(schemas)
+
+
+@pytest.mark.parametrize("schema", ["public", "auth", "storage", "supabase_migrations", "lakeside_private"])
+def test_only_the_first_area_uses_the_public_schema_and_none_uses_one_of_supabase(schema):
+    with pytest.raises(ValidationError, match="schema"):
+        Area.model_validate({"id": "lakeside", **FLAT_FACTS, "schema": schema})

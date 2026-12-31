@@ -90,8 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     new_help = "新しい地域の設定、初期データ、情報源の一覧のひな形を作る。データベースにも鍵にも触れない"
     new = sub.add_parser("area-new", help=new_help, description=new_help)
     new.add_argument("id", help="地域のID（英小文字とハイフン。フォルダとスキーマの名前になる）")
-    new.add_argument("--around", required=True, help="サイトで使う地域の呼び名（例: つくば周辺）")
-    new.add_argument("--prefecture", required=True, help="県の名前（例: 茨城県）")
+    new.add_argument("--around", required=True, help="サイトで使う地域の呼び名（例: あおぞら周辺）")
+    new.add_argument("--prefecture", required=True, help="県の名前（例: 青空県）")
     new.add_argument("--bounds", required=True, metavar="南,北,西,東", help="地域を囲む緯度と経度")
     new.add_argument("--city", action="append", required=True, metavar="ID=名前:コード", help="市町村（くり返す）")
     ward_help = "区（IDは「市のID-」で始まる）"

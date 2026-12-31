@@ -17,7 +17,7 @@ def _place(text: str) -> tuple[str, str, str]:
     slug, _, rest = text.partition("=")
     name, _, code = rest.partition(":")
     if not (slug and name and code):
-        raise SystemExit(f"「{text}」は、ID=名前:市区町村コード の形で書いてください（例: tsukuba=つくば市:08220）")
+        raise SystemExit(f"「{text}」は、ID=名前:市区町村コード の形で書いてください（例: hibari=ひばり市:99201）")
     return slug, name, code
 
 
@@ -64,7 +64,7 @@ def area_facts(
     covered = _covered([city["name"] for city in places])
     return {
         "name": f"{around}について",
-        "url": f"https://{area_id}.vercel.app",
+        "url": f"https://{area_id}-info-index.vercel.app",
         "prefecture": prefecture,
         "schema": module_name(area_id),
         "dailyImport": False,
