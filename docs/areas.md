@@ -12,6 +12,7 @@
 | `areas/<ID>/images/` | 共有の画像（`og.png`）、アイコン |
 | `areas/<ID>/scene.json` | トップの絵の形 |
 | `areas/<ID>/seed.sql` | 市と区の行。`area.json`から作る |
+| `areas/<ID>/events/` | 手で入れる市の行事（[event-picks.md](event-picks.md)）。なくてもよい |
 | `pipeline/src/info_pipeline/areas/<ID>.py` | 使う情報源の一覧（ファイル名のハイフンは下線にする） |
 
 ほかのファイルは全ての地域で共通である。地名を書かず、上の設定から受け取る。どの地域として動かすかは、環境変数`AREA`で選ぶ。空のときは`yokohama-kawasaki`になる。

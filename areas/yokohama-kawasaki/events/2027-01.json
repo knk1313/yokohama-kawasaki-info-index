@@ -1,0 +1,288 @@
+[
+  {
+    "key": "yokohama-hatachi-2027",
+    "checked_at": "2027-01-01T08:40:00+09:00",
+    "name": "令和9年 横浜市「二十歳の市民を祝うつどい」",
+    "city_slug": "yokohama-kohoku",
+    "category_slug": "community",
+    "summary": "10:30の回は青葉区、旭区、神奈川区、港北区、都筑区、西区、保土ケ谷区、緑区の人が対象です。14:30の回は泉区、磯子区、金沢区、港南区、栄区、瀬谷区、鶴見区、戸塚区、中区、南区の人が対象です。開場は各回の1時間前です。申込みは1月7日までで、案内状の二次元コードから登録します。保護者や子どもは、原則として入場できません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-11",
+        "start_time": "10:30",
+        "end_time": "11:15"
+      },
+      {
+        "starts_on": "2027-01-11",
+        "start_time": "14:30",
+        "end_time": "15:15"
+      }
+    ],
+    "venue_name": "横浜アリーナ",
+    "address": "横浜市港北区新横浜3丁目10番地",
+    "audiences": [
+      "平成18年4月2日〜平成19年4月1日生まれで、横浜市に住民登録のある人"
+    ],
+    "official_url": "https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/shogaigakushu/sonota/ad.html",
+    "evidence": {
+      "name": "令和９年二十歳の市民を祝うつどい開催概要について",
+      "occurrences": "令和９年1月11日（月・祝） / 【第１回】10:30～11:15（開場9:30） / 【第２回】14:30～15:15（開場13:30）",
+      "year": "令和９年1月11日（月・祝）",
+      "venue_name": "横浜アリーナ（横浜市港北区新横浜3丁目10番地）",
+      "summary": "青葉区、旭区、神奈川区、港北区、都筑区、西区、保土ケ谷区、緑区 / 泉区、磯子区、金沢区、港南区、栄区、瀬谷区、鶴見区、戸塚区、中区、南区 / 申込期間 令和８年12月３日（木曜日）〜令和９年１月７日（木曜日） / 会場の定員の関係から、対象者以外の入場はお断りしています。 / 入場できるのはご本人のみです。 / 障害等の理由により、付添いが必要な方は保護者（介添者）の入場ができます。 / 案内状（圧着はがき）の中面に記載の二次元コードから、専用申込サイト（外部サイト）にアクセスし、登録をしていただきます。",
+      "audiences": "平成18（2006）年４月２日から平成19（2007）年４月１日までに生まれ、横浜市に住民登録のある方"
+    }
+  },
+  {
+    "key": "kawasaki-hatachi-2027",
+    "checked_at": "2027-01-01T08:40:00+09:00",
+    "name": "令和9年川崎市「二十歳を祝うつどい」",
+    "city_slug": "kawasaki-nakahara",
+    "category_slug": "community",
+    "summary": "10:30の回は川崎区、幸区、中原区、高津区の人が対象です。13:30の回は宮前区、多摩区、麻生区の人が対象です。都合がつかないときは、別の回にも参加できます。受付は各回の45分前からです。案内状が届いた人は、当日までに専用サイトで登録します。屋外の会場で、雨でも開き、荒天なら中止です。武蔵小杉駅から臨時バスが出ます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-11",
+        "start_time": "10:30",
+        "end_time": "12:00"
+      },
+      {
+        "starts_on": "2027-01-11",
+        "start_time": "13:30",
+        "end_time": "15:00"
+      }
+    ],
+    "venue_name": "Uvanceとどろきスタジアム by Fujitsu（等々力陸上競技場）",
+    "address": "川崎市中原区等々力1-1",
+    "audiences": [
+      "平成18年4月2日〜平成19年4月1日生まれの川崎市民など"
+    ],
+    "official_url": "https://www.city.kawasaki.jp/450/page/0000182422.html",
+    "evidence": {
+      "name": "令和9年川崎市「二十歳を祝うつどい」について",
+      "occurrences": "令和9（2027）年1月11日（月・成人の日） / 午前の部 9：45～ 10：30～12：00 / 午後の部 12：45～ 13：30～15：00",
+      "year": "令和9（2027）年1月11日（月・成人の日）",
+      "venue_name": "Uvanceとどろきスタジアム by Fujitsu（等々力陸上競技場）（川崎市中原区等々力1－1）",
+      "summary": "川崎区・幸区・中原区・高津区 / 宮前区・多摩区・麻生区 / 別の時間帯で参加することもできます。 / ※雨天決行、荒天中止 / 式典当日までに専用webサイトから連絡先等の事前登録を行ってください。 / 屋外での開催となるため / 臨時バスが武蔵小杉駅と会場を往復します。 / 案内状がない方（市外転出された方等）は、直接会場までお越しください。",
+      "audiences": "平成18（2006）年4月2日から平成19（2007）年4月1日までに生まれた市内住民登録者等"
+    }
+  },
+  {
+    "key": "yokohama-dezome-2027",
+    "checked_at": "2027-01-01T08:41:00+09:00",
+    "name": "横浜消防出初式2027",
+    "city_slug": "yokohama-naka",
+    "category_slug": "community",
+    "summary": "ステージは11:00からと13:15からの2部です。古式消防演技、消防音楽隊の演技、消防総合訓練、一斉放水などがあります。10:00から15:00まで、防災の体験や消防車両の展示もあります。会場は象の鼻パークのあたりまで広がり、小雨なら開きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "10:00",
+        "end_time": "15:00"
+      }
+    ],
+    "venue_name": "横浜赤レンガ倉庫イベント広場周辺",
+    "address": "横浜市中区新港一丁目1番1号",
+    "official_url": "https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/shobo/2026/1015dezome2027.html",
+    "evidence": {
+      "name": "横浜消防出初式2027を開催します！",
+      "occurrences": "【開催日時】令和９年1月10日(日曜日)10時から15時",
+      "year": "令和９年1月10日(日曜日)",
+      "venue_name": "【開催場所】横浜赤レンガ倉庫イベント広場周辺 / 横浜赤レンガ倉庫イベント広場及び象の鼻パーク周辺（記者発表資料のPDF） / 〒231-0001 横浜市中区新港一丁目１番１号 赤レンガ倉庫１号館（https://www.city.yokohama.lg.jp/faq/kukyoku/kowan/kowan-nigiwai/20211021163907789.html）",
+      "summary": "記者発表資料のPDFの要点：ステージ第1部 11:00〜12:12頃（オープニングセレモニー、古式消防演技、消防音楽隊のドリル演技、消防総合訓練、一斉放水）、第2部 13:15〜14:40頃（ステージイベント、航空救助訓練、新春コンサート、一斉放水）。展示など 10:00〜15:00（各種防災体験、消防団広場、車両展示）。会場は横浜赤レンガ倉庫イベント広場及び象の鼻パーク周辺。小雨決行（https://www.city.yokohama.lg.jp/city-info/koho-kocho/press/shobo/2026/1015dezome2027.files/0006_20261014.pdf）"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-rinko-2027",
+    "checked_at": "2027-01-01T08:41:00+09:00",
+    "name": "令和9年臨港地区消防出初式",
+    "city_slug": "kawasaki-kawasaki",
+    "category_slug": "community",
+    "summary": "第1部は式典、第2部は消防演技です。雨のときは規模を縮小します。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "10:00",
+        "end_time": "11:20"
+      }
+    ],
+    "venue_name": "川崎マリエン（川崎市港湾振興会館）",
+    "address": "川崎市川崎区東扇島38番地1",
+    "official_url": "https://www.city.kawasaki.jp/840/page/0000192667.html",
+    "evidence": {
+      "name": "令和9年臨港地区消防出初式",
+      "occurrences": "令和9年1月10日（日） / 午前10時00分から午前11時20分まで",
+      "year": "令和9年1月10日（日）",
+      "venue_name": "川崎マリエン（川崎市港湾振興会館） / 川崎区東扇島38番地1",
+      "summary": "第1部＝式典、第2部＝消防演技 / 雨天時は規模を縮小して実施します。"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-kawasaki-2027",
+    "checked_at": "2026-12-31T20:43:00+09:00",
+    "name": "令和9年川崎地区消防出初式",
+    "city_slug": "kawasaki-kawasaki",
+    "category_slug": "community",
+    "summary": "川崎市が市内8地区で開く消防出初式の1つです。雨のときは、川崎競輪場の西スタンド3階で表彰式だけを開きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "13:30"
+      }
+    ],
+    "venue_name": "川崎市富士見公園 エントランス広場",
+    "address": "川崎市川崎区富士見2-1",
+    "official_url": "https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf",
+    "evidence": {
+      "name": "令和9年川崎市地区消防出初式（表の「川崎」の行）",
+      "occurrences": "1月9日(土) 13:30（表の値）",
+      "year": "令和9年川崎市地区消防出初式（令和8年12月14日発表）",
+      "venue_name": "川崎市富士見公園エントランス広場 / 川崎区富士見2-1（表の値）",
+      "summary": "報道発表資料の備考の要点：雨天時は川崎競輪場西スタンド3階で表彰式のみ実施"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-saiwai-2027",
+    "checked_at": "2027-01-01T08:41:00+09:00",
+    "name": "令和9年幸地区消防出初式",
+    "city_slug": "kawasaki-saiwai",
+    "category_slug": "community",
+    "summary": "10:00から体育館で式典、11:00から校庭で車両の行進、一斉放水、消防団の演技などがあります。11:30まで、地震や煙の体験もできます。雨のときは、屋外の行事を省くことがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "10:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "川崎市立御幸小学校",
+    "address": "川崎市幸区遠藤町1",
+    "official_url": "https://www.city.kawasaki.jp/840/page/0000192303.html",
+    "evidence": {
+      "name": "令和9年幸地区消防出初式を開催します【幸消防署】",
+      "occurrences": "令和9年1月10日（日曜日） / 10時00分～11時30分",
+      "year": "令和9年1月10日（日曜日）",
+      "venue_name": "川崎市立御幸小学校 / 川崎市幸区遠藤町1",
+      "summary": "ページの要点：第1部 10:00〜10:45 体育館で式典。第2部 11:00〜11:30 校庭で車両行進、一斉放水、カラーガード、機能別消防団の演技。ブース 10:00〜11:30 地震体験、煙体験など / 雨天時等、屋外行事の全部又は一部を省略することがございます。 / 是非ご来場ください"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-nakahara-2027",
+    "checked_at": "2027-01-01T08:42:00+09:00",
+    "name": "令和9年中原地区消防出初式",
+    "city_slug": "kawasaki-nakahara",
+    "category_slug": "community",
+    "summary": "第1部は10:00からアリーナの体育室で式典と表彰式です。第2部は11:00から宮内中学校のグラウンドで、分列行進、救助の演技、一斉放水などがあります。9:30から11:30まで、等々力緑地の正面広場で消防車両の展示と地震体験もあります。雨のときは縮小することがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "10:00"
+      }
+    ],
+    "venue_name": "東急ドレッセとどろきアリーナ（第1部）、川崎市立宮内中学校（第2部）",
+    "address": "川崎市中原区等々力1-3",
+    "official_url": "https://www.city.kawasaki.jp/840/page/0000192264.html",
+    "evidence": {
+      "name": "令和9年中原地区消防出初式",
+      "occurrences": "第1部 令和9年1月10日日曜日 10時00分から / 第2部 令和9年1月10日日曜日 11時00分から / 消防フェア 9時30分から11時30分",
+      "year": "令和9年1月10日日曜日",
+      "venue_name": "東急ドレッセとどろきアリーナ体育室 / 川崎市立宮内中学校グランド / 等々力緑地正面広場 / 中原区等々力1-3（https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf）",
+      "summary": "分列行進・幼年消防クラブ演技・救助演技・一斉放水など / 消防車両の展示・地震体験 / 雨天時は、路面などの状況次第で縮小開催となります。"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-takatsu-2027",
+    "checked_at": "2026-12-31T20:43:00+09:00",
+    "name": "令和9年高津地区消防出初式",
+    "city_slug": "kawasaki-takatsu",
+    "category_slug": "community",
+    "summary": "川崎市が市内8地区で開く消防出初式の1つです。第1部は1階の西側都市ロビー、第2部は西棟の南側敷地で開きます。雨のときは第1部だけです。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "13:00"
+      }
+    ],
+    "venue_name": "かながわサイエンスパーク",
+    "address": "川崎市高津区坂戸3-2-1",
+    "official_url": "https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf",
+    "evidence": {
+      "name": "令和9年川崎市地区消防出初式（表の「高津」の行）",
+      "occurrences": "1月10日(日) 13:00（表の値）",
+      "year": "令和9年川崎市地区消防出初式（令和8年12月14日発表）",
+      "venue_name": "1部 かながわサイエンスパーク1階西側都市ロビー / 2部 かながわサイエンスパーク西棟南側敷地 / 高津区坂戸3-2-1（表の値）",
+      "summary": "報道発表資料の備考の要点：雨天時は1部のみ実施"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-miyamae-2027",
+    "checked_at": "2026-12-31T20:43:00+09:00",
+    "name": "令和9年宮前地区消防出初式",
+    "city_slug": "kawasaki-miyamae",
+    "category_slug": "community",
+    "summary": "川崎市が市内8地区で開く消防出初式の1つです。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:20"
+      }
+    ],
+    "venue_name": "川崎市消防訓練センター",
+    "address": "川崎市宮前区犬蔵1-10-2",
+    "official_url": "https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf",
+    "evidence": {
+      "name": "令和9年川崎市地区消防出初式（表の「宮前」の行）",
+      "occurrences": "1月9日(土) 10:20（表の値）",
+      "year": "令和9年川崎市地区消防出初式（令和8年12月14日発表）",
+      "venue_name": "川崎市消防訓練センター / 宮前区犬蔵1-10-2（表の値）"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-tama-2027",
+    "checked_at": "2026-12-31T20:43:00+09:00",
+    "name": "令和9年多摩地区消防出初式",
+    "city_slug": "kawasaki-tama",
+    "category_slug": "community",
+    "summary": "川崎市が市内8地区で開く消防出初式の1つです。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "10:30"
+      }
+    ],
+    "venue_name": "稲田中学校 体育館・校庭",
+    "address": "川崎市多摩区宿河原4-1-1",
+    "official_url": "https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf",
+    "evidence": {
+      "name": "令和9年川崎市地区消防出初式（表の「多摩」の行）",
+      "occurrences": "1月10日(日) 10:30（表の値）",
+      "year": "令和9年川崎市地区消防出初式（令和8年12月14日発表）",
+      "venue_name": "稲田中学校体育館・校庭 / 多摩区宿河原4-1-1（表の値）"
+    }
+  },
+  {
+    "key": "kawasaki-dezome-asao-2027",
+    "checked_at": "2027-01-01T08:42:00+09:00",
+    "name": "令和9年麻生地区消防出初式",
+    "city_slug": "kawasaki-asao",
+    "category_slug": "community",
+    "summary": "川崎市の8地区の出初式の代表会場です。消防音楽隊の演奏と演技、川崎古式消防記念会のはしご乗りなどがあります。荒天のときは屋内で式典だけを開き、見学はできません。駐車場はありません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "11:40"
+      }
+    ],
+    "venue_name": "麻生水処理センター あさおふれあいの広場",
+    "address": "川崎市麻生区上麻生6-15-1",
+    "official_url": "https://www.city.kawasaki.jp/840/page/0000192305.html",
+    "evidence": {
+      "name": "麻生地区消防出初式を開催します！",
+      "occurrences": "令和9年1月9日 土曜日 10時00分から11時40分まで",
+      "year": "令和9年1月9日 土曜日",
+      "venue_name": "麻生水処理センター あさおふれあいの広場 / 麻生区上麻生6-15-1（https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf）",
+      "summary": "今回、麻生地区は川崎市代表会場となっております。 / 川崎市消防音楽隊による演奏・演技、川崎古式消防記念会によるはしご乗り等が行われます。 / 荒天時は屋内で式典のみ開催となります（見学不可）。 / 駐車場はございません"
+    }
+  }
+]

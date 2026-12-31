@@ -30,7 +30,7 @@ def test_every_area_can_load_its_sources(area_id):
     assert all(slug == adapter.spec.slug for slug, adapter in adapters_of(area_id).items())
 
 
-def test_yokohama_and_kawasaki_read_the_same_sources_in_the_same_order_as_before_areas_were_split():
+def test_yokohama_and_kawasaki_read_the_sources_in_this_order_with_the_ones_checked_by_hand_last():
     assert list(ADAPTERS) == [
         "kanagawa-libraries",
         "kanagawa-parks",
@@ -41,6 +41,7 @@ def test_yokohama_and_kawasaki_read_the_same_sources_in_the_same_order_as_before
         "yokohama-institutions",
         "kawasaki-events",
         "yokohama-events",
+        "event-picks",
     ]
 
 

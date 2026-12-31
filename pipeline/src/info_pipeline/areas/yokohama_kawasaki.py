@@ -1,3 +1,4 @@
+from info_pipeline.adapters.event_picks import event_picks
 from info_pipeline.adapters.kanagawa_libraries import KANAGAWA_LIBRARIES
 from info_pipeline.adapters.kanagawa_parks import KANAGAWA_PARKS
 from info_pipeline.adapters.kawasaki_children import KAWASAKI_CHILDREN
@@ -17,4 +18,5 @@ ADAPTERS = (
     YOKOHAMA_INSTITUTIONS,
     KAWASAKI_EVENTS,
     YOKOHAMA_EVENTS,
+    event_picks("yokohama-kawasaki"),
 )

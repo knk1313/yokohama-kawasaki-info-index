@@ -11,6 +11,7 @@
 | [product-spec.md](product-spec.md) | 目的、対象、画面、データの状態 |
 | [architecture.md](architecture.md) | 全体の構成、技術の選定、環境変数 |
 | [data-sources.md](data-sources.md) | 使う情報源と使わない情報源 |
+| [event-picks.md](event-picks.md) | 市の行事を手で入れる決まり |
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [database-schema.md](database-schema.md) | テーブル、権限、関数 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
