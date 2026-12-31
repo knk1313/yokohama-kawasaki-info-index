@@ -37,7 +37,7 @@ PAID = {"fee_text": "500円", "is_free": False}
 def apply(record: EventRecord, corrected: dict | None = None, published: dict | None = None) -> Repository:
     repo = create_autospec(Repository, instance=True)
     corrected = corrected or {}
-    repo.find_by_source.return_value = ExistingEntity(
+    existing = ExistingEntity(
         id="e1",
         kind="event",
         status="published",
@@ -46,7 +46,7 @@ def apply(record: EventRecord, corrected: dict | None = None, published: dict | 
     )
     repo.city_places.return_value = []
     runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore), now=lambda: NOW)
-    runner.apply_record(record, "s1", "d1", "j1", False, RunSummary(source="kawasaki-events"))
+    runner.apply_record(record, existing, "s1", "d1", "j1", False, RunSummary(source="kawasaki-events"))
     return repo
 
 

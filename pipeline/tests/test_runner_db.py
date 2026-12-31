@@ -853,6 +853,56 @@ def test_an_invalid_record_is_logged_and_does_not_stop_the_others(repo):
     assert open_reviews(repo, second["id"]) == []
 
 
+class CountingRepository(RolledBackRepository):
+    waits = 0
+
+    def _one(self, sql, params=()):
+        self.waits += 1
+        return super()._one(sql, params)
+
+    def _all(self, sql, params=()):
+        self.waits += 1
+        return super()._all(sql, params)
+
+
+def many_places(count: int, **overrides) -> list[Record]:
+    return [
+        library(external_key=f"lib-{n}", name=f"公民館{n}号", latitude=35.3 + n / 500, **overrides)
+        for n in range(count)
+    ]
+
+
+def test_a_long_list_is_saved_without_waiting_for_the_database_at_each_record(repo):
+    far = CountingRepository(repo.conn)
+    r = runner(far)
+    source = spec("t-long-list", True)
+    assert r.run(FakeAdapter(source, many_places(120))).created == 120
+    assert far.waits < 40
+    far.waits = 0
+    assert r.run(FakeAdapter(source, many_places(120, hours_text="10:00〜18:00"), body=b"v2")).updated == 120
+    assert far.waits < 40
+
+
+def test_one_record_the_database_refuses_in_a_long_list_is_logged_and_the_others_are_saved_and_counted_once(repo):
+    records = many_places(60)
+    records[30] = library(external_key="lib-30", name="拒まれる館")
+    records[31] = library(external_key="lib-31", name="カテゴリの無い館", category_slug="no-such-category")
+    repo.conn.execute("alter table public.entities add constraint t_refused check (name <> '拒まれる館')")
+    summary = runner(repo).run(FakeAdapter(spec("t-one-refused", True), records))
+    assert (summary.records, summary.created, summary.errors) == (60, 58, 2)
+    assert entity(repo, "t-one-refused", "lib-59")["status_text"] == "published"
+
+
+def test_a_key_listed_twice_in_one_document_is_saved_as_one_place(repo):
+    summary = runner(repo).run(FakeAdapter(spec("t-twice", True), [library(), library(hours_text="10:00〜18:00")]))
+    assert (summary.created, summary.updated, summary.errors) == (1, 1, 0)
+
+
+def test_the_same_place_listed_twice_in_one_document_becomes_one_candidate(repo):
+    runner(repo).run(FakeAdapter(spec("t-pair", True), [library(), library(external_key="lib-2")]))
+    assert candidate_count(repo, entity(repo, "t-pair", "lib-2")["id"]) == 1
+
+
 def test_a_morning_and_an_afternoon_session_of_the_same_day_are_both_saved_and_reading_them_again_is_no_change(repo):
     day = date(2036, 12, 20)
     sessions = [
