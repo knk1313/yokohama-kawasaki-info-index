@@ -88,7 +88,7 @@ describe("the tiles that this build shows", () => {
 
 describe("the first site and the first rows of its database", () => {
   it("name the same cities and wards, so a tile always finds its region", () => {
-    const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
+    const seed = readFileSync(new URL("../../../areas/yokohama-kawasaki/seed.sql", import.meta.url), "utf8");
     const seeded = [...seed.matchAll(/\('([a-z0-9-]+)', '([^']+)', '14', '14\d{3}', \d+\)/g)].map(([, slug, name]) => `${slug} ${name}`);
     const { cities } = tileFacts(readArea(AREAS, "yokohama-kawasaki"));
     const named = cities.flatMap((city) => [`${city.slug} ${city.name}`, ...city.wards.map((ward) => `${ward.slug} ${city.name}${ward.name}`)]);
