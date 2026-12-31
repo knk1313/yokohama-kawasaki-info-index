@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 from info_pipeline.area import current_area
 from info_pipeline.http import FetchResult
@@ -95,12 +95,26 @@ def full_width_brackets(text: str) -> str:
     return one_line(nfkc(text)).replace("(", "（").replace(")", "）")
 
 
+def _links(html: str, page: str) -> list[str]:
+    return [urljoin(page, str(a["href"])) for a in read_html(html).find_all("a", href=True)]
+
+
 def newest_file(html: str, page: str, name: str) -> str:
-    links = (urljoin(page, str(a["href"])) for a in read_html(html).find_all("a", href=True))
+    links = _links(html, page)
     dated = {link: found[1] for link in links if (found := re.search(rf"/{name}_?(\d{{8}})\.csv$", link))}
     if not dated:
         raise LookupError(f"{name}のCSVが、ページに見つからない: {page}")
     return max(dated, key=lambda link: dated[link])
+
+
+def file_on(html: str, page: str, name: str) -> str:
+    files = {link: unquote(urlsplit(link).path).rsplit("/", 1)[-1] for link in _links(html, page)}
+    for date in (r"[_-]?(20\d{6})", "()"):
+        written = re.compile(rf"(?:{name}){date}\.(?i:csv)")
+        found = {link: match for link, file in files.items() if (match := written.fullmatch(file))}
+        if found:
+            return max(found, key=lambda link: found[link].groups()[-1])
+    raise LookupError(f"{name}のCSVが、ページに見つからない: {page}")
 
 
 def as_json(document: FetchResult, url: str, facts: Any) -> FetchResult:
