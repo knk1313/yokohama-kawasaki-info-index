@@ -91,8 +91,61 @@
   color: var(--color-text);
 }
 
+.app__band {
+  --label: 3.5em;
+  padding-right: 1em;
+  font-size: var(--text-xs);
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+}
+.app__band-row {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+}
+.app__band-label {
+  flex: none;
+  width: var(--label);
+  white-space: nowrap;
+}
+.app__band-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+.app__band-track i {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 1px;
+  background: var(--color-surface);
+}
+.app__band-slot {
+  position: absolute;
+  inset-block: 0;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  background: color-mix(in srgb, var(--color-success) 50%, var(--color-surface));
+}
+.app__band-axis {
+  position: relative;
+  height: 1.25em;
+  margin-left: var(--label);
+  color: var(--color-text-muted);
+}
+.app__band-axis span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
 @media (forced-colors: active) {
-  .app__open-slot {
+  .app__open-slot,
+  .app__band-slot {
     background: CanvasText;
   }
   .app__open-day.has-note .app__open-slot {
