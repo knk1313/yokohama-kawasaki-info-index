@@ -178,6 +178,13 @@ def fee_of(name: str, *texts: str) -> tuple[bool | None, str | None]:
     return None, short
 
 
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)0\d{1,4}[-‐ー(]\d{1,4}[-‐ー)]\d{3,4}(?!\d)|(?<!\d)0\d{9,10}(?!\d)")
+
+
+def without_contact(text: str | None) -> str | None:
+    return None if text is None or CONTACT.search(nfkc(text)) else text
+
+
 GROWN = {"高校生", "大学生", "社会人", "高齢者"}
 
 

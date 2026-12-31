@@ -9,13 +9,14 @@ import pytest
 from info_pipeline.adapters import kanagawa_parks
 from info_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from info_pipeline.adapters.kawasaki_facilities import (
+    CATEGORIES,
     CSV_URL,
     KAWASAKI_FACILITIES,
     NEEDS,
     PAGE,
     PARKS_URL,
-    category_of,
 )
+from info_pipeline.adapters.standard_facilities import category_of
 from info_pipeline.http import FetchResult, PoliteFetcher
 
 PARK_CSV = "https://www.pref.kanagawa.jp/documents/28336/140007_park_20260708.csv"
@@ -128,7 +129,7 @@ def test_phone_numbers_and_descriptions_do_not_enter_the_stored_body():
     ],
 )
 def test_the_name_tells_a_place_people_go_out_to_from_an_office(name, category):
-    assert category_of(name) == category
+    assert category_of(name, CATEGORIES) == category
 
 
 def test_museums_are_spots():

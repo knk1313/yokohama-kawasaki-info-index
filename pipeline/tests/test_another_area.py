@@ -14,6 +14,7 @@ PACKAGE = Path(info_pipeline.__file__).parent
 SHARED = [path for path in PACKAGE.rglob("*.py") if path.parent.name not in ("adapters", "areas")] + [
     PACKAGE / "adapters" / "base.py",
     PACKAGE / "adapters" / "standard_facilities.py",
+    PACKAGE / "adapters" / "standard_hours.py",
 ]
 ASK = """
 import json, sys

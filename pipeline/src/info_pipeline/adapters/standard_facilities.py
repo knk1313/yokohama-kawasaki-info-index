@@ -12,11 +12,15 @@ from info_pipeline.area import current_area
 from info_pipeline.http import FetchResult
 from info_pipeline.municipalities import HERE
 from info_pipeline.records import in_region
-from info_pipeline.texts import nfkc, one_line
+from info_pipeline.texts import clean_address, nfkc, one_line
 from info_pipeline.web_page import read_html
 
 ENCODINGS = ("utf-8-sig", "cp932")
+PARK_CODE = "1003"
+PARK_NAME = re.compile("(?:公園|緑地|緑道)(?!センター)")
 Row = Mapping[str, str]
+Position = tuple[float | None, float | None]
+CategoryRules = Sequence[tuple[str | None, str]]
 COVERED = current_area().words.covered
 area_of = HERE.area_of
 
@@ -57,12 +61,29 @@ def keyed(rows: Sequence[Row]) -> list[tuple[str, Row]]:
     ]
 
 
-def position(latitude: object, longitude: object) -> tuple[float | None, float | None]:
+def category_of(name: str, rules: CategoryRules) -> str | None:
+    return next((slug for slug, words in rules if re.search(words, nfkc(name))), None)
+
+
+def is_park(row: Row) -> bool:
+    code = cell(row, "POIコード")
+    return code == PARK_CODE if code else bool(PARK_NAME.search(cell(row, "名称")))
+
+
+def position(latitude: object, longitude: object) -> Position:
     numbers = [re.search(r"\d+\.\d+", nfkc(str(value or ""))) for value in (latitude, longitude)]
     if not (numbers[0] and numbers[1]):
         return None, None
     found = float(numbers[0][0]), float(numbers[1][0])
     return found if in_region(*found) else (None, None)
+
+
+def positions(rows: Sequence[Row]) -> list[Position]:
+    places: dict[Position, set[str]] = {}
+    found = [position(cell(row, "緯度"), cell(row, "経度")) for row in rows]
+    for point, row in zip(found, rows, strict=True):
+        places.setdefault(point, set()).add(clean_address(cell(row, "所在地_連結表記")))
+    return [point if len(places[point]) == 1 else (None, None) for point in found]
 
 
 def web_page(value: str) -> str | None:
