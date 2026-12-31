@@ -31,6 +31,26 @@ MIXED = Area.model_validate(
 )
 
 
+FICTIONAL = Area.model_validate(
+    {
+        "id": "aozora",
+        **FACTS,
+        "prefecture": "青空県",
+        "bounds": {"south": 35.0, "north": 36.0, "west": 139.0, "east": 140.0},
+        "cities": [
+            _flat("hibari", "ひばり市", "99201", 1),
+            _flat("misaki", "みさき町", "99301", 2),
+            {
+                "slug": "minato",
+                "name": "みなと市",
+                "code": "99100",
+                "wards": [_flat("minato-chuo", "中央区", "99101", 3), _flat("minato-higashi", "東区", "99102", 4)],
+            },
+        ],
+    }
+)
+
+
 def save(area_id: str, facts: dict, areas: Path) -> None:
     (areas / area_id).mkdir(parents=True)
     (areas / area_id / "area.json").write_text(json.dumps(facts, ensure_ascii=False), encoding="utf-8")

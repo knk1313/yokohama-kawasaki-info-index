@@ -13,6 +13,7 @@ from tests.other_areas import FLAT_FACTS, save
 PACKAGE = Path(info_pipeline.__file__).parent
 SHARED = [path for path in PACKAGE.rglob("*.py") if path.parent.name not in ("adapters", "areas")] + [
     PACKAGE / "adapters" / "base.py",
+    PACKAGE / "adapters" / "open_data_set.py",
     PACKAGE / "adapters" / "standard_facilities.py",
     PACKAGE / "adapters" / "standard_hours.py",
 ]
