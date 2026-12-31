@@ -1,6 +1,7 @@
 "use client";
 
 import { ParkCard as ParkCardView, ParkMap as ParkMapView } from "@/area/ParkMap";
+import type { Station } from "@/area/park";
 import type { Park, PlacedPark } from "@/lib/parks/parks";
 import type { Point } from "@/lib/parks/point";
 import { placePath } from "@/lib/search/mappers";
@@ -18,6 +19,7 @@ interface ParkMapProps {
   parks: readonly PlacedPark[];
   frame: readonly { point: Point }[];
   label: string;
+  station?: Station | null;
 }
 
 export function ParkMap(props: ParkMapProps) {

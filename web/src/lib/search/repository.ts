@@ -313,7 +313,7 @@ export interface Option {
 }
 
 export interface CityOption extends Option {
-  parent: Option | null;
+  parent?: Option | null;
 }
 
 async function loadListCities(): Promise<CityOption[]> {

@@ -1,7 +1,6 @@
 import { CityTiles as CityTilesView } from "@/area/CityTiles";
 import { regionPath } from "@/lib/regions";
-import { SITE } from "@/site";
-import { CITY_STEPS, CITY_TILE_GROUPS, TILE_COLUMNS } from "@/site/city-tiles";
+import { CITY_STEPS, CITY_TILE_GROUPS, TILE_COLUMNS, TILE_KEY } from "@/site/city-tiles";
 
 export interface CityWithCounts {
   slug: string;
@@ -30,9 +29,8 @@ export function CityTiles({ cities, withTotal = false }: { cities: readonly City
       steps={CITY_STEPS}
       legend="これからの催し"
       columns={TILE_COLUMNS}
-      note="上が北。位置はおおよそです。"
-      noZeroNote={SITE.noEventsNote}
       withTotal={withTotal}
+      {...TILE_KEY}
     />
   );
 }

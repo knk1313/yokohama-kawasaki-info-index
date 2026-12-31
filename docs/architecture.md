@@ -41,7 +41,7 @@ Webアプリと、データを集めて整える仕組み（パイプライン�
 - 市と区は、どちらも`cities`の行である。区は`parent_id`で市を指す
 - イベントと場所は区に付ける。市の全域が会場の催しのように、区が決まらないものだけ市に付ける
 - 市で絞り込むと、その市の区にあるものも全て含む（DBの関数`private.city_ids`）
-- 区の並びと図の形は`web/src/site/city-tiles.ts`に、サイト名などの固有の言葉は`web/src/site/index.ts`にまとめている
+- 区の並びと図の形は`web/src/site/city-tiles.ts`に、サイト名などの固有の言葉は`web/src/site/index.ts`に、メニューは`menu.ts`に、記録の種類は`sections.ts`にまとめている
 
 ## Web（`web/`）
 

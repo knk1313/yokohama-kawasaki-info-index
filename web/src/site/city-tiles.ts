@@ -1,5 +1,6 @@
 import type { TileFacts, TilePlace, TiledCity, TiledRegion } from "./area";
 import current from "./current/tiles.json";
+import { SITE } from ".";
 
 export interface CityTile extends TilePlace {
   slug: string;
@@ -24,7 +25,9 @@ export function tileGroups(all: readonly TiledCity[]): CityTileGroup[] {
   return [...headed, ...(alone.length > 0 ? [{ key: "cities", tiles: tilesOf(alone) }] : [])];
 }
 
-export const TILE_COLUMNS = tileColumns;
+export const TILE_COLUMNS: number | undefined = tileColumns;
+
+export const TILE_KEY: { north?: string; note?: string; noZeroNote?: string } = { note: "上が北。位置はおおよそです。", noZeroNote: SITE.noEventsNote };
 
 export const CITY_TILE_GROUPS: readonly CityTileGroup[] = tileGroups(cities);
 
