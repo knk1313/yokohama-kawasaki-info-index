@@ -7,7 +7,7 @@ REQUIRED = {
     "SUPABASE_URL": "https://example.supabase.co/",
     "SUPABASE_SERVICE_ROLE_KEY": "key",
 }
-REPOSITORY = "https://github.com/knk1313/yokohama-kawasaki-info-index"
+SITE = "https://yokohama-kawasaki-about.com"
 
 
 @pytest.fixture
@@ -18,15 +18,15 @@ def env(monkeypatch):
     return monkeypatch
 
 
-def test_until_the_site_has_an_address_the_bot_introduces_itself_with_the_public_repository(env):
+def test_the_bot_introduces_itself_with_the_address_of_the_site_so_a_city_can_see_who_reads_its_pages(env):
     settings = load_settings()
-    assert settings.site_url == REPOSITORY
-    assert settings.user_agent == f"yokohama-kawasaki-bot/0.1 (+{REPOSITORY})"
+    assert settings.site_url == SITE
+    assert settings.user_agent == f"yokohama-kawasaki-bot/0.1 (+{SITE})"
 
 
 def test_treats_an_empty_site_url_as_unset_since_workflows_pass_missing_variables_as_empty_strings(env):
     env.setenv("SITE_URL", "")
-    assert load_settings().site_url == REPOSITORY
+    assert load_settings().site_url == SITE
 
 
 def test_uses_the_given_site_url(env):
