@@ -1,6 +1,8 @@
 import os
 from dataclasses import dataclass
 
+from info_pipeline.database_url import with_encoded_password
+
 REPOSITORY = "https://github.com/knk1313/yokohama-kawasaki-info-index"
 
 
@@ -37,7 +39,7 @@ def site_url() -> str:
 
 def load_settings() -> Settings:
     return Settings(
-        database_url=_require("DATABASE_URL"),
+        database_url=with_encoded_password(_require("DATABASE_URL")),
         supabase_url=_require("SUPABASE_URL").rstrip("/"),
         service_role_key=_require("SUPABASE_SERVICE_ROLE_KEY"),
         site_url=site_url(),

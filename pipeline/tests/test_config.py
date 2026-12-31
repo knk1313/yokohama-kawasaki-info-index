@@ -36,6 +36,11 @@ def test_uses_the_given_site_url(env):
     assert settings.user_agent == "yokohama-kawasaki-bot/0.1 (+https://example.org)"
 
 
+def test_a_database_password_with_symbols_can_be_registered_without_encoding_it(env):
+    env.setenv("DATABASE_URL", "postgresql://user:a#b@example.org:5432/postgres")
+    assert load_settings().database_url == "postgresql://user:a%23b@example.org:5432/postgres"
+
+
 def test_stops_with_a_message_when_a_required_setting_is_empty(env):
     env.setenv("DATABASE_URL", "")
     with pytest.raises(SystemExit, match="DATABASE_URL"):
