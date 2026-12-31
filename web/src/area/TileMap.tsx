@@ -2,8 +2,9 @@
 
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
-import { cx } from "@/components/cx";
-import { backgroundMissing } from "@/lib/parks/pins";
+import { cx } from "../components/cx";
+import { backgroundMissing } from "./pins";
+import "./TileMap.css";
 
 const TILES = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
 const TILE_CREDIT = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
@@ -114,11 +115,11 @@ interface TileMapProps {
 
 export function TileMap({ box, status, bare, label, className, children }: TileMapProps) {
   return (
-    <div className={cx("app__map-area", className)}>
-      <div ref={box} className="app__map-canvas" role="region" aria-label={label} />
-      {status !== "ready" && <p className="app__map-wait">{NOTICES[status]}</p>}
-      {status === "ready" && bare && <p className="app__map-tip is-shown">背景の地図を読み込めませんでした</p>}
-      {status === "ready" && !bare && !children && <p className="app__map-tip">2本の指で動かせます</p>}
+    <div className={cx("app__season-map", className)}>
+      <div ref={box} className="app__season-canvas" role="region" aria-label={label} />
+      {status !== "ready" && <p className="app__season-wait">{NOTICES[status]}</p>}
+      {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした</p>}
+      {status === "ready" && !bare && !children && <p className="app__season-tip">2本の指で動かせます</p>}
       {children}
     </div>
   );

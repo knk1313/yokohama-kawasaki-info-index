@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SITE } from "@/site";
 import home from "../(site)/page.tsx?raw";
 import { CityTiles } from "./CityTiles";
-import css from "./CityTiles.css?raw";
+import css from "../../area/CityTiles.css?raw";
 import regionPages from "./RegionPages.tsx?raw";
 
 const city = (slug: string, name: string, events: number, total = events) => ({ slug, name, events, total });
