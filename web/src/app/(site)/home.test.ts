@@ -62,6 +62,25 @@ describe("home page top", () => {
     expect(code).toContain("return { days: [], weekend: null };");
   });
 
+  it("draws the sections once in five minutes for all visitors of a server, and anew when the day changes in Japan, since the home page is opened most and took the most computing time for one visit", () => {
+    expect(source).toContain("return <CachedHomeSections day={tokyoToday(new Date())} />;");
+    const code = source.slice(source.indexOf("async function CachedHomeSections"));
+    expect(code).toContain('"use cache";');
+    expect(code).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+    expect(code).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  });
+
+  it("keeps sections drawn without the closed days or the separate runs of an event for a moment only, since both reads fall back quietly and the next visit should try again", () => {
+    const code = source.slice(source.indexOf("async function CachedHomeSections"));
+    expect(code).toContain("const complete = (await closuresReadable()) && (await splitEventsReadable());");
+    expect(code).toContain('if (!complete) cacheLife("seconds");');
+  });
+
+  it("keeps a page without the calendar for a moment only, so one failed read does not hide the two weeks for five minutes", () => {
+    const code = source.slice(source.indexOf("async function daysAhead"), source.indexOf("async function HomeSections"));
+    expect(code).toMatch(/catch \(error\) \{[^}]*cacheLife\("seconds"\);/);
+  });
+
   it("links only the categories that have something to show, for events, facilities and spots, since a list with nothing in it is kept out of search results", () => {
     expect(source).toContain("categoriesWithRecords(");
     expect(source).toContain('(c) => hasRecords("event", c.slug)');

@@ -29,9 +29,12 @@ function publicCache() {
   cacheTag(PUBLIC_DATA_TAG);
 }
 
+function isNarrow({ page, q, cities, areas, place }: Pick<EventQuery, "page" | "q" | "cities" | "areas" | "place">): boolean {
+  return page > 1 || Boolean(q) || cities.length > 0 || Boolean(areas?.length) || Boolean(place);
+}
+
 export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SIZE): Promise<Page<EventRow>> {
-  const load = query.place ? loadPlaceEvents : loadEvents;
-  const [page, splits] = await Promise.all([load(eventSearchArgs(query, now, limit), query.page), splitEvents()]);
+  const [page, splits] = await Promise.all([eventsInMemory(eventSearchArgs(query, now, limit), query.page, isNarrow(query)), splitEvents()]);
   return { ...page, items: page.items.map((row) => withWholeRun(row, splits.get(row.public_id) ?? [], now)) };
 }
 
@@ -84,10 +87,10 @@ async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<Eve
   return readEvents(args, page);
 }
 
-async function loadPlaceEvents(args: EventSearchArgs, page: number): Promise<Page<EventRow>> {
+async function eventsInMemory(args: EventSearchArgs, page: number, narrow: boolean): Promise<Page<EventRow>> {
   "use cache";
   publicCache();
-  return readEvents(args, page);
+  return (narrow ? readEvents : loadEvents)(args, page);
 }
 
 function readEvents(args: EventSearchArgs, page: number): Promise<Page<EventRow>> {
@@ -163,9 +166,17 @@ async function closuresToday(): ReturnType<typeof loadClosures> {
   return closuresOn(tokyoToday(new Date()));
 }
 
-export async function closuresReadable(): Promise<boolean> {
+export function closuresReadable(): Promise<boolean> {
+  return readable(closuresToday);
+}
+
+export function splitEventsReadable(): Promise<boolean> {
+  return readable(splitEventsOnce);
+}
+
+async function readable(read: () => Promise<unknown>): Promise<boolean> {
   try {
-    await closuresToday();
+    await read();
     return true;
   } catch (error) {
     unstable_rethrow(error);
@@ -186,18 +197,18 @@ async function withTodaysClosures<Row extends { public_id: string; hours_text: s
 }
 
 export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE_SIZE): Promise<Page<PlaceRow>> {
-  const page = await loadPlaces(kind, query, limit);
+  const page = await placesInMemory(kind, query, limit);
   return { ...page, items: await withTodaysClosures(page.items) };
 }
 
 export async function placesOfWard(kind: string, ward: string, category: string | undefined, limit: number): Promise<PlaceRow[]> {
-  return withTodaysClosures((await loadPlacesOfWard(kind, ward, category, limit)).items);
+  return (await searchPlaces(kind, { ...parsePlaceQuery({}), cities: [ward], categories: category ? [category] : [] }, limit)).items;
 }
 
-async function loadPlacesOfWard(kind: string, ward: string, category: string | undefined, limit: number): Promise<Page<PlaceRow>> {
+async function placesInMemory(kind: string, query: PlaceQuery, limit: number): Promise<Page<PlaceRow>> {
   "use cache";
   publicCache();
-  return readPlaces(kind, { ...parsePlaceQuery({}), cities: [ward], categories: category ? [category] : [] }, limit);
+  return (isNarrow(query) ? readPlaces : loadPlaces)(kind, query, limit);
 }
 
 async function loadPlaces(kind: string, query: PlaceQuery, limit: number): Promise<Page<PlaceRow>> {
@@ -374,12 +385,24 @@ export interface CityOption extends Option {
   parent?: Option | null;
 }
 
+async function citiesInMemory(): Promise<CityOption[]> {
+  "use cache";
+  publicCache();
+  return loadListCities();
+}
+
 async function loadListCities(): Promise<CityOption[]> {
   "use cache: remote";
   publicCache();
   const { data, error } = await publicClient().from("cities").select("slug, name, parent:parent_id(slug, name)").order("sort_order");
   if (error) fail("cities", error);
   return (data ?? []) as unknown as CityOption[];
+}
+
+async function categoriesInMemory(kind: string): Promise<Option[]> {
+  "use cache";
+  publicCache();
+  return loadListCategories(kind);
 }
 
 async function loadListCategories(kind: string): Promise<Option[]> {
@@ -503,6 +526,12 @@ export interface Region {
   parent_slug?: string | null;
 }
 
+async function regionsInMemory(): Promise<Region[]> {
+  "use cache";
+  publicCache();
+  return loadListRegions();
+}
+
 async function loadListRegions(): Promise<Region[]> {
   "use cache: remote";
   publicCache();
@@ -564,8 +593,8 @@ export const listParks = cache(loadListParks);
 
 export const listFacilities = cache(loadListFacilities);
 
-export const listRegions = cache(loadListRegions);
+export const listRegions = cache(regionsInMemory);
 
-export const listCities = cache(loadListCities);
+export const listCities = cache(citiesInMemory);
 
-export const listCategories = cache(loadListCategories);
+export const listCategories = cache(categoriesInMemory);
