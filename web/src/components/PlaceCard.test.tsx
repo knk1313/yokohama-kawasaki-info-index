@@ -9,7 +9,7 @@ const place: PlaceSummary = {
   id: "p1",
   name: "中央図書館 学習室",
   href: "/places/p1",
-  category: "公共施設",
+  category: "作業場所",
   municipality: "浜松市",
   area: "中央区",
   address: "静岡県浜松市中央区松城町214-21",
@@ -32,7 +32,7 @@ describe("PlaceCard", () => {
 
   it("shows the category, the area, the address, the hours and the fee in the list layout", () => {
     const markup = html(<PlaceCard place={place} />);
-    expect(markup).toContain('class="bu-place__category">公共施設<');
+    expect(markup).toContain('class="bu-place__category">作業場所<');
     expect(markup).toContain(">浜松市 中央区<");
     expect(markup).toContain(">静岡県浜松市中央区松城町214-21<");
     expect(markup).toContain(">9:30〜19:00（月曜休館）<");

@@ -348,6 +348,31 @@ export function WeekendIcon(props: IconProps) {
   );
 }
 
+export function FlowerIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 12.5c-2.8 0-4.5-1.9-4.5-4.5V4l2.4 1.7L12 3l2.1 2.7L16.5 4v4c0 2.6-1.7 4.5-4.5 4.5ZM12 12.5v8.5M12 21c0-3-2-4.8-5.5-4.8C6.5 19.2 8.5 21 12 21ZM12 21c0-3 2-4.8 5.5-4.8C17.5 19.2 15.5 21 12 21Z" />
+    </Icon>
+  );
+}
+
+export function UmeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8.45 7.12a3.55 3.55 0 0 1 7.1 0 3.55 3.55 0 0 1 2.19 6.74A3.55 3.55 0 0 1 12 18.03a3.55 3.55 0 0 1-5.74-4.17 3.55 3.55 0 0 1 2.19-6.74Z" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function SakuraIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10.24 9.57Q7.95 6.79 10.23 3.28L12 4.8l1.77-1.52Q16.05 6.79 13.76 9.57 15.71 6.54 19.75 7.62l-.9 2.16 1.99 1.21Q18.21 14.24 14.85 12.93q3.49.91 3.71 5.09l-2.33-.2-.53 2.28Q11.79 18.6 12 15q.21 3.6-3.7 5.1l-.53-2.28-2.33.2Q5.66 13.84 9.15 12.93 5.79 14.24 3.16 10.99l1.99-1.21-.9-2.16Q8.29 6.54 10.24 9.57Z" />
+    </Icon>
+  );
+}
+
 export function TreeIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -366,14 +391,6 @@ export function ChildHouseIcon(props: IconProps) {
   );
 }
 
-export function CommunityIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M3.5 20.5h17M5.5 20.5v-9M18.5 20.5v-9M3.5 11.5 12 5l8.5 6.5ZM9.5 20.5v-5h5v5" />
-    </Icon>
-  );
-}
-
 export function BookIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -386,6 +403,14 @@ export function AreaMapIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.5v13M15 6.5v13" />
+    </Icon>
+  );
+}
+
+export function CommunityIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 20.5h17M5.5 20.5v-9M18.5 20.5v-9M3.5 11.5 12 5l8.5 6.5ZM9.5 20.5v-5h5v5" />
     </Icon>
   );
 }

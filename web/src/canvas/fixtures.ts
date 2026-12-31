@@ -220,11 +220,11 @@ export const eventByStatus: Record<EventStatus, EventSummary> = {
   unknown: events.unknown,
 };
 
-const center: PlaceSummary = {
+const workspace: PlaceSummary = {
   id: "pl-1",
-  name: "まちなか交流センター いとま",
+  name: "まちなかコワーキング いとま",
   href: "/places/pl-1",
-  category: "公共施設",
+  category: "作業場所",
   municipality: "浜松市",
   area: "中央区",
   address: "静岡県浜松市中央区鍛冶町100-1 いとまビル3階",
@@ -245,7 +245,7 @@ export function allAmenities(value: AmenityAvailability) {
 }
 
 export const places = {
-  center,
+  workspace,
   facility: {
     id: "pl-2",
     name: "南部生涯学習センター",
@@ -303,9 +303,9 @@ export const places = {
     amenities: [],
   },
   longName: {
-    ...center,
+    ...workspace,
     id: "pl-6",
-    name: "浜松駅北口 まちなか交流センター いとま 第二ラウンジ（個室ブースと会議室を併設）",
+    name: "浜松駅北口 まちなかコワーキングスペース いとま 第二ラウンジ（個室ブースと会議室を併設）",
     href: "/places/pl-6",
   },
 } satisfies Record<string, PlaceSummary>;
@@ -328,13 +328,13 @@ export const entityHeaders = {
   place: {
     breadcrumbs: [
       { label: "ホーム", href: "/" },
-      { label: "公共施設", href: "/places?category=facility" },
-      { label: center.name },
+      { label: "作業場所", href: "/places?category=workspace" },
+      { label: workspace.name },
     ],
-    category: center.category,
-    title: center.name,
-    municipality: center.municipality,
-    summary: "駅から徒歩5分の交流センター。一時利用は予約なしで使えます。",
+    category: workspace.category,
+    title: workspace.name,
+    municipality: workspace.municipality,
+    summary: "駅から徒歩5分のコワーキングスペース。一時利用は予約なしで使えます。",
     officialUrl: "https://example.com/itoma",
     reservationUrl: null,
   },
