@@ -14,6 +14,7 @@ from info_pipeline.http import PoliteFetcher
 from info_pipeline.registry import ADAPTERS
 from info_pipeline.runner import (
     Runner,
+    RunSummary,
     classify_events,
     expire_events,
     is_due,
@@ -33,6 +34,16 @@ def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: 
     if not run_all:
         return [adapters[source]]
     return [adapter for slug, adapter in adapters.items() if slug not in exclude]
+
+
+def exit_code(summaries: list[RunSummary]) -> int:
+    broken = [summary for summary in summaries if summary.needs_attention]
+    for summary in broken:
+        print(
+            f"::error::{summary.source}: うまく読めていない"
+            f"（取得{summary.fetched}件、記録{summary.records}件、失敗{summary.errors}件）"
+        )
+    return 1 if broken else 0
 
 
 def _print_check(adapter: Adapter, fetcher: PoliteFetcher, show_all: bool) -> bool:
@@ -137,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
             store=SupabaseStore(client, settings.supabase_url, settings.service_role_key),
             force=args.force,
         )
-        failed = False
+        summaries = []
         for adapter in selected:
             if args.all and not args.force and not is_due(runner.repo, adapter, utcnow()):
                 print(f"{adapter.spec.slug}: 取得の間隔がまだ過ぎていないので読まない")
@@ -148,9 +159,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"records={summary.records} created={summary.created} updated={summary.updated} "
                 f"unchanged={summary.unchanged} errors={summary.errors}"
             )
-            failed = failed or summary.status == "failed"
+            summaries.append(summary)
         print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付け直した")
-    return 1 if failed else 0
+    return exit_code(summaries)
 
 
 if __name__ == "__main__":

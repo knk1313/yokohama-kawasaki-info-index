@@ -60,6 +60,20 @@ def test_runs_every_registered_source_so_a_new_one_needs_no_change_here():
     assert command is not None and command[1] == "uv run pipeline run --all"
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Find duplicates in saved data",
+        "Take ended events off the site",
+        "Give events without a category one from their name",
+        "Drop old records of reads that changed nothing",
+    ],
+)
+def test_tidies_the_saved_data_also_on_a_day_when_a_source_could_not_be_read(name):
+    condition = re.search(r"^ +if: (.+)$", step(name), re.MULTILINE)
+    assert condition is not None and "!cancelled()" in condition[1]
+
+
 def test_the_daily_run_stays_off_until_the_owner_turns_it_on():
     condition = re.search(r"^    if: (.+)$", WORKFLOW, re.MULTILINE)
     assert condition is not None

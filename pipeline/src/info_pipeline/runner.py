@@ -34,6 +34,7 @@ from info_pipeline.storage import RawStore, content_hash, storage_path
 STALE_AFTER_MISSES = 2
 ON_THE_SITE = ("published", "stale")
 BATCH = 50
+TOLERATED_ERRORS = 0.1
 
 
 @dataclass
@@ -46,6 +47,7 @@ class RunSummary:
     updated: int = 0
     unchanged: int = 0
     errors: int = 0
+    skipped: bool = False
     messages: list[str] = field(default_factory=list)
 
     @property
@@ -53,6 +55,12 @@ class RunSummary:
         if self.errors == 0:
             return "succeeded"
         return "partial" if self.records or self.fetched else "failed"
+
+    @property
+    def needs_attention(self) -> bool:
+        if self.skipped:
+            return False
+        return self.fetched == 0 or self.errors > max(self.fetched, self.records) * TOLERATED_ERRORS
 
 
 @dataclass(frozen=True)
@@ -77,6 +85,7 @@ class Runner:
         summary = RunSummary(source=spec.slug)
         source_id = self.repo.upsert_source(spec)
         if not self.repo.source_enabled(source_id):
+            summary.skipped = True
             summary.messages.append("source is disabled")
             return summary
         job_id, _ = self.repo.start_job(source_id)
