@@ -21,7 +21,7 @@ export default function HomePage() {
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       <HomeHero>
-        <h1 className="app__page-title app__home-title">
+        <h1 className="app__page-title">
           {SITE.homeHeading.map((part, index) => (
             <Fragment key={part}>
               {index > 0 && <wbr />}

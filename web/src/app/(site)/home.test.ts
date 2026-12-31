@@ -13,15 +13,14 @@ describe("home page top", () => {
 
   it("shows one visible h1 above the sections, styled like other page titles and naming the same three things as the page title in search results", () => {
     expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toMatch(/<h1 className="app__page-title app__home-title">\s*\{SITE\.homeHeading\.map\(/);
+    expect(source).toMatch(/<h1 className="app__page-title">\s*\{SITE\.homeHeading\.map\(/);
     expect(SITE.homeHeading.join("")).toBe("横浜・川崎のイベント・公共施設・公園を探す");
     expect(layout).toContain('title: { absolute: `${SITE_NAME}｜${SITE.homeHeading.join("")}` }');
     expect(source).not.toContain("app__sr-only");
   });
 
-  it("keeps the same size and spacing as the h1 of other pages, adding nothing but the wrap rule", () => {
-    const rule = css.match(/\.app__home-title\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).not.toMatch(/padding|margin|font-size/);
+  it("keeps the same size and spacing as the h1 of other pages, without a style of its own", () => {
+    expect(css).not.toContain(".app__home-title");
   });
 
   it("starts the first section right after the title's own bottom margin, as the content of other pages does", () => {
@@ -29,8 +28,9 @@ describe("home page top", () => {
   });
 
   it("wraps the home title only after 横浜・川崎の or a ・ on narrow screens, never inside a word", () => {
-    const rule = css.match(/\.app__home-title\s*\{([^}]*)\}/)?.[1] ?? "";
+    const rule = css.match(/\.app__page-title\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("word-break: keep-all");
+    expect(rule).toContain("overflow-wrap: anywhere");
     expect(source).toContain("{index > 0 && <wbr />}");
     for (const part of SITE.homeHeading.slice(0, -1)) expect(part).toMatch(/(?:の|・)$/);
   });
