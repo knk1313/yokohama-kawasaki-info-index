@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EntityDetail } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, untilTomorrow } from "@/lib/search/cache";
 import { ANY_VERSION, isImpossiblePath } from "@/lib/seo/paths";
 import source from "./share-images.ts?raw";
 
 const getEntity = vi.hoisted(() => vi.fn());
-vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+const cacheLife = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ cacheLife, cacheTag: vi.fn() }));
 vi.mock("@/lib/search/repository", () => ({ getEntity }));
 const { shareImages } = await import("./share-images");
 
@@ -25,7 +27,10 @@ const idOf = async (value: unknown) => {
   return images[0].id;
 };
 
-beforeEach(() => getEntity.mockReset());
+beforeEach(() => {
+  getEntity.mockReset();
+  cacheLife.mockReset();
+});
 
 describe("the address of a share image", () => {
   it("changes when what the picture shows changes, such as the date, a cancellation or the name, so LINE and X fetch the new one", async () => {
@@ -59,5 +64,19 @@ describe("the address of a share image", () => {
 
   it("keeps the drawn picture by its contents, not by the page, so a picture drawn before a change is not served for an hour after it", () => {
     expect(source).toMatch(/async function shareImageBytes\(card: ShareCard \| null\)/);
+  });
+
+  it("is kept until midnight in Japan for a place, whose picture has no date, and for five minutes for an event, so the picture does not shorten the life of a place page", async () => {
+    vi.useFakeTimers({ now: new Date("2099-01-09T03:00:00Z") });
+    const park = { ...entity(), kind: "spot", event: null, place: { address: null, details: {} } };
+    getEntity.mockResolvedValue(park);
+    await shareImages("spot", ID);
+    expect(cacheLife).toHaveBeenLastCalledWith(untilTomorrow(new Date()));
+    await idOf(entity());
+    expect(cacheLife).toHaveBeenLastCalledWith(PUBLIC_CACHE_LIFE);
+    getEntity.mockResolvedValue(null);
+    await shareImages("spot", ID);
+    expect(cacheLife).toHaveBeenLastCalledWith(PUBLIC_CACHE_LIFE);
+    vi.useRealTimers();
   });
 });

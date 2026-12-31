@@ -1,9 +1,17 @@
-import { resolveDatePreset, tokyoToday } from "./dates";
+import { addDays, resolveDatePreset, tokyoToday } from "./dates";
 import type { EventQuery } from "./params";
 
 export const PUBLIC_DATA_TAG = "public-data";
 
 export const PUBLIC_CACHE_LIFE = { stale: 60, revalidate: 300, expire: 3600 };
+
+const SHORTEST_KEPT_SECONDS = 300;
+
+export function untilTomorrow(now: Date): typeof PUBLIC_CACHE_LIFE {
+  const midnight = Date.parse(`${addDays(tokyoToday(now), 1)}T00:00:00+09:00`);
+  const expire = Math.max(SHORTEST_KEPT_SECONDS, Math.floor((midnight - now.getTime()) / 1000));
+  return { stale: PUBLIC_CACHE_LIFE.stale, revalidate: expire - 1, expire };
+}
 
 export interface EventSearchArgs {
   day: string;

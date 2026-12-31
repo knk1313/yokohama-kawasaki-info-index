@@ -468,11 +468,11 @@ describe("a list of places", () => {
   });
 
   it("asks the database for the closing days of every place that has any, and leaves the reading to the code above", () => {
-    expect(functionBody("closuresToday")).toContain('.not("closed_days_text", "is", null)');
+    expect(functionBody("loadClosures")).toContain('.not("closed_days_text", "is", null)');
   });
 
   it("keeps the last closures that were read when a later read fails, because a failure is thrown and never cached as an empty list", () => {
-    const body = functionBody("closuresToday");
+    const body = functionBody("loadClosures");
     expect(body).toContain('"use cache: remote";');
     expect(body).toMatch(/rowsOf<ClosedDaysRow>\(\s*"places",/);
   });
@@ -483,8 +483,16 @@ describe("a list of places", () => {
     expect(body).toMatch(/catch[^}]*console\.error\(/);
   });
 
-  it("goes by the day on which the closures were read, so a card can be up to an hour late on the first and the last day of a closure", () => {
-    expect(functionBody("closuresToday")).toContain("today: tokyoToday(new Date())");
+  it("goes by today in Japan, since a page drawn just after midnight is kept all day and must not carry the closures read for the day before", () => {
+    expect(functionBody("closuresToday")).toContain("return closuresOn(tokyoToday(new Date()));");
+    expect(functionBody("withTodaysClosures")).toContain("await closuresToday()");
+    expect(functionBody("loadClosures")).not.toContain("new Date()");
+  });
+
+  it("waits for the request before it reads the day, since the title of a list is also drawn ahead for prefetching, where Next.js logs an error when the time is read", () => {
+    const body = functionBody("closuresToday");
+    expect(body.indexOf("await io();")).toBeGreaterThan(-1);
+    expect(body.indexOf("await io();")).toBeLessThan(body.indexOf("new Date()"));
   });
 
   it("shows closures in every read that ends in cards of places, the parks near a place included", () => {

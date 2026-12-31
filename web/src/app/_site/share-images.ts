@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { cacheLife, cacheTag } from "next/cache";
 import { PLACE_KINDS, type PlaceKind } from "@/lib/places";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
-import { getEntity } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, untilTomorrow } from "@/lib/search/cache";
+import { getEntity, type EntityDetail } from "@/lib/search/repository";
 import { SITE_NAME } from "@/lib/seo/config";
 import { OG_CONTENT_TYPE, OG_SIZE, renderDetailOg } from "@/lib/seo/og";
 import { eventShareCard, placeShareCard, type ShareCard } from "@/lib/seo/og-cards";
@@ -18,10 +18,13 @@ const IMAGE_CACHE_LIFE = { stale: 300, revalidate: 3600, expire: 86400 };
 const FALLBACK_CACHE_LIFE = { stale: 60, revalidate: 60, expire: 3600 };
 
 async function shareCard(kind: ShareKind, id: string | undefined): Promise<ShareCard | null> {
+  return id ? cachedShareCard(kind, await getEntity(id)) : null;
+}
+
+async function cachedShareCard(kind: ShareKind, entity: EntityDetail | null): Promise<ShareCard | null> {
   "use cache";
-  cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
-  const entity = id ? await getEntity(id) : null;
+  cacheLife(entity?.kind === kind && kind !== "event" ? untilTomorrow(new Date()) : PUBLIC_CACHE_LIFE);
   if (entity?.kind !== kind) return null;
   if (kind === "event") return entity.event ? eventShareCard(entity, new Date()) : null;
   return entity.place ? placeShareCard(entity, PLACE_KINDS[kind].label) : null;
