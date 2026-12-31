@@ -6,16 +6,23 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
+from info_pipeline.area import current_area
 from info_pipeline.http import FetchResult
-from info_pipeline.municipalities import CITIES, ward_in
+from info_pipeline.municipalities import HERE
 from info_pipeline.records import in_region
-from info_pipeline.texts import nfkc, one_line
+from info_pipeline.texts import clean_address, nfkc, one_line
 from info_pipeline.web_page import read_html
 
 ENCODINGS = ("utf-8-sig", "cp932")
+PARK_CODE = "1003"
+PARK_NAME = re.compile("(?:公園|緑地|緑道)(?!センター)")
 Row = Mapping[str, str]
+Position = tuple[float | None, float | None]
+CategoryRules = Sequence[tuple[str | None, str]]
+COVERED = current_area().words.covered
+area_of = HERE.area_of
 
 
 def _label(text: str) -> str:
@@ -54,7 +61,16 @@ def keyed(rows: Sequence[Row]) -> list[tuple[str, Row]]:
     ]
 
 
-def position(latitude: object, longitude: object) -> tuple[float | None, float | None]:
+def category_of(name: str, rules: CategoryRules) -> str | None:
+    return next((slug for slug, words in rules if re.search(words, nfkc(name))), None)
+
+
+def is_park(row: Row) -> bool:
+    code = cell(row, "POIコード")
+    return code == PARK_CODE if code else bool(PARK_NAME.search(cell(row, "名称")))
+
+
+def position(latitude: object, longitude: object) -> Position:
     numbers = [re.search(r"\d+\.\d+", nfkc(str(value or ""))) for value in (latitude, longitude)]
     if not (numbers[0] and numbers[1]):
         return None, None
@@ -62,9 +78,12 @@ def position(latitude: object, longitude: object) -> tuple[float | None, float |
     return found if in_region(*found) else (None, None)
 
 
-def area_of(address: str) -> str | None:
-    city = re.match(r"(?:神奈川県)?\s*(横浜市|川崎市)", nfkc(address).strip())
-    return ward_in(address) or next((slug for slug, name in CITIES.items() if city and city[1] == name), None)
+def positions(rows: Sequence[Row]) -> list[Position]:
+    places: dict[Position, set[str]] = {}
+    found = [position(cell(row, "緯度"), cell(row, "経度")) for row in rows]
+    for point, row in zip(found, rows, strict=True):
+        places.setdefault(point, set()).add(clean_address(cell(row, "所在地_連結表記")))
+    return [point if len(places[point]) == 1 else (None, None) for point in found]
 
 
 def web_page(value: str) -> str | None:
@@ -76,12 +95,26 @@ def full_width_brackets(text: str) -> str:
     return one_line(nfkc(text)).replace("(", "（").replace(")", "）")
 
 
+def _links(html: str, page: str) -> list[str]:
+    return [urljoin(page, str(a["href"])) for a in read_html(html).find_all("a", href=True)]
+
+
 def newest_file(html: str, page: str, name: str) -> str:
-    links = (urljoin(page, str(a["href"])) for a in read_html(html).find_all("a", href=True))
+    links = _links(html, page)
     dated = {link: found[1] for link in links if (found := re.search(rf"/{name}_?(\d{{8}})\.csv$", link))}
     if not dated:
         raise LookupError(f"{name}のCSVが、ページに見つからない: {page}")
     return max(dated, key=lambda link: dated[link])
+
+
+def file_on(html: str, page: str, name: str) -> str:
+    files = {link: unquote(urlsplit(link).path).rsplit("/", 1)[-1] for link in _links(html, page)}
+    for date in (r"[_-]?(20\d{6})", "()"):
+        written = re.compile(rf"(?:{name}){date}\.(?i:csv)")
+        found = {link: match for link, file in files.items() if (match := written.fullmatch(file))}
+        if found:
+            return max(found, key=lambda link: found[link].groups()[-1])
+    raise LookupError(f"{name}のCSVが、ページに見つからない: {page}")
 
 
 def as_json(document: FetchResult, url: str, facts: Any) -> FetchResult:

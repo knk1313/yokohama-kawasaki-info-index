@@ -24,7 +24,7 @@
 
 ## 使う情報源
 
-一覧は`pipeline/src/info_pipeline/registry.py`にある。
+一覧は`pipeline/src/info_pipeline/areas/yokohama_kawasaki.py`にある。
 
 | ID | 名前とページ | ライセンス | 間隔 |
 | --- | --- | --- | --- |

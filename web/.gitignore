@@ -23,6 +23,12 @@
 # npm run fonts
 /src/styles/noto-sans-jp/
 
+# npm run area
+/public/og.png
+/src/app/apple-icon.png
+/src/app/icon.svg
+/src/site/current/
+
 # misc
 .DS_Store
 *.pem

@@ -1,6 +1,10 @@
 import re
 import unicodedata
 
+from info_pipeline.area import current_area
+
+PREFECTURE = current_area().prefecture
+
 
 def nfkc(text: str) -> str:
     return unicodedata.normalize("NFKC", text)
@@ -29,7 +33,7 @@ KANJI = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6",
 
 
 def clean_address(raw: str) -> str:
-    text = one_line(raw).removeprefix("神奈川県")
+    text = one_line(raw).removeprefix(PREFECTURE)
     text = re.sub(r"(?<=\d)ー(?=\d)", "-", re.sub(r"[‐‑–—−ｰ－]", "-", nfkc(text))).replace("ニ子", "二子")
     text = re.sub(r"(?<=[^\d\s]) (?=\d+-\d)", "", text, count=1)
     text = re.sub(
@@ -172,6 +176,13 @@ def fee_of(name: str, *texts: str) -> tuple[bool | None, str | None]:
     if costly and not all(_FOR_SOME.search(part) or (party and party.search(part)) for part in costly):
         return False, short
     return None, short
+
+
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)0\d{1,4}[-‐ー(]\d{1,4}[-‐ー)]\d{3,4}(?!\d)|(?<!\d)0\d{9,10}(?!\d)")
+
+
+def without_contact(text: str | None) -> str | None:
+    return None if text is None or CONTACT.search(nfkc(text)) else text
 
 
 GROWN = {"高校生", "大学生", "社会人", "高齢者"}

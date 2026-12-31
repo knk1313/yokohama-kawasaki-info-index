@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SITE } from "@/site";
 import { generateMetadata as eventListMetadata } from "../../app/(site)/events/page";
 import { placeListMetadata } from "../../app/_site/PlacePages";
 import { regionListMetadata } from "../../app/_site/RegionPages";
@@ -44,7 +45,7 @@ const region = (params: RawParams, kind = "facilities", category: string | undef
   regionListMetadata(Promise.resolve({ slug: "yokohama-naka", kind, category }), Promise.resolve(params));
 
 function whole(title: string, description: string, canonical: string, robots?: Metadata["robots"]): Metadata {
-  const fullTitle = `${title} | 横浜・川崎について`;
+  const fullTitle = `${title} | ${SITE.name}`;
   return {
     title: fullTitle,
     description,
@@ -54,19 +55,19 @@ function whole(title: string, description: string, canonical: string, robots?: M
       title: fullTitle,
       description,
       url: canonical,
-      siteName: "横浜・川崎について",
+      siteName: SITE.name,
       locale: "ja_JP",
       type: "website",
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "横浜・川崎について" }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE.name }],
     },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/og.png"] },
   };
 }
 
-const EVENTS = "横浜・川崎のイベントを探す";
-const EVENTS_TEXT = "横浜市と川崎市で開かれるイベントを、開催日、区、種類、料金で探せます。出典と最終確認日時つきです。";
-const KIDS = "横浜・川崎の子ども向けのイベント";
-const KIDS_TEXT = "横浜市と川崎市で開かれる子ども向けのイベント45件を、開催日、区、料金で探せます。出典と最終確認日時つきです。";
+const EVENTS = `${SITE.around}のイベントを探す`;
+const EVENTS_TEXT = `${SITE.covered}で開かれるイベントを、開催日、${SITE.regionWord}、種類、料金で探せます。出典と最終確認日時つきです。`;
+const KIDS = `${SITE.around}の子ども向けのイベント`;
+const KIDS_TEXT = `${SITE.covered}で開かれる子ども向けのイベント45件を、開催日、${SITE.regionWord}、料金で探せます。出典と最終確認日時つきです。`;
 const LIBRARIES = "横浜市中区の図書館一覧";
 const LIBRARIES_TEXT = "横浜市中区の図書館を45件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。";
 const HIDDEN = { index: false, follow: true };
@@ -95,7 +96,7 @@ describe("the title and canonical URL of a page past the end of a list, which sh
   it("name no page at all when the list is empty, since what is shown is page 1", async () => {
     const meta = await events({ category: EMPTY_CATEGORY, page: "5" });
     expect(meta.alternates?.canonical).toBe(`/events?category=${EMPTY_CATEGORY}`);
-    expect(meta.title).toBe("横浜・川崎のスポーツのイベント | 横浜・川崎について");
+    expect(meta.title).toBe(`${SITE.around}のスポーツのイベント | ${SITE.name}`);
     expect(meta.robots).toEqual(HIDDEN);
   });
 });

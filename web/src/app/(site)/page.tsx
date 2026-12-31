@@ -1,4 +1,5 @@
 import { PageTitle } from "@/area/PageText";
+import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
@@ -9,8 +10,10 @@ import { HomeHero } from "../_site/HomeHero";
 import { calendarDays, stripDays, type CalendarDay } from "@/lib/calendar";
 import { HOME_SECTION_SIZE } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
+import { tokyoToday } from "@/lib/search/dates";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
-import { calendarEvents, hasRecords, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { calendarEvents, closuresReadable, hasRecords, listCategories, listCities, regionCounts, searchEvents, searchPlaces, splitEventsReadable } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { weekendTimetable, type Weekend } from "@/lib/weekend";
 import { SITE } from "@/site";
@@ -47,12 +50,20 @@ async function daysAhead(now: Date): Promise<{ days: CalendarDay[]; weekend: Wee
   } catch (error) {
     unstable_rethrow(error);
     console.error(error);
+    cacheLife("seconds");
     return { days: [], weekend: null };
   }
 }
 
 async function HomeSections() {
   await connection();
+  return <CachedHomeSections day={tokyoToday(new Date())} />;
+}
+
+async function CachedHomeSections({}: { day: string }) {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
   const now = new Date();
   const placeCategories = (kind: "facility" | "spot") =>
     categoriesWithRecords(listCategories(kind), (c) => hasRecords(kind, c.slug));
@@ -66,6 +77,8 @@ async function HomeSections() {
     placeCategories("facility"),
     placeCategories("spot"),
   ]);
+  const complete = (await closuresReadable()) && (await splitEventsReadable());
+  if (!complete) cacheLife("seconds");
   return (
     <HomeContent
       data={{

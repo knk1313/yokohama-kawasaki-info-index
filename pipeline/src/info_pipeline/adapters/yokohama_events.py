@@ -26,7 +26,7 @@ from info_pipeline.http import FetchResult, PoliteFetcher
 from info_pipeline.municipalities import ward_slug
 from info_pipeline.reconcile import HOURS_UNREAD, PAGE_READ
 from info_pipeline.records import EventRecord, Occurrence, Record
-from info_pipeline.texts import NOT_LISTED, event_name, fee_of, nfkc, one_line, tidy_text
+from info_pipeline.texts import NOT_LISTED, event_name, fee_of, nfkc, one_line, tidy_text, without_contact
 from info_pipeline.web_page import read_html
 
 Facts = dict[str, Any]
@@ -49,9 +49,6 @@ VENUE = re.compile(r"場所\s*:")
 ELSEWHERE = re.compile(r"\(\s*市外")
 NOT_FOR_VISITORS = re.compile(
     r"休室|閉館|閉室|(?:献品|ボランティア|スタッフ|出店者?|作品|会員|部員)の?募集|定期教室\s*参加者\s*大?募集"
-)
-CONTACT = re.compile(
-    r"[\w.+-]+@[\w-]+\.\w|(?<!\d)0\d{1,4}[-‐ー(（]\d{1,4}[-‐ー)）]\d{3,4}(?!\d)|(?<!\d)0\d{9,10}(?!\d)"
 )
 
 LABELS = frozenset(
@@ -287,10 +284,6 @@ def _title(raw: str, first: date) -> tuple[str, str | None]:
     return (marked if name == marked else event_name(name)), status_in_title(marked)
 
 
-def _without_contact(text: str | None) -> str | None:
-    return None if text is None or CONTACT.search(nfkc(text)) else text
-
-
 def _clock_text(value: time | None) -> str | None:
     return f"{value:%H:%M}" if value else None
 
@@ -313,7 +306,7 @@ def page_facts(entry: Listed, html: bytes) -> Facts | None:
         "id": entry.id,
         "name": name,
         "status": status,
-        "venue": _without_contact(venue_text(entry.venue or rows.get("場所/窓口") or rows.get("場所詳細"))),
+        "venue": without_contact(venue_text(entry.venue or rows.get("場所/窓口") or rows.get("場所詳細"))),
         "ward": entry.ward,
         "held": [
             [
@@ -329,7 +322,7 @@ def page_facts(entry: Listed, html: bytes) -> Facts | None:
         and without_hours(days)
         and has_clock(f"{rows.get('開催時刻', '')}\n{note}"),
         "free": free,
-        "fee": _without_contact(fee),
+        "fee": without_contact(fee),
         "audiences": _audiences(rows.get("対象者層", ""), rows.get("参加条件", "")),
         "form": form[0] if form else None,
     }

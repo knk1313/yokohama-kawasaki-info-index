@@ -46,6 +46,7 @@ describe("fitText", () => {
   it("breaks between words, not inside them", () => {
     const { lines } = fitText("横浜市中央図書館おはなし会", { ...box, sizes: [80] });
     expect(lines).toEqual(["横浜市中央図書館", "おはなし会"]);
+    expect(fitText("あさひ市立中央図書館おはなし会", { ...box, sizes: [80] }).lines).toEqual(["あさひ市立中央", "図書館おはなし会"]);
   });
 
   it("breaks at a space or before an opening bracket when that takes no smaller letters, and inside a phrase only when it must", () => {

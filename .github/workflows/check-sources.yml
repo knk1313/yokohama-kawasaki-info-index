@@ -3,6 +3,11 @@ name: check-sources
 on:
   workflow_dispatch:
     inputs:
+      area:
+        description: "読む地域のID（areas/ の下のフォルダの名前）"
+        type: string
+        required: true
+        default: yokohama-kawasaki
       source:
         description: "1つの情報源だけを読むときの情報源のID（空なら全部）"
         required: false
@@ -32,4 +37,5 @@ jobs:
       - name: Read the sources without saving anything
         run: if [ -n "$SOURCE" ]; then set -- --source "$SOURCE"; else set -- --all; fi; uv run pipeline check "$@" --show-all
         env:
+          AREA: ${{ inputs.area }}
           SOURCE: ${{ inputs.source }}

@@ -14,7 +14,7 @@ from info_pipeline.adapters.standard_facilities import (
     cell,
     keyed,
     newest_file,
-    position,
+    positions,
     read_table,
     web_page,
 )
@@ -48,16 +48,6 @@ SUNDAYS = re.compile(
     r"(土(?:曜日?)?[・、]?)?日(?:曜日?)?[・、]?祝(?:日)?は\s*(\d{1,2}:\d{2})\s*[~〜]\s*(\d{1,2}:\d{2})"
 )
 YEAR_END = re.compile(r"(\d+月\d+日)\s*[~〜]\s*(\d+月\d+日)")
-
-Position = tuple[float | None, float | None]
-
-
-def positions(rows: Sequence[Row]) -> list[Position]:
-    places: dict[Position, set[str]] = {}
-    found = [position(cell(row, "緯度"), cell(row, "経度")) for row in rows]
-    for point, row in zip(found, rows, strict=True):
-        places.setdefault(point, set()).add(clean_address(cell(row, "所在地_連結表記")))
-    return [point if len(places[point]) == 1 else (None, None) for point in found]
 
 
 def playroom_hours(row: Row) -> str | None:

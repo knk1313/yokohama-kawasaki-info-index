@@ -20,7 +20,7 @@
 
 ## Vercelに出す
 
-つくば版と同じチームに、別のプロジェクトとして作る。
+つくば版と同じチームに、別のプロジェクトとして作る。2つ目からの地域は[new-area.md](new-area.md)に従う。
 
 1. **Add New > Project**で、このリポジトリを選ぶ
 2. **Root Directory**を`web`にする。Framework PresetはNext.jsのまま変えない
@@ -44,7 +44,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 
 ## 毎日の取り込み
 
-`.github/workflows/pipeline.yml`が、毎日1回、次の順に動かす。
+`.github/workflows/pipeline.yml`が、毎日1回、次の順に動かす。対象は、`area.json`の`dailyImport`が`true`の地域で、1つずつ順番に動かす。手動の実行では、地域を`area`で選ぶ。
 
 1. `pipeline run --all`
 2. `pipeline dedupe`
@@ -65,7 +65,7 @@ PRのたびと、`main`へのpushのたびに、`.github/workflows/ci.yml`がweb
 | 種類 | 名前 |
 | --- | --- |
 | シークレット | `DATABASE_URL`（Connectの**Session pooler**の文字列。直接の接続先には、GitHubからつながらない。パスワードの記号は、そのまま入れてよい）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（secret key） |
-| 変数 | `PIPELINE_ENABLED`、`SITE_URL` |
+| 変数 | `PIPELINE_ENABLED` |
 
 予定の時刻は日本時間の1時17分である。GitHubの都合で数時間遅れることがあるため、朝のうちに終わるように早めにしてある。
 
@@ -113,10 +113,13 @@ IPアドレスで見分けるGA4のフィルタは、回線の変わるスマー
 
 画面の部品はテンプレート（`knk1313/blog-ui-template`）が持ち、このリポジトリにはコピーを置く。部品の直し方は、テンプレートの[area-parts.md](https://github.com/knk1313/blog-ui-template/blob/main/docs/area-parts.md)に書く。
 
-`.github/workflows/template-sync.yml`が、6時間ごとにテンプレートの`main`を見る。部品が違っていれば、丸ごとコピーしたPRを作る。手で動かすこともできる。
+`.github/workflows/template-sync.yml`が、6時間ごとに元のリポジトリの`main`を見る。違うファイルがあれば、丸ごとコピーしたPRを作る。手で動かすこともできる。
 
-- コピーする範囲は`web/scripts/template-sync.mts`にある
-- テスト、lint、型チェック、ビルドがすべて通れば、PRを自動でマージする。落ちたときと、部品の使うパッケージが足りないときは、PRを開いたまま残し、次の回に調べ直す
-- ここで部品を直すと、`web/template-files.json`のハッシュと合わなくなり、`npm test`が落ちる
+- 元のリポジトリとコピーする範囲は`web/template-sources.json`にある
+- テスト、lint、型チェック、ビルドがすべて通れば、PRを自動でマージする。落ちたときと、使うパッケージが足りないときは、PRを開いたまま残し、次の回に調べ直す
+- コピーをここで直すと、`web/template-files.json`のハッシュと合わなくなり、`npm test`が落ちる
+- 一覧のファイルが元のリポジトリから消えたときは、ここのファイルを消さず、実行を失敗にして知らせる
 - 新しい取り込みのPRを作るときは、前の取り込みのPRを閉じる
 - リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく
+
+つくばのサイト（`knk1313/tsukuba-info-index`）は、同じ仕組みで、このリポジトリの`web/`のファイルを取り込む。範囲は、つくばの側の`web/template-sources.json`にある。そこにあるファイルを直すと、つくばにも届く。地名やサイトごとの違いは書かず、`web/src/site/`から受け取る。

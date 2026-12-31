@@ -58,3 +58,23 @@ def test_offers_a_command_that_gives_events_a_category_from_their_name(capsys):
         main(["classify-events", "--help"])
     assert excinfo.value.code == 0
     assert "カテゴリ" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["run", "check"])
+def test_an_unknown_source_is_refused_before_anything_is_read_and_the_known_ones_are_named(capsys, command):
+    from info_pipeline.cli import main
+
+    with pytest.raises(SystemExit) as excinfo:
+        main([command, "--source", "no-such-source"])
+    assert excinfo.value.code == 2
+    said = capsys.readouterr().err
+    assert "no-such-source" in said and "yokohama-events" in said
+
+
+def test_the_help_names_the_area_and_the_prefecture_whose_file_of_lots_is_needed(capsys):
+    from info_pipeline.cli import main
+
+    for arguments, expected in ((["--help"], "横浜・川崎について"), (["locate-places", "--help"], "神奈川県")):
+        with pytest.raises(SystemExit):
+            main(arguments)
+        assert expected in capsys.readouterr().out
