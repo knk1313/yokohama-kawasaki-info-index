@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 select is((select count(*)::int from public.cities where parent_id is null), 2, 'seeds the two cities');
 select is((select count(*)::int from public.cities where parent_id is not null), 25, 'seeds the 25 wards of the two cities');
@@ -122,6 +122,13 @@ select throws_ok(
 );
 
 reset role;
+
+select is_empty(
+  $$ select tablename from pg_policies where schemaname = 'public' and policyname = tablename || '_public_read'
+     and tablename in ('places', 'events', 'event_occurrences', 'place_amenities', 'entity_areas', 'entity_sources')
+     and qual like '%is_public_entity%' $$,
+  'reading a listed table does not call a function for every row, which took longer than the time limit of a visitor with 4,000 parks'
+);
 
 select * from finish();
 rollback;
