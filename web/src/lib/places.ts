@@ -20,7 +20,7 @@ export const PLACE_KINDS: Record<PlaceKind, PlaceKindConfig> = {
     label: "公共施設",
     listHeading: `${SITE.around}の公共施設を探す`,
     listDescription:
-      `${SITE.covered}の図書館、市民館、地区センター、スポーツセンター、文化施設を、${SITE.regionWord}、種類、設備で探せます。出典と最終確認日時つきです。`,
+      `${SITE.covered}の${SITE.facilityKinds}を、${SITE.regionWord}、種類、設備で探せます。出典と最終確認日時つきです。`,
     amenityFilters: SITE.amenityFilters.facility,
     feeFilter: SITE.feeFilter.facility,
   },

@@ -40,6 +40,13 @@
 .app__nearby-list > li > .app__nearby-number {
   margin-top: 34px;
 }
+:not(.app__city-maps) > .app__city-map > .app__city-tiles {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(64px, auto);
+}
+:not(.app__city-maps) > .app__city-map > .app__city-tiles.has-total {
+  grid-auto-rows: minmax(84px, auto);
+}
 @media (min-width: 900px) {
   .app__cal-months {
     max-height: 100vh;

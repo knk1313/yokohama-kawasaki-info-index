@@ -25,6 +25,15 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run fonts
+      - name: Build every area
+        run: |
+          for file in ../areas/*/area.json; do
+            area="$(basename "$(dirname "$file")")"
+            echo "::group::$area"
+            AREA="$area" npm run build:compile
+            echo "::endgroup::"
+          done
 
   pipeline:
     runs-on: ubuntu-latest
