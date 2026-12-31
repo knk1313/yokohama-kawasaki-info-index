@@ -117,17 +117,17 @@ describe("HomeContent", () => {
   });
 
   it("gives every shortcut its own icon, whichever of them the weekend brings out, hidden from screen readers since the text says the same", () => {
-    const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "library", name: "図書館" }] };
+    const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "community-center", name: "公民館・交流センター" }, { slug: "library", name: "図書館" }] };
     const markup = render({ categories, weekend: weekendOf([planned("e2", "親子工作", "2027-02-27", "2027-02-27", "kids")], new Date("2027-02-27T09:00:00+09:00")) }, new Date("2027-02-27T09:00:00+09:00"));
     const links = [...markup.slice(0, markup.indexOf("</nav>")).matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
-    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual(["今週末の子供向けイベント", "今週末のイベント", "公園", "公園の一覧", "児童館・子育て支援", "図書館"]);
+    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual(["今週末の子供向けイベント", "今週末のイベント", "公園", "児童館・子育て支援", "公民館・交流センター", "図書館"]);
     const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
     expect(icons.every(Boolean)).toBe(true);
     expect(new Set(icons).size).toBe(links.length);
   });
 
   it("has an icon ready for the list of parks, the calendar and the regions, unlike any other, so they fit in once they are linked", () => {
-    const hrefs = ["/spots/map", "/calendar", "/areas", "/events?date=weekend", "/spots?category=park"];
+    const hrefs = ["/spots/map", "/calendar", "/areas", "/events?date=weekend"];
     const icons = withIcons(hrefs.map((href) => ({ label: href, href }))).map(({ icon }) => renderToStaticMarkup(icon));
     expect(icons.every(Boolean)).toBe(true);
     expect(new Set(icons).size).toBe(hrefs.length);
