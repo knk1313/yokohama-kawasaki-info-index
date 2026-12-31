@@ -11,7 +11,7 @@ interface Read {
 
 const server = vi.hoisted(() => ({ rows: {} as Record<string, unknown[]>, reads: [] as Read[], failAfter: Infinity }));
 
-vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {}, io: async () => {} }));
 vi.mock("../supabase", () => ({
   publicClient: () => {
     const query = (table: string) => {
@@ -134,11 +134,34 @@ describe("the sources of the parks of a ward", () => {
   });
 });
 
+describe("the parks a detail page shows", () => {
+  it("are read by their ids or by their ward, never as the list of all 4,000 parks, which took 130 of the 148 units of the shared cache that one page used", async () => {
+    const { listParks, parksById } = await import("./repository");
+    server.rows.places = [park(1)];
+    await listParks("yokohama-naka");
+    expect((await parksById([id(1)])).map((one) => one.id)).toEqual([id(1)]);
+    expect(server.reads[0].calls).toContainEqual(["eq", "entities.cities.slug", "yokohama-naka"]);
+    expect(server.reads[1].calls).toContainEqual(["in", "entities.public_id", [id(1)]]);
+  });
+
+  it("have their pins even when their ward is not known, so the read by id does not ask for a ward", async () => {
+    const { parksById } = await import("./repository");
+    await parksById([id(1)]);
+    expect(String(server.reads[0].calls[0][1])).toContain(" cities(slug");
+  });
+
+  it("ask the database nothing when there is no park nearby", async () => {
+    const { parksById } = await import("./repository");
+    expect(await parksById([])).toEqual([]);
+    expect(server.reads).toHaveLength(0);
+  });
+});
+
 describe("reads that can be longer than the 1000 rows the database answers at once", () => {
-  it("gives every park of a site with more than 2000 of them, since a park cut off is missing from the list, the counts and the description without a sign", async () => {
+  it("gives every park of a ward even with more than 2000 of them, since a park cut off is missing from the list without a sign", async () => {
     const { listParks } = await import("./repository");
     server.rows.places = many(2345, park);
-    const parks = await listParks();
+    const parks = await listParks("yokohama-naka");
     expect(new Set(parks.map((one) => one.id)).size).toBe(2345);
     expect(server.reads.map((read) => read.range)).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
   });
@@ -156,17 +179,17 @@ describe("reads that can be longer than the 1000 rows the database answers at on
   it("reads one more, empty page when the last page is full, rather than guessing that it was the last", async () => {
     const { listParks } = await import("./repository");
     server.rows.places = many(1000, park);
-    expect(await listParks()).toHaveLength(1000);
+    expect(await listParks("yokohama-naka")).toHaveLength(1000);
     expect(server.reads).toHaveLength(2);
   });
 
   it("orders each of these reads by a key that no two rows share, so no row falls between two pages", async () => {
-    const { listParks, listFacilities, listIndexableEntities, contentChangedAt, calendarEvents, eventPlaces, listParkSources, searchPlaces } = await import("./repository");
+    const { listParks, parksById, listFacilities, listIndexableEntities, contentChangedAt, calendarEvents, eventPlaces, listParkSources, searchPlaces } = await import("./repository");
     const { parsePlaceQuery } = await import("./params");
     server.rows.search_places = [{ public_id: id(1), hours_text: null, total_count: 1 }];
-    await Promise.all([listParks(), listFacilities(), listIndexableEntities(), contentChangedAt(), calendarEvents(new Date()), eventPlaces("yokohama"), listParkSources("yokohama-naka"), searchPlaces("facility", parsePlaceQuery({}))]);
+    await Promise.all([listParks("yokohama-naka"), parksById([id(1)]), listFacilities(), listIndexableEntities(), contentChangedAt(), calendarEvents(new Date()), eventPlaces("yokohama"), listParkSources("yokohama-naka"), searchPlaces("facility", parsePlaceQuery({}))]);
     const paged = server.reads.filter((read) => !["search_places", "list_regions"].includes(read.table));
-    expect(paged).toHaveLength(9);
+    expect(paged).toHaveLength(10);
     for (const { table, calls, range } of paged) {
       expect(range, table).toEqual([0, 999]);
       expect(calls.filter(([name]) => name === "order"), table).toEqual([["order", table === "places" ? "entity_id" : "public_id"]]);
@@ -177,11 +200,11 @@ describe("reads that can be longer than the 1000 rows the database answers at on
     const { listParks } = await import("./repository");
     server.rows.places = many(2345, park);
     server.failAfter = 1;
-    await expect(listParks()).rejects.toThrow("places: timeout");
+    await expect(listParks("yokohama-naka")).rejects.toThrow("places: timeout");
   });
 
   it("leaves no read of entities or places without pages, apart from the read of a single place", () => {
-    const reads = repository.split(/(?=\nexport async function |\nasync function )/).filter((code) => /\.from\("(?:entities|places)"\)/.test(code));
+    const reads = repository.replaceAll("publicParks(", '.from("places")(').split(/(?=\nexport async function |\nasync function |\nconst )/).filter((code) => !code.startsWith("\nconst ")).filter((code) => /\.from\("(?:entities|places)"\)/.test(code));
     expect(reads.length).toBeGreaterThan(5);
     for (const code of reads) expect(code, code.slice(0, 80)).toMatch(/readAll|\.maybeSingle\(\)/);
   });

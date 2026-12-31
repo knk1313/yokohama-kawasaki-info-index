@@ -69,24 +69,23 @@ export function filterParks(parks: readonly Park[], features: readonly ParkFeatu
   return parks.filter((park) => features.every((feature) => park.features.includes(feature)));
 }
 
-export function parksIn(parks: readonly Park[], slug: string): Park[] {
-  return parks.filter((park) => park.city?.slug === slug);
-}
-
 export interface CityParks extends City {
   count: number;
   wards: (City & { count: number })[];
 }
 
-export function parksByWard(parks: readonly Park[], cities: readonly CityOption[]): CityParks[] {
+export function parksByWard(counts: ReadonlyMap<string, number>, cities: readonly CityOption[]): CityParks[] {
+  const countOf = (slug: string) => counts.get(slug) ?? 0;
   return cities
     .filter(({ parent }) => !parent)
     .map((city) => {
-      const wards = cities
-        .filter(({ slug, parent }) => slug === city.slug || parent?.slug === city.slug)
-        .map(({ slug, name, parent }) => ({ slug, name: shortRegionName(name, parent?.name), count: parksIn(parks, slug).length }))
-        .filter(({ count }) => count > 0);
-      return { slug: city.slug, name: city.name, count: wards.reduce((sum, { count }) => sum + count, 0), wards };
+      const inside = cities.filter(({ parent }) => parent?.slug === city.slug);
+      const wardUnknown = countOf(city.slug) - inside.reduce((sum, { slug }) => sum + countOf(slug), 0);
+      const wards = [
+        { slug: city.slug, name: city.name, count: wardUnknown },
+        ...inside.map(({ slug, name }) => ({ slug, name: shortRegionName(name, city.name), count: countOf(slug) })),
+      ].filter(({ count }) => count > 0);
+      return { slug: city.slug, name: city.name, count: countOf(city.slug), wards };
     })
     .filter(({ count }) => count > 0);
 }
@@ -95,7 +94,8 @@ export function parkMapHref(city?: string): string {
   return city ? `${PARK_MAP_PATH}?city=${encodeURIComponent(city)}` : PARK_MAP_PATH;
 }
 
-export function chosenWard(parks: readonly Park[], { city }: RawParams): City | null {
+export function chosenWard(offered: readonly CityParks[], cities: readonly CityOption[], { city }: RawParams): (City & { count: number }) | null {
   const slug = [city].flat()[0];
-  return parks.find((park) => park.city?.slug === slug)?.city ?? null;
+  const ward = offered.flatMap(({ wards }) => wards).find((one) => one.slug === slug);
+  return ward ? { ...ward, name: cities.find((one) => one.slug === slug)?.name ?? ward.name } : null;
 }
