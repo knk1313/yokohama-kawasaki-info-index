@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CalendarEvent } from "@/lib/calendar";
+import { SITE } from "@/site";
 import page from "../(site)/calendar/page.tsx?raw";
 import { CalendarContent, DayStrip, calendarMetadata } from "./Calendar";
 import { calendarDays } from "@/lib/calendar";
@@ -119,7 +120,7 @@ describe("two weeks on the top page", () => {
 describe("calendar in search results", () => {
   it("has the months in its title under one address that stays the same, since people search for イベント with a month", async () => {
     const meta = calendarMetadata(NOW);
-    expect(String(meta.title)).toContain("横浜・川崎のイベントカレンダー 2026年12月・2027年1月");
+    expect(String(meta.title)).toContain(`${SITE.around}のイベントカレンダー 2026年12月・2027年1月`);
     expect(meta.alternates?.canonical).toBe("/calendar");
     expect(meta.robots).toBeUndefined();
     expect(meta.description).toContain("2026年12月・2027年1月");
