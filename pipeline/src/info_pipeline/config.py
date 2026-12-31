@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from info_pipeline.database_url import with_encoded_password
 
-REPOSITORY = "https://github.com/knk1313/yokohama-kawasaki-info-index"
+SITE = "https://yokohama-kawasaki-about.com"
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ def user_agent(site: str) -> str:
 
 
 def site_url() -> str:
-    return _optional("SITE_URL", REPOSITORY).rstrip("/")
+    return _optional("SITE_URL", SITE).rstrip("/")
 
 
 def load_settings() -> Settings:
