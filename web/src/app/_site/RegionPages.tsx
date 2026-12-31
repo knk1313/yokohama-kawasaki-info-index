@@ -177,7 +177,10 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, regionPath(slug))) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">{region.name}の{regionTopics(summaries)}</h1>
+      <h1 className="app__page-title">
+        {region.name}の<wbr />
+        {regionTopics(summaries)}
+      </h1>
       {region.description && <p className="app__notice">範囲：{region.description}</p>}
       {wards.length > 0 && (
         <ShortcutLinks
@@ -327,7 +330,8 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />
       <Breadcrumb items={items} />
       <h1 className="app__page-title">
-        {region.name}の{label}
+        {region.name}の<wbr />
+        {label}
       </h1>
       <VenueEvents venues={venues} now={now} />
       <div className="app__events-main">

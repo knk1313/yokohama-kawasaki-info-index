@@ -5,7 +5,7 @@ import source from "./sitemap.ts?raw";
 describe("sitemap", () => {
   it("lists the weekend list and each category list only while it has something to show, since an empty one is kept out of search results", () => {
     expect(source).toContain('if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");');
-    expect(source).toContain("if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);");
+    expect(source).toContain("if (await hasRecords(list.kind, category.slug)) urls.push(`${list.path}?category=${category.slug}`);");
   });
 
   it("lists the children's events of this weekend only while there are some", () => {

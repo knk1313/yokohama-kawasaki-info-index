@@ -83,7 +83,7 @@ describe("the dates in the sitemap", () => {
 
   it("are not given to lists, whose first page can stay the same while a record further down, or a value that no card shows, has changed", async () => {
     answers.set("list_regions", { data: [{ slug: "yokohama-naka", name: "横浜市中区", region_type: "city", description: null }], error: null });
-    answers.set("region_counts", { data: [{ kind: "facility", category_slug: "library", category_name: "図書館", count: 12 }], error: null });
+    answers.set("all_region_counts", { data: [{ region_slug: "yokohama-naka", kind: "facility", category_slug: "library", category_name: "図書館", count: 12 }], error: null });
     answers.set("entity_content_changes", { data: [{ public_id: "a000000001", changed_at: "2027-01-20T01:00:00+00:00" }], error: null });
     const dates = await lastmods();
     for (const path of ["/", "/facilities", "/areas/yokohama-naka", "/areas/yokohama-naka/facilities", "/areas/yokohama-naka/facilities/library"]) {

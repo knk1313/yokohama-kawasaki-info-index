@@ -454,12 +454,38 @@ export interface RegionCount {
   count: number;
 }
 
-async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
+const EVERY_REGION = "";
+
+async function loadAllRegionCounts(): Promise<(RegionCount & { region_slug: string })[]> {
   "use cache: remote";
   publicCache();
-  const { data, error } = await publicClient().rpc("region_counts", { p_slug: slug });
-  if (error) fail("region_counts", error);
-  return (data ?? []) as RegionCount[];
+  return readAll((from, to) =>
+    rowsOf<RegionCount & { region_slug: string }>(
+      "all_region_counts",
+      publicClient()
+        .rpc("all_region_counts")
+        .select("region_slug, kind, category_slug, category_name, count")
+        .order("region_slug")
+        .order("kind")
+        .order("count", { ascending: false })
+        .order("category_slug")
+        .range(from, to),
+    ),
+  );
+}
+
+const countsByRegion = cache(async () => {
+  const regions = new Map<string, RegionCount[]>();
+  for (const { region_slug, ...count } of await loadAllRegionCounts()) regions.set(region_slug, [...(regions.get(region_slug) ?? []), count]);
+  return regions;
+});
+
+export async function regionCounts(slug: string): Promise<RegionCount[]> {
+  return (await countsByRegion()).get(slug) ?? [];
+}
+
+export async function hasRecords(kind: string, category: string): Promise<boolean> {
+  return (await regionCounts(EVERY_REGION)).some((c) => c.kind === kind && c.category_slug === category && c.count > 0);
 }
 
 export const getEntity = cache(loadGetEntity);
@@ -469,8 +495,6 @@ export const listParks = cache(loadListParks);
 export const listFacilities = cache(loadListFacilities);
 
 export const listRegions = cache(loadListRegions);
-
-export const regionCounts = cache(loadRegionCounts);
 
 export const listCities = cache(loadListCities);
 

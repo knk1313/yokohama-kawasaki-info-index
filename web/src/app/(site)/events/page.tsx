@@ -10,7 +10,7 @@ import { withRecords } from "@/lib/regions";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { listCategories, listCities, regionCounts, searchEvents } from "@/lib/search/repository";
+import { hasRecords, listCategories, listCities, regionCounts, searchEvents } from "@/lib/search/repository";
 import { listLanding, listMetadata, namesPageNumber, type ListLanding } from "@/lib/seo/metadata";
 import { SITE } from "@/site";
 
@@ -120,7 +120,7 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
           path={LIST_PATH}
           label="イベント"
           current={query.categories}
-          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0)}
+          load={() => categoriesWithRecords(Promise.resolve(categories), (c) => hasRecords("event", c.slug))}
         />
       </div>
     </div>

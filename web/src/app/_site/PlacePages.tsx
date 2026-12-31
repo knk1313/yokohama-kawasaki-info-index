@@ -30,7 +30,7 @@ import { AreaLinks } from "./AreaLinks";
 import { isThinPlace, orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources, type PlaceRow } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
+import { getEntity, hasRecords, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { openWeek } from "@/lib/open-hours";
@@ -81,7 +81,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
     listCities().then((all) => withRecords(all, regionCounts, query.cities)),
     categoriesWithRecords(
       listCategories(config.kind),
-      async (c) => query.categories.includes(c.slug) || (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0,
+      async (c) => query.categories.includes(c.slug) || (await hasRecords(config.kind, c.slug)),
     ),
   ]);
   const search = toSearchParams(params);
@@ -134,7 +134,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
           path={config.path}
           label={config.label}
           current={query.categories}
-          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0)}
+          load={() => categoriesWithRecords(Promise.resolve(categories), (c) => hasRecords(config.kind, c.slug))}
         />
       </div>
     </div>

@@ -24,7 +24,7 @@
 
 1. **Add New > Project**で、このリポジトリを選ぶ
 2. **Root Directory**を`web`にする。Framework PresetはNext.jsのまま変えない
-3. **Environment Variables**に次の2つを入れ、**Deploy**を押す
+3. **Environment Variables**に次の2つを入れて**Create Project**を押し、次の画面で**Deploy**を押す
 
 | 名前 | 値 |
 | --- | --- |
@@ -32,6 +32,7 @@
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabaseの**Settings > API Keys**のpublishable key。secret keyは入れない |
 
 - `SITE_URL`は入れなくてよい。Vercelが教える本番のアドレスを使う
+- ページの処理は東京で動かす。設定は`web/vercel.json`にある。Root Directoryの外に置くと読まれず、アメリカで動く
 - `.vercel.app`のアドレスの間は、全ての応答に`X-Robots-Tag: noindex`が付き、検索に載らない。独自のドメインを付けて出し直すと外れる
 - 詳細ページは、種類ごとに100件だけビルドで作り、残りは最初に開かれたときに作る。公園が約4,000件あり、全部を作るとビルドの出力が800MBを超えるためである
 - 無料枠の使用量は、同じチームのつくば版と共有する。無料枠は商用に使えないので、広告などを入れる前に有料のプランへ移る

@@ -50,7 +50,7 @@ async function html(slug: string): Promise<string> {
   return renderToStaticMarkup(page);
 }
 
-const heading = async (slug: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(await html(slug))?.[1];
+const heading = async (slug: string) => /<h1[^>]*>(.*?)<\/h1>/.exec(await html(slug))?.[1].replace("<wbr/>", "");
 const sections = async (slug: string) => [...(await html(slug)).matchAll(/<h2>([^（<]*)（\d+件）/g)].map((m) => m[1]);
 
 describe("what a region's page says it has", () => {
@@ -64,6 +64,10 @@ describe("what a region's page says it has", () => {
   ])("names in the title and heading of %s only what the page has: %s, so nobody who looks for a park lands on a page without one", async (slug, words) => {
     expect((await metadata(slug)).title).toBe(`${words} | 横浜・川崎について`);
     expect(await heading(slug)).toBe(words);
+  });
+
+  it("breaks the heading after the name of the region on a phone, since it broke inside イベント", async () => {
+    expect(await html("yokohama-naka")).toContain("横浜市中区の<wbr/>イベント・公共施設・公園</h1>");
   });
 
   it("says スポット and not 公園 for a spot without a category, since nothing shows that it is a park", async () => {

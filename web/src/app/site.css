@@ -89,6 +89,8 @@
 .app__page-title {
   margin: 16px 0 24px;
   font-size: var(--text-2xl);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .app__events {
   display: grid;
@@ -240,9 +242,6 @@
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-muted);
-}
-.app__home-title {
-  word-break: keep-all;
 }
 .app {
   display: flex;
