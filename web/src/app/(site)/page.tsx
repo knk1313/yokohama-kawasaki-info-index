@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
+import { EmptyState } from "@/area/EmptyState";
 import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
 import { HomeHero } from "../_site/HomeHero";
@@ -30,7 +31,7 @@ export default function HomePage() {
           ))}
         </h1>
       </HomeHero>
-      <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>読み込んでいます</EmptyState>}>
         <HomeSections />
       </Suspense>
     </main>

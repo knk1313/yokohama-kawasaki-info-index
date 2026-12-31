@@ -46,6 +46,18 @@ export function Torii({ x, y, scale = 1 }: { x: number; y: number; scale?: numbe
   );
 }
 
+export function Kite({ x, y, turn = 0 }: { x: number; y: number; turn?: number }) {
+  return (
+    <g transform={at(x, y, 1, turn)}>
+      <path d="M-14 34q-6 14 2 26t-3 26M14 34q6 14-1 26t4 24" fill="none" stroke="#a5563f" strokeWidth="3" strokeLinecap="round" />
+      <path d="M0 6q-30 60-110 132" fill="none" stroke="#7f8b90" />
+      <path d="M-22-34h44v68h-44z" fill="#fffaf0" />
+      <path d="M-22-34h44v15h-44zM-22 19h44v15h-44z" fill="#3a5a7a" />
+      <path d={discs([[0, 0, 13]])} fill="#c8412c" />
+    </g>
+  );
+}
+
 export function BareTree({ x, y, scale = 1, color = "#6a5a50" }: { x: number; y: number; scale?: number; color?: string }) {
   return (
     <g transform={at(x, y, scale)} fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round">

@@ -4,7 +4,7 @@ import type { FacilityRow } from "@/lib/facilities";
 import repository from "@/lib/search/repository.ts?raw";
 import region from "./RegionPages.tsx?raw";
 import css from "./FacilityIndex.css?raw";
-import siteCss from "../site.css?raw";
+import siteCss from "@/area/page.css?raw";
 import source from "./FacilityIndex.tsx?raw";
 import { FacilityIndexContent, facilityIndexMetadata } from "./FacilityIndex";
 
@@ -102,6 +102,6 @@ describe("the page of every public facility", () => {
 
   it("is linked from the regions beside the cities, only when a city has a facility, which the counts already read there tell", () => {
     expect(region).toContain('const hasFacilities = counts.flat().some(({ kind, count }) => kind === "facility" && Number(count) > 0);');
-    expect(region).toContain("{hasFacilities && <Link href={FACILITY_INDEX_PATH}>{FACILITY_INDEX_LABEL}</Link>}");
+    expect(region).toContain("links={hasFacilities ? [{ label: FACILITY_INDEX_LABEL, href: FACILITY_INDEX_PATH }] : []}");
   });
 });

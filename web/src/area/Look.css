@@ -12,6 +12,10 @@
   margin: 0;
   color: inherit;
 }
+.app__look--band {
+  height: 88px;
+  margin-bottom: -16px;
+}
 .app__look-scene {
   position: absolute;
   z-index: -1;
@@ -48,6 +52,7 @@
     background: none !important;
     color: var(--color-text) !important;
   }
+  .app__look--band,
   .app__look-scene {
     display: none;
   }
@@ -56,6 +61,7 @@
   .app__look--title {
     padding: 0;
   }
+  .app__look--band,
   .app__look-scene {
     display: none;
   }

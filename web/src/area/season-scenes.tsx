@@ -1,15 +1,9 @@
-import type { ReactNode } from "react";
-import type { HomeLookSlug } from "@/lib/home-looks";
+import type { SceneArt } from "./LookScene";
 import {
-  BareTree, Birds, CarpPole, CherryTree, Conifer, Egret, Firework, Ginkgo, Hydrangea, Lanterns, LitTree, MapleLeaves, Pampas, Pine, PlumTree, RoundTree, Specks, Torii, discs,
-} from "./home-shapes";
+  BareTree, Birds, CarpPole, CherryTree, Conifer, Egret, Firework, Ginkgo, Hydrangea, Kite, Lanterns, LitTree, MapleLeaves, Pampas, Pine, PlumTree, RoundTree, Specks, Torii, discs,
+} from "./scene-shapes";
 
-export interface HomeArt {
-  sky?: ReactNode;
-  behind?: ReactNode;
-  front: ReactNode;
-  wide?: ReactNode;
-}
+export type SeasonLookSlug = "newyear" | "winter" | "ume" | "sakura" | "koinobori" | "taue" | "tsuyu" | "natsumatsuri" | "autumn" | "koyo" | "illumination";
 
 const n = (value: number) => Math.round(value);
 
@@ -43,26 +37,27 @@ const Seedlings = ({ color }: { color: string }) => (
   />
 );
 
-export const HOME_ART: Record<HomeLookSlug, HomeArt> = {
+export const SEASON_ART: Record<SeasonLookSlug, SceneArt> = {
   newyear: {
     behind: <path d={discs([[722, 150, 27]])} fill="#dc4f33" />,
     front: (
       <>
         <Land hills="#6f8c82" ground="#dcc79c" />
         <Pine x={322} y={226} scale={0.95} />
-        <Torii x={450} y={228} scale={0.98} />
-        <Pine x={566} y={226} scale={0.72} />
+        <Torii x={412} y={228} scale={0.98} />
+        <Pine x={492} y={226} scale={0.72} />
         <Pine x={742} y={230} scale={0.92} />
         <Pine x={120} y={228} scale={1.05} />
         <Pine x={206} y={224} scale={0.7} />
         <Pine x={962} y={230} scale={1.05} />
       </>
     ),
-    wide: <Birds list={[[868, 74], [896, 66], [922, 60], [914, 84], [944, 72]]} color="#5a6b78" />,
+    wide: <Kite x={890} y={98} turn={12} />,
   },
   winter: {
     front: (
       <>
+        <path d="M560 126L580 138 574 147 566 141 560 152 553 143 546 148 538 141 547 133zM622 124L632 129 641 135 652 137 646 146 636 141 629 152 620 142 611 149 604 140 596 143 590 137 596 135 610 129z" fill="#ffffff" />
         <Land hills="#8b9a8d" ground="#d8cba9" />
         <BareTree x={330} y={226} scale={0.98} />
         <BareTree x={404} y={224} scale={0.62} color="#85766b" />

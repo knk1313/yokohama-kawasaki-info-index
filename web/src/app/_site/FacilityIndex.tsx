@@ -8,6 +8,9 @@ import { placePath } from "@/lib/search/mappers";
 import { listFacilities } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { EmptyState } from "@/area/EmptyState";
+import { LinkGroups } from "@/area/LinkGroups";
+import { PageSection } from "@/area/Sections";
 import "./FacilityIndex.css";
 import { SITE } from "@/site";
 
@@ -31,14 +34,12 @@ export function facilityIndexMetadata(facilities: readonly FacilityRow[]): Metad
 
 function CityFacilities({ city }: { city: FacilityCity }) {
   return (
-    <section id={city.slug} className="app__section">
-      <div className="app__section-head">
-        <h2>{`${city.name}（${city.count}件）`}</h2>
-      </div>
-      <div className="app__link-groups">
-        {city.kinds.map((kind) => (
-          <div key={kind.slug}>
-            <h3 className="app__link-heading">{kind.name}</h3>
+    <PageSection id={city.slug} heading={`${city.name}（${city.count}件）`}>
+      <LinkGroups
+        groups={city.kinds.map((kind) => ({
+          key: kind.slug,
+          heading: kind.name,
+          list: (
             <ul className="app__name-list">
               {kind.facilities.map((facility) => (
                 <li key={facility.public_id}>
@@ -46,10 +47,10 @@ function CityFacilities({ city }: { city: FacilityCity }) {
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
-      </div>
-    </section>
+          ),
+        }))}
+      />
+    </PageSection>
   );
 }
 
@@ -60,7 +61,7 @@ export function FacilityIndexContent({ facilities }: { facilities: readonly Faci
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(BREADCRUMBS, FACILITY_INDEX_PATH)) }} />
       <Breadcrumb items={BREADCRUMBS} />
       <h1 className="app__page-title">{HEADING}</h1>
-      {cities.length === 0 && <p className="app__empty">公共施設はまだありません。</p>}
+      {cities.length === 0 && <EmptyState>公共施設はまだありません。</EmptyState>}
       <ShortcutLinks label={SITE.regionWord} links={cities.map(({ slug, name, count }) => ({ label: `${name} ${count}件`, href: `#${slug}` }))} />
       {cities.map((city) => (
         <CityFacilities key={city.slug} city={city} />
