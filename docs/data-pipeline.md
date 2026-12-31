@@ -17,7 +17,7 @@
 
 ## コマンド
 
-`pipeline/`で`uv run pipeline <コマンド>`として動かす。DBを使うものには`--env-file .env.local`を付ける（例は[AGENTS.md](../AGENTS.md)）。
+`pipeline/`で`uv run pipeline <コマンド>`として動かす。DBを使うものには`--env-file .env.local`を付ける（例は[AGENTS.md](../AGENTS.md)）。どの地域として動かすかは、環境変数`AREA`に地域のIDを入れて選ぶ。空のときは`yokohama-kawasaki`になる（[areas.md](areas.md)）。
 
 | コマンド | 処理 | DBと鍵 |
 | --- | --- | --- |
@@ -29,6 +29,8 @@
 | `classify-events` | カテゴリのないイベントに、名前と対象者からカテゴリを付ける | 要る |
 | `locate-places --points <CSV>` | 位置のない場所に、住所から求めたおおよその位置を付ける（[operations.md](operations.md)） | 要る |
 | `prune-documents` | 中身が前回と同じだった読み取りの、古い記録を消す | 要る |
+| `area-seed`、`area-seed --write` | `area.json`から市と区の行のSQLを作り、表示するか`seed.sql`に書く | 要らない |
+| `area-db` | 地域のスキーマの表をマイグレーションに合わせ、カテゴリと、市と区の行を入れる。何度動かしてもよい | 要る |
 
 - `run --all`は、前回から取得の間隔がたっていない情報源を飛ばす。間隔は、イベントが1日、施設と公園が7日である
 - `--force`を付けると、間隔に関わらず読み、中身が前回と同じでも変換し直す
@@ -38,10 +40,33 @@
 
 - 同じサイトへの要求は、1秒に1回までにする
 - `robots.txt`で禁じられたパスは読まない。`robots.txt`がサーバーのエラー（5xx）を返すサイトは、全て禁じられているものとして扱う
-- User-Agentには、名前と`SITE_URL`を入れる
+- User-Agentは`<地域のID>-bot/0.1 (+url)`とし、`url`には`SITE_URL`を入れる。空のときは`area.json`の`url`を使う
 - オープンデータのCSVは、名前に日付が入り、更新のたびにURLが変わるものがある。毎回、掲載ページから新しいものを探す
 - 1つのサイトのページを続けて5回読めなければ、その回は残りを読まない（横浜市のイベントと施設の案内）
 - 説明文、主催者、担当者、電話番号は、保存する前に落とす
+
+## 標準の形のCSV
+
+市が「自治体標準オープンデータセット」（旧「推奨データセット」）の形でCSVを公開していれば、読み取りのコードは要らない。地域の一覧（`pipeline/src/info_pipeline/areas/<ID>.py`）に、ID、名前、掲載ページ、CSVのURLかファイル名を書く。
+
+```python
+from info_pipeline.adapters.open_data_set import childcare_list, event_list, facility_list
+
+SITE = "https://www.city.example.jp/opendata"
+ADAPTERS = (
+    facility_list("example-facilities", "例市「公共施設一覧」", f"{SITE}/shisetsu.html", "992011_public_facility"),
+    childcare_list("example-childcare", "例市「子育て施設一覧」", f"{SITE}/kosodate.html", "992011_preschool"),
+    event_list("example-events", "例市「イベント一覧」", f"{SITE}/event.html", f"{SITE}/992011_event.csv"),
+)
+```
+
+- ファイル名は拡張子と日付を除いて書く。正規表現も使える。日付の付いたものがあれば、一番新しいものを読む
+- 住所にも市の名前の列にも市名がないときは、`city`に市か区のIDを書く
+- 施設は名前からカテゴリを決める。足りないものは`categories=(("leisure", "そらの駅"), (None, "公園"))`のように足す。`None`は載せない印である。子育て施設に足す種別は、`also`に書く
+- ライセンスがCC BY 4.0でなければ、`license`に書く
+- 番号は、行の順番や表計算で壊れた値のことがあるので使わない。施設は区と名前で、イベントは区、名前、会場で見分け、日付だけが違う行は1つにまとめる
+
+足したら、`check --source <ID> --show-all`で読み取った結果を確かめる。
 
 ## イベントの日の決め方
 
@@ -56,6 +81,8 @@
 「毎週火曜日」のような曜日だけの記載は、休みの回があるため信用しない。「全10回」のような回数が書かれ、数えた日数と合うときだけ使う。
 
 川崎市のイベントは、APIが1日ずつの日付を返す。ただし、7日以上続く日付は、期間を入れただけのことがある。時間の補足にある曜日、日付、休みで直し、読み切れなければ期間だけとする。
+
+標準の形のCSVで2日以上にわたるイベントは、「毎日開催」と書かれていなければ、期間だけとする。
 
 開始と終了の時刻は、読み方が1つに決まるときだけ使う。受付や開場の時刻は、開始の時刻にしない。
 
