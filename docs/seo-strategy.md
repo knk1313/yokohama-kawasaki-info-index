@@ -2,7 +2,7 @@
 
 検索から来た人が、目的の情報にすぐ着けるページだけを検索エンジンに載せる。中身の薄いページは、作っても`noindex`にする。
 
-サイトは`https://yokohama-kawasaki-about.com`にある。この文書は、コードが今していることと、その方針だけを書く。検索の数字と、直した記録は[improvement-log/](improvement-log/README.md)に置く。
+サイトは`https://yokohama-kawasaki-about.com`にある。この文書は、コードが今していることと、その方針、検索エンジンと計測への登録を書く。検索の数字と、直した記録は[improvement-log/](improvement-log/README.md)に置く。
 
 ## インデックスするページ
 
