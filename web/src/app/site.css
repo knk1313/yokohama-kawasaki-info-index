@@ -28,8 +28,6 @@
   color: var(--color-link-visited);
 }
 .app__page-title {
-  margin: 16px 0 24px;
-  font-size: var(--text-2xl);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }

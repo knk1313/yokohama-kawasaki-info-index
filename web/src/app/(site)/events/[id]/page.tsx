@@ -22,7 +22,7 @@ import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related
 import { SITE } from "@/site";
 import { CardGrid } from "@/area/CardGrid";
 import { EmptyState } from "@/area/EmptyState";
-import { FactTable } from "@/area/FactTable";
+import { FactDetail, FactTable } from "@/area/FactTable";
 import { Notice } from "@/area/Notice";
 import { DetailSection } from "@/area/Sections";
 
@@ -182,7 +182,7 @@ async function CachedEventDetail({ id }: { id: string }) {
                 {row.value}
                 {row.note ? `（${row.note}）` : ""}
                 {row.term === "場所" && <MapLink name={event.venue_name} address={event.address} city={entity.city?.name ?? null} />}
-                {row.detail && <span className="app__fact-detail">{row.detail}</span>}
+                {row.detail && <FactDetail>{row.detail}</FactDetail>}
               </>
             ),
           }))}

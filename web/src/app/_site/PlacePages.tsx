@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
@@ -62,13 +63,13 @@ export async function placeListMetadata(config: PlaceKindConfig, searchParams: P
 async function PlaceListHeading({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
   const params = await searchParams;
   const landing = await placeLanding(config, params);
-  return <h1 className="app__page-title">{landing?.heading ?? `${config.label}を探す`}</h1>;
+  return <PageTitle>{landing?.heading ?? `${config.label}を探す`}</PageTitle>;
 }
 
 export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<h1 className="app__page-title">{config.label}を探す</h1>}>
+      <Suspense fallback={<PageTitle>{config.label}を探す</PageTitle>}>
         <PlaceListHeading config={config} searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<EmptyState>{config.label}を読み込んでいます</EmptyState>}>

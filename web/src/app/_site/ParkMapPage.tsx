@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
@@ -44,7 +45,7 @@ function ParkMapHead({ ward }: { ward: City | null }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(crumbs, parkMapHref(ward?.slug))) }} />
       <Breadcrumb items={crumbs} />
-      <h1 className="app__page-title">{headingOf(ward)}</h1>
+      <PageTitle>{headingOf(ward)}</PageTitle>
     </>
   );
 }

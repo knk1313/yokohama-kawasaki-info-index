@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { connection } from "next/server";
@@ -48,7 +49,7 @@ const FILTER_NAMES = ["date", "city", "category", "fee"];
 export default function EventsPage({ searchParams }: PageProps<"/events">) {
   return (
     <main className="app__main">
-      <Suspense fallback={<h1 className="app__page-title">{HEADING}</h1>}>
+      <Suspense fallback={<PageTitle>{HEADING}</PageTitle>}>
         <EventsHeading searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<EmptyState>イベントを読み込んでいます</EmptyState>}>
@@ -62,7 +63,7 @@ async function EventsHeading({ searchParams }: { searchParams: Promise<RawParams
   const params = await searchParams;
   await io();
   const landing = await eventLanding(params, new Date());
-  return <h1 className="app__page-title">{landing?.heading ?? HEADING}</h1>;
+  return <PageTitle>{landing?.heading ?? HEADING}</PageTitle>;
 }
 
 async function EventResults({ searchParams }: { searchParams: Promise<RawParams> }) {

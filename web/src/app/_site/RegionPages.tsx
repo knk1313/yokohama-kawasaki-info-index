@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
@@ -74,7 +75,7 @@ export async function regionIndexMetadata(): Promise<Metadata> {
 export function RegionIndexPage() {
   return (
     <main className="app__main">
-      <h1 className="app__page-title">地域から探す</h1>
+      <PageTitle>地域から探す</PageTitle>
       <Suspense fallback={<EmptyState>地域を読み込んでいます</EmptyState>}>
         <RegionIndex />
       </Suspense>
@@ -170,10 +171,10 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, regionPath(slug))) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">
+      <PageTitle>
         {region.name}の<wbr />
         {regionTopics(summaries)}
-      </h1>
+      </PageTitle>
       {region.description && <Notice>範囲：{region.description}</Notice>}
       {wards.length > 0 && (
         <ShortcutLinks
@@ -332,10 +333,10 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">
+      <PageTitle>
         {region.name}の<wbr />
         {label}
-      </h1>
+      </PageTitle>
       <VenueEvents venues={venues} now={now} />
       <ResultsColumn>
         <ResultsBar

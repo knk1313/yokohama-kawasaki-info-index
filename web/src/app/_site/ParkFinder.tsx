@@ -12,6 +12,7 @@ import {
 import { PARK_FEATURES, filterParks, isPlaced, unknownFeatureNote, type Park, type ParkFeature } from "@/lib/parks/parks";
 import { placePath } from "@/lib/search/mappers";
 import { ParkMap } from "./ParkMap";
+import { BLOCK_CREDIT } from "./credits";
 
 export function ParkFilters({ parks, features, onChange }: { parks: readonly Park[]; features: readonly ParkFeature[]; onChange: (features: ParkFeature[]) => void }) {
   const offered = PARK_FEATURES.filter((feature) => parks.some((park) => park.features.includes(feature)));
@@ -28,7 +29,7 @@ export function ParkList({ parks }: { parks: readonly Park[] }) {
 }
 
 export function PositionNote({ parks }: { parks: readonly Park[] }) {
-  return <PositionNoteView placed={parks.some(isPlaced)} approximate={parks.some((park) => park.approximate)} />;
+  return <PositionNoteView placed={parks.some(isPlaced)} credits={parks.some((park) => park.approximate) ? [BLOCK_CREDIT] : []} />;
 }
 
 export function UnknownNote({ features }: { features: readonly ParkFeature[] }) {
