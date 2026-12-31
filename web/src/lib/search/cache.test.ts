@@ -37,12 +37,11 @@ describe("public data cache", () => {
   });
 
   it("keeps what one page or one ward reads in the memory of the server that draws it, since a free plan counts every 8 KB read from the shared cache", () => {
-    for (const name of ["loadNearbyPlaces", "placePosition", "parksById", "loadPlaceEvents", "loadPlacesOfWard", "loadListParks"]) {
+    for (const name of ["loadNearbyPlaces", "placePosition", "parksById", "loadListParks"]) {
       const code = body(name);
       expect(code, name).toContain('"use cache";');
       expect(code, name).toContain("publicCache();");
     }
-    expect(body("searchEvents")).toContain("query.place ? loadPlaceEvents : loadEvents");
   });
 
   it("keeps the record of one page in the cache shared by all servers, so that a correction in the admin reaches every server, and keeps a place until midnight, since a shorter life would shorten that of its page", () => {
@@ -58,6 +57,8 @@ describe("public data cache", () => {
       ["closuresInMemory", "return loadClosures(day);"],
       ["calendarInMemory", "return loadCalendarEvents(range);"],
       ["regionCountsInMemory", "return loadAllRegionCounts();"],
+      ["citiesInMemory", "return loadListCities();"],
+      ["categoriesInMemory", "return loadListCategories(kind);"],
     ]) {
       const code = body(name);
       expect(code, name).toContain('"use cache";');
@@ -66,6 +67,24 @@ describe("public data cache", () => {
       expect(repository.split(shared.replace("return ", "").replace(/\(.*/, "(")).length - 1, `${name} is the only caller`).toBe(2);
     }
     expect(repository).toContain("const closuresOn = cache((day: string) => closuresInMemory(day));");
+    expect(body("regionsInMemory")).toContain('"use cache";');
+    for (const exported of ["listRegions = cache(regionsInMemory)", "listCities = cache(citiesInMemory)", "listCategories = cache(categoriesInMemory)"]) {
+      expect(repository).toContain(`export const ${exported};`);
+    }
+  });
+
+  it("keeps a list that few pages share, such as that of one ward, of one venue, of a search word or from the second page on, only in the memory of the server, since a crawler opens each of the thousand pages once and every copy in the shared cache would be written for nothing", () => {
+    expect(repository).toContain("return page > 1 || Boolean(q) || cities.length > 0 || Boolean(areas?.length) || Boolean(place);");
+    for (const [name, read] of [
+      ["eventsInMemory", "return (narrow ? readEvents : loadEvents)(args, page);"],
+      ["placesInMemory", "return (isNarrow(query) ? readPlaces : loadPlaces)(kind, query, limit);"],
+    ]) {
+      expect(body(name), name).toContain('"use cache";');
+      expect(body(name), name).toContain("publicCache();");
+      expect(body(name), name).toContain(read);
+    }
+    expect(body("searchEvents")).toContain("eventsInMemory(eventSearchArgs(query, now, limit), query.page, isNarrow(query))");
+    expect(body("searchPlaces")).toContain("placesInMemory(kind, query, limit)");
   });
 
   it("keeps a page that changes only with the day until midnight in Japan, or a few minutes past it when drawn just before", () => {
