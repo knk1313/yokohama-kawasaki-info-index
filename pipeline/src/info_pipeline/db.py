@@ -1,7 +1,9 @@
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
+from uuid import uuid4
 
 import psycopg
 from psycopg.rows import dict_row
@@ -39,6 +41,34 @@ EVENT_COLUMNS = (
     "official_url",
     "application_url",
 )
+
+EVENTS_ON_THE_SAME_DAY = """
+    select distinct e.id, e.name from public.event_occurrences mine
+    join public.event_occurrences theirs on theirs.starts_on = mine.starts_on
+      and theirs.event_id <> mine.event_id
+    join public.entities e on e.id = theirs.event_id
+    join public.entities me on me.id = mine.event_id
+    where mine.event_id = %s and e.city_id is not distinct from me.city_id
+      and e.status <> 'archived'
+"""
+PLACES_NEARBY = """
+    with located as (
+      select p.entity_id, p.address, x.city_id, x.name, x.status,
+        case when x.field_origins -> 'latitude' ->> 'matched' is distinct from 'address'
+          then p.location end as location
+      from public.places p join public.entities x on x.id = p.entity_id
+    )
+    select theirs.entity_id as id, theirs.name, theirs.address,
+      extensions.st_distance(theirs.location, mine.location) as distance
+    from located mine
+    join located theirs on theirs.entity_id <> mine.entity_id
+    where mine.entity_id = %s and theirs.status <> 'archived'
+      and (
+        extensions.st_dwithin(theirs.location, mine.location, %s)
+        or ((mine.location is null or theirs.location is null)
+          and theirs.city_id is not distinct from mine.city_id)
+      )
+"""
 
 
 @dataclass(frozen=True)
@@ -115,6 +145,11 @@ class Repository:
     def _exec(self, sql: str, params: Iterable[Any] = ()) -> None:
         with self.conn.cursor() as cur:
             cur.execute(sql, tuple(params))
+
+    @contextmanager
+    def batch(self) -> Iterator[None]:
+        with self.conn.pipeline(), self.conn.transaction():
+            yield
 
     def city_id(self, slug: str | None) -> str | None:
         if self._cities is None:
@@ -292,12 +327,14 @@ class Repository:
             return cur.rowcount
 
     def insert_extraction(self, document_id: str, job_id: str, record: Record) -> str:
-        row = self._one(
+        extraction_id = str(uuid4())
+        self._exec(
             """
-            insert into public.extractions (document_id, job_id, method, external_key, output, evidence, valid)
-            values (%s, %s, 'rule', %s, %s, %s, true) returning id
+            insert into public.extractions (id, document_id, job_id, method, external_key, output, evidence, valid)
+            values (%s, %s, %s, 'rule', %s, %s, %s, true)
             """,
             (
+                extraction_id,
                 document_id,
                 job_id,
                 record.external_key,
@@ -305,21 +342,25 @@ class Repository:
                 Jsonb(record.evidence),
             ),
         )
-        assert row is not None
-        return str(row["id"])
+        return extraction_id
 
-    def find_by_source(self, source_id: str, external_key: str) -> ExistingEntity | None:
-        row = self._one(
+    def find_by_sources(self, source_id: str, external_keys: list[str]) -> dict[str, ExistingEntity]:
+        rows = self._all(
             """
-            select e.id, e.kind::text as kind, e.status::text as status, e.field_origins
+            select s.external_key, e.id, e.kind::text as kind, e.status::text as status, e.field_origins
             from public.entity_sources s join public.entities e on e.id = s.entity_id
-            where s.source_id = %s and s.external_key = %s
+            where s.source_id = %s and s.external_key = any(%s)
             """,
-            (source_id, external_key),
+            (source_id, external_keys),
         )
-        if row is None:
-            return None
-        return _existing(row, self.load_snapshot(str(row["id"]), row["kind"]))
+        snapshots = self._snapshots_of(rows)
+        return {row["external_key"]: _existing(row, snapshots[str(row["id"])]) for row in rows}
+
+    def _snapshots_of(self, rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        snapshots: dict[str, dict[str, Any]] = {}
+        for kind in {row["kind"] for row in rows}:
+            snapshots |= self.load_snapshots([str(row["id"]) for row in rows if row["kind"] == kind], kind)
+        return snapshots
 
     def last_reads(self, source_id: str, document_ids: list[str]) -> list[LastRead]:
         rows = self._all(
@@ -341,9 +382,7 @@ class Repository:
             """,
             (source_id, document_ids, source_id),
         )
-        snapshots: dict[str, dict[str, Any]] = {}
-        for kind in {row["kind"] for row in rows}:
-            snapshots |= self.load_snapshots([str(row["id"]) for row in rows if row["kind"] == kind], kind)
+        snapshots = self._snapshots_of(rows)
         return [LastRead(_existing(row, snapshots[str(row["id"])]), row["output"]) for row in rows]
 
     def add_entity_source(
@@ -440,14 +479,16 @@ class Repository:
             if value not in (None, [], {})
             and name not in ("external_key", "source_url", "evidence", "kind", "flags", "organizer_name", "verified_at")
         }
-        row = self._one(
+        entity_id = str(uuid4())
+        self._exec(
             """
             insert into public.entities
-              (kind, status, verification, name, summary, city_id, category_id, search_extra, field_origins,
+              (id, kind, status, verification, name, summary, city_id, category_id, search_extra, field_origins,
                first_seen_at, last_fetched_at, last_verified_at, published_at)
-            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
+                entity_id,
                 record.kind,
                 status,
                 verification,
@@ -463,8 +504,6 @@ class Repository:
                 published_at,
             ),
         )
-        assert row is not None
-        entity_id = str(row["id"])
         self._write_detail(entity_id, record, insert=True)
         self.add_entity_source(entity_id, source_id, record.external_key, record.source_url, document_id, now)
         return entity_id
@@ -770,41 +809,15 @@ class Repository:
             (event_id, row["place_id"]),
         )
 
-    def duplicate_neighbours(self, entity_id: str, kind: str, meters: int) -> list[dict[str, Any]]:
-        if kind == "event":
-            return self._all(
-                """
-                select distinct e.id, e.name from public.event_occurrences mine
-                join public.event_occurrences theirs on theirs.starts_on = mine.starts_on
-                  and theirs.event_id <> mine.event_id
-                join public.entities e on e.id = theirs.event_id
-                join public.entities me on me.id = mine.event_id
-                where mine.event_id = %s and e.city_id is not distinct from me.city_id
-                  and e.status <> 'archived'
-                """,
-                (entity_id,),
-            )
-        return self._all(
-            """
-            with located as (
-              select p.entity_id, p.address, x.city_id, x.name, x.status,
-                case when x.field_origins -> 'latitude' ->> 'matched' is distinct from 'address'
-                  then p.location end as location
-              from public.places p join public.entities x on x.id = p.entity_id
-            )
-            select theirs.entity_id as id, theirs.name, theirs.address,
-              extensions.st_distance(theirs.location, mine.location) as distance
-            from located mine
-            join located theirs on theirs.entity_id <> mine.entity_id
-            where mine.entity_id = %s and theirs.status <> 'archived'
-              and (
-                extensions.st_dwithin(theirs.location, mine.location, %s)
-                or ((mine.location is null or theirs.location is null)
-                  and theirs.city_id is not distinct from mine.city_id)
-              )
-            """,
-            (entity_id, meters),
-        )
+    def duplicate_neighbours(self, targets: Sequence[tuple[str, str]], meters: int) -> list[list[dict[str, Any]]]:
+        with self.conn.pipeline():
+            asked = [
+                self.conn.execute(EVENTS_ON_THE_SAME_DAY, (entity_id,))
+                if kind == "event"
+                else self.conn.execute(PLACES_NEARBY, (entity_id, meters))
+                for entity_id, kind in targets
+            ]
+            return [cursor.fetchall() for cursor in asked]
 
     def places_to_locate(self) -> list[dict[str, Any]]:
         return self._all(
@@ -897,18 +910,22 @@ class Repository:
             (ids, ids),
         )
 
-    def add_duplicate_candidate(self, a: str, b: str, score: float, evidence: dict[str, Any]) -> bool:
-        first, second = sorted((a, b))
-        row = self._one(
+    def add_duplicate_candidates(self, found: Sequence[tuple[str, str, float, dict[str, Any]]]) -> int:
+        if not found:
+            return 0
+        pairs = [(*sorted((a, b)), round(score, 3), Jsonb(evidence)) for a, b, score, evidence in found]
+        first, second, scores, evidence = (list(column) for column in zip(*pairs, strict=True))
+        rows = self._all(
             """
             insert into public.duplicate_candidates (entity_a, entity_b, score, evidence, decision, decided_at)
-            values (%s, %s, %s, %s, 'different', now())
+            select a, b, score, evidence, 'different', now()
+            from unnest(%s::uuid[], %s::uuid[], %s::numeric[], %s::jsonb[]) as found (a, b, score, evidence)
             on conflict (entity_a, entity_b) do nothing
             returning id
             """,
-            (first, second, round(score, 3), Jsonb(evidence)),
+            (first, second, scores, evidence),
         )
-        return row is not None
+        return len(rows)
 
     def add_revision(
         self,

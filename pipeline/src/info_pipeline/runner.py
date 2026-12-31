@@ -1,13 +1,14 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from itertools import batched
 
 from pydantic import ValidationError
 
 from info_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
 from info_pipeline.address_points import AddressPoints
 from info_pipeline.clock import japan_today, utcnow
-from info_pipeline.db import LastRead, MissingCategoryError, Repository
+from info_pipeline.db import ExistingEntity, LastRead, MissingCategoryError, Repository
 from info_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
     SIMILARITY_THRESHOLD,
@@ -32,6 +33,7 @@ from info_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
 ON_THE_SITE = ("published", "stale")
+BATCH = 50
 
 
 @dataclass
@@ -51,6 +53,14 @@ class RunSummary:
         if self.errors == 0:
             return "succeeded"
         return "partial" if self.records or self.fetched else "failed"
+
+
+@dataclass(frozen=True)
+class Target:
+    id: str
+    kind: str
+    name: str
+    address: str | None
 
 
 @dataclass
@@ -158,17 +168,56 @@ class Runner:
             retry = not isinstance(error, PermanentExtractError)
             self.repo.record_error(job_id, source_id, "extract", repr(error), document_id, {"retry": retry})
             return None
-        for record in records:
-            summary.records += 1
-            try:
-                with self.repo.conn.transaction():
-                    self.apply_record(record, source_id, document_id, job_id, spec.open_data, summary)
-            except Exception as error:
-                summary.errors += 1
-                retry = isinstance(error, MissingCategoryError)
-                detail = {"external_key": record.external_key, "retry": retry}
-                self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
+        for group in batched(records, BATCH, strict=False):
+            self._apply_group(group, source_id, document_id, job_id, spec.open_data, summary)
         return None
+
+    def _apply_group(
+        self,
+        records: Sequence[Record],
+        source_id: str,
+        document_id: str,
+        job_id: str,
+        open_data: bool,
+        summary: RunSummary,
+    ) -> None:
+        if len({record.external_key for record in records}) < len(records):
+            for record in records:
+                self._apply_group([record], source_id, document_id, job_id, open_data, summary)
+            return
+        try:
+            counted = self._apply_together(records, source_id, document_id, job_id, open_data)
+        except Exception as error:
+            if len(records) > 1:
+                for record in records:
+                    self._apply_group([record], source_id, document_id, job_id, open_data, summary)
+                return
+            summary.records += 1
+            summary.errors += 1
+            retry = isinstance(error, MissingCategoryError)
+            detail = {"external_key": records[0].external_key, "retry": retry}
+            self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
+            return
+        summary.records += len(records)
+        summary.created += counted.created
+        summary.updated += counted.updated
+        summary.unchanged += counted.unchanged
+
+    def _apply_together(
+        self, records: Sequence[Record], source_id: str, document_id: str, job_id: str, open_data: bool
+    ) -> RunSummary:
+        counted = RunSummary(source=source_id)
+        with self.repo.batch():
+            known = self.repo.find_by_sources(source_id, [record.external_key for record in records])
+            created: list[Target] = []
+            for record in records:
+                existing = known.get(record.external_key)
+                entity_id = self.apply_record(record, existing, source_id, document_id, job_id, open_data, counted)
+                if existing is None:
+                    address = record.address if isinstance(record, PlaceRecord) else None
+                    created.append(Target(entity_id, record.kind, record.name, address))
+            check_duplicates(self.repo, created)
+        return counted
 
     def _check_skipped(self, source_id: str, job_id: str, document_ids: list[str], summary: RunSummary) -> None:
         try:
@@ -197,6 +246,7 @@ class Runner:
     def apply_record(
         self,
         record: Record,
+        existing: ExistingEntity | None,
         source_id: str,
         document_id: str,
         job_id: str,
@@ -207,7 +257,6 @@ class Runner:
         checked_at = record.verified_at
         origin = origin_label(open_data)
 
-        existing = self.repo.find_by_source(source_id, record.external_key)
         extraction_id = self.repo.insert_extraction(document_id, job_id, record)
         if existing is None:
             reasons = review_reasons_for_new(record, open_data)
@@ -227,7 +276,6 @@ class Runner:
             for reason in reasons:
                 detail = {"missing": record.missing_required()} if reason == "missing_required" else {}
                 self.repo.open_review(entity_id, reason, extraction_id, detail)
-            self._find_duplicates(entity_id, record)
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
@@ -237,7 +285,8 @@ class Runner:
         unread = ["venue_name"] if venue_unread(record) else []
         kept = {name: existing.snapshot[name] for name in [*unread, *corrected]}
         record = record.model_copy(update=kept)
-        if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
+        by_name_only = existing.field_origins.get("category_slug") == {"by": "rule"}
+        if by_name_only and record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ON_THE_SITE
         verified = public and found.checked
@@ -278,10 +327,6 @@ class Runner:
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
 
-    def _find_duplicates(self, entity_id: str, record: Record) -> None:
-        address = record.address if isinstance(record, PlaceRecord) else None
-        check_duplicates(self.repo, entity_id, record.kind, record.name, address)
-
     def _link_venue(self, entity_id: str, record: Record) -> None:
         if not isinstance(record, EventRecord):
             return
@@ -302,29 +347,35 @@ def _change(name: str, before: object, after: object) -> Change:
     return Change(field=name, before=before, after=after)
 
 
-def check_duplicates(repo: Repository, entity_id: str, kind: str, name: str, address: str | None) -> int:
-    added_count = 0
-    for other in repo.duplicate_neighbours(entity_id, kind, PLACE_DISTANCE_METERS):
-        score = name_similarity(name, other["name"])
-        if kind == "event":
-            matched = score >= SIMILARITY_THRESHOLD
-        else:
-            distance = other.get("distance")
-            matched = place_duplicate(
-                name, other["name"], float(distance) if distance is not None else None, (address, other.get("address"))
-            )
-        if not matched:
-            continue
-        evidence = {"names": [name, other["name"]], "kind": kind}
-        if repo.add_duplicate_candidate(entity_id, str(other["id"]), score, evidence):
-            added_count += 1
-    return added_count
+def check_duplicates(repo: Repository, targets: Sequence[Target]) -> int:
+    if not targets:
+        return 0
+    found = []
+    neighbours = repo.duplicate_neighbours([(target.id, target.kind) for target in targets], PLACE_DISTANCE_METERS)
+    for target, others in zip(targets, neighbours, strict=True):
+        for other in others:
+            score = name_similarity(target.name, other["name"])
+            if target.kind == "event":
+                matched = score >= SIMILARITY_THRESHOLD
+            else:
+                distance = other.get("distance")
+                matched = place_duplicate(
+                    target.name,
+                    other["name"],
+                    float(distance) if distance is not None else None,
+                    (target.address, other.get("address")),
+                )
+            if matched:
+                evidence = {"names": [target.name, other["name"]], "kind": target.kind}
+                found.append((target.id, str(other["id"]), score, evidence))
+    return repo.add_duplicate_candidates(found)
 
 
 def scan_duplicates(repo: Repository, ids: list[str] | None = None) -> int:
     added = 0
-    for target in repo.dedupe_targets(ids):
-        added += check_duplicates(repo, str(target["id"]), target["kind"], target["name"], target["address"])
+    targets = [Target(str(row["id"]), row["kind"], row["name"], row["address"]) for row in repo.dedupe_targets(ids)]
+    for group in batched(targets, BATCH, strict=False):
+        added += check_duplicates(repo, group)
     repo.commit()
     return added
 
