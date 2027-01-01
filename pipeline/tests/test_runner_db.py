@@ -751,6 +751,70 @@ def test_an_audience_and_category_the_page_no_longer_states_are_removed_but_a_ca
     assert row(repo, current, event_id)["category_id"] is not None
 
 
+@dataclass
+class KnownPlacesAdapter(FakeAdapter):
+    listed: tuple[str, ...] = ("lib-1", "lib-2")
+    open: tuple[str, ...] = ("lib-1", "lib-2")
+    known: dict[str, str] = field(default_factory=dict)
+    handed: list[dict[str, str]] = field(default_factory=list)
+
+    def with_known_places(self, places: dict[str, str]) -> "KnownPlacesAdapter":
+        self.handed.append(dict(places))
+        return replace(self, known=dict(places))
+
+    def fetch(self, fetcher) -> Sequence[FetchResult]:
+        keys = [key for key in dict.fromkeys([*self.listed, *self.known]) if key in self.open]
+        return [
+            FetchResult(url=f"https://example.com/{key}", status=200, content_type="", body=b"page") for key in keys
+        ]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return [record for record in self.records if document.url.endswith(f"/{record.external_key}")]
+
+
+def test_a_place_without_an_event_on_the_list_stays_published_and_goes_stale_only_once_its_own_page_is_gone(repo):
+    r = runner(repo)
+    places = [library(), library(external_key="lib-2", name="見本地域ケアプラザ")]
+    adapter = KnownPlacesAdapter(spec("t-quiet", True), places)
+    r.run(adapter)
+    for _ in range(3):
+        r.run(replace(adapter, listed=("lib-1",)))
+    assert entity(repo, "t-quiet", "lib-2")["status_text"] == "published"
+    for _ in range(2):
+        r.run(replace(adapter, listed=("lib-1",), open=("lib-1",)))
+    assert entity(repo, "t-quiet", "lib-2")["status_text"] == "stale"
+    r.run(replace(adapter, listed=("lib-1",)))
+    assert entity(repo, "t-quiet", "lib-2")["status_text"] == "published"
+
+
+def test_places_on_the_site_are_handed_over_by_key_and_name_but_not_those_a_human_took_off_the_site(repo):
+    r = runner(repo)
+    places = [library(), library(external_key="lib-2", name="見本地域ケアプラザ")]
+    adapter = KnownPlacesAdapter(spec("t-known", True), places)
+    r.run(adapter)
+    off = entity(repo, "t-known", "lib-2")["id"]
+    repo.conn.execute("update public.entities set status = 'archived' where id = %s", (off,))
+    r.run(adapter)
+    assert adapter.handed == [{}, {"lib-1": "テスト図書館"}]
+
+
+def test_the_places_are_looked_up_before_the_commit_so_no_transaction_stays_open_while_the_pages_are_fetched(
+    repo, monkeypatch
+):
+    steps = []
+    looked_up, committed = repo.places_on_the_site, repo.commit
+    monkeypatch.setattr(repo, "places_on_the_site", lambda source_id: steps.append("look up") or looked_up(source_id))
+    monkeypatch.setattr(repo, "commit", lambda: steps.append("commit") or committed())
+
+    class Watched(KnownPlacesAdapter):
+        def fetch(self, fetcher) -> Sequence[FetchResult]:
+            steps.append("fetch")
+            return super().fetch(fetcher)
+
+    runner(repo).run(Watched(spec("t-order", True), [library()], listed=("lib-1",)))
+    assert steps[:3] == ["look up", "commit", "fetch"]
+
+
 def test_a_stale_record_stays_stale_while_another_of_its_sources_still_lacks_it_so_it_does_not_flip_daily(repo):
     r = runner(repo)
     source = spec("t-one-of-two", True)

@@ -2,6 +2,7 @@ import re
 from collections.abc import Mapping
 from datetime import date
 
+import httpx
 import pytest
 
 from info_pipeline.adapters.base import ExtractContext
@@ -80,8 +81,9 @@ class Pages:
         return FetchResult(url, 200, "text/html", page if isinstance(page, bytes) else page.encode())
 
 
-def read(found: Mapping[str, str | bytes | Exception]):
+def read(found: Mapping[str, str | bytes | Exception], known: Mapping[str, str] | None = None):
     adapter = YokohamaInstitutionsAdapter(YOKOHAMA_INSTITUTIONS.spec, today=lambda: TODAY)
+    adapter = adapter.with_known_places(known) if known else adapter
     documents = adapter.fetch(Pages(found))
     return documents, [record for document in documents for record in adapter.extract(document, CONTEXT)]
 
@@ -144,6 +146,48 @@ def test_places_whose_page_gives_no_address_fail_one_by_one_and_do_not_stop_the_
     documents, records = read(found)
     assert [record.external_key for record in records] == ["center:c00200", "507"]
     assert [failure.one_page for failure in documents.failures] == [True] * 7
+
+
+def answered(status: int) -> httpx.HTTPStatusError:
+    request = httpx.Request("GET", f"{SITE}institution_detail.html?id=453")
+    return httpx.HTTPStatusError(str(status), request=request, response=httpx.Response(status, request=request))
+
+
+def test_a_place_already_on_the_site_is_read_from_its_own_page_while_it_has_no_event_on_the_list():
+    documents, records = read(
+        pages(entry("1", "446", "みほん地区センター"), _453=PLAZA_PAGE), {"453": "みほん地域ケアプラザ"}
+    )
+    assert [record.external_key for record in records] == ["center:c00200", "453"]
+    assert (records[-1].name, records[-1].address) == ("みほん地域ケアプラザ", "横浜市戸塚区原宿4-36-1")
+    assert documents.failures == []
+
+
+def test_a_place_on_both_the_site_and_the_list_is_read_once_under_the_name_on_the_list():
+    found = pages(entry("1", "453", "みほん地域ケアプラザ"), _453=PLAZA_PAGE)
+    _, records = read(found, {"453": "前の名前の地域ケアプラザ"})
+    assert [(record.external_key, record.name) for record in records[1:]] == [("453", "みほん地域ケアプラザ")]
+
+
+@pytest.mark.parametrize("page", [answered(404), answered(410), "<p>施設が見つかりません</p>"])
+def test_a_place_off_the_list_whose_page_is_gone_counts_as_missing_and_not_as_a_page_that_failed(page):
+    documents, records = read(
+        pages(entry("1", "446", "みほん地区センター"), _453=page), {"453": "みほん地域ケアプラザ"}
+    )
+    assert [record.external_key for record in records] == ["center:c00200"]
+    assert documents.failures == []
+
+
+@pytest.mark.parametrize("page", [answered(503), answered(429), httpx.ReadTimeout("slow")])
+def test_a_place_off_the_list_whose_page_did_not_answer_today_is_a_failed_page_so_it_is_not_taken_for_closed(page):
+    documents, _ = read(pages(entry("1", "446", "みほん地区センター"), _453=page), {"453": "みほん地域ケアプラザ"})
+    assert [failure.one_page for failure in documents.failures] == [True]
+
+
+def test_a_place_on_the_site_is_let_go_once_another_list_or_source_has_it():
+    known = {"center:c00200": "見本町地区センター", "446": "みほん地区センター", "1": "見本図書館"}
+    documents, records = read(pages(entry("1", "446", "みほん地区センター")), known)
+    assert [record.external_key for record in records] == ["center:c00200"]
+    assert documents.failures == []
 
 
 @pytest.mark.parametrize(
