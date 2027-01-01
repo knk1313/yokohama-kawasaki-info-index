@@ -284,5 +284,304 @@
       "venue_name": "麻生水処理センター あさおふれあいの広場 / 麻生区上麻生6-15-1（https://www.city.kawasaki.jp/templates/prs/cmsfiles/contents/0000192/192420/dezomesikinittei.pdf）",
       "summary": "今回、麻生地区は川崎市代表会場となっております。 / 川崎市消防音楽隊による演奏・演技、川崎古式消防記念会によるはしご乗り等が行われます。 / 荒天時は屋内で式典のみ開催となります（見学不可）。 / 駐車場はございません"
     }
+  },
+  {
+    "key": "yokohama-dezome-minami-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年南区消防出初式",
+    "city_slug": "yokohama-minami",
+    "category_slug": "community",
+    "summary": "13:00から南公会堂で式典、14:00ごろから獅子舞などの伝統技能の披露があります。14:00からは、南消防署のガレージで消防の体験もできます。だれでも参加できます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-05",
+        "start_time": "13:00",
+        "end_time": "15:30"
+      }
+    ],
+    "venue_name": "南公会堂、南消防署ガレージ",
+    "address": "横浜市南区浦舟町2丁目33番地",
+    "official_url": "https://www.city.yokohama.lg.jp/minami/event-bosyu/sonota/minamikuibento.html",
+    "evidence": {
+      "name": "令和９年南区消防出初式",
+      "occurrences": "2027年1月5日 / 令和9年1月5日(火)挙行（画像） / 13時00分から15時30分まで",
+      "year": "2027年1月5日",
+      "venue_name": "南公会堂及び南消防署ガレージ / 横浜市南区浦舟町２－３３（https://www.city.yokohama.lg.jp/minami/madoguchi-shisetsu/riyoshisetsu/610201.html） / 横浜市南区浦舟町2丁目33番地（https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/minami/minami-top.html）",
+      "summary": "第一部式典：南公会堂/13時00分から / 第二部演技披露：南公会堂/14時00分頃から / 第三部体験コーナー：南消防署ガレージ/14時00分から / 伝統技能の披露や消防体験など / 獅子舞の演舞（画像の説明） / どなたでも参加できます"
+    }
+  },
+  {
+    "key": "yokohama-dezome-tsurumi-2027",
+    "checked_at": "2027-01-01T19:41:00+09:00",
+    "name": "鶴見区消防出初式2027",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "community",
+    "summary": "商店街を進むパレード形式の出初式です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:15",
+        "end_time": "11:00"
+      }
+    ],
+    "venue_name": "鶴見銀座商店街（ベルロードつるみ）",
+    "address": "横浜市鶴見区鶴見中央4丁目",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/tsurumi/tsurumi-inf.html",
+    "evidence": {
+      "name": "鶴見区消防出初式2027",
+      "occurrences": "令和９年１月９日(土曜日)午前10時15分から午前11時00分まで",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "鶴見銀座商店街（ベルロードつるみ） / 鶴見区鶴見中央４丁目（https://www.city.yokohama.lg.jp/tsurumi/shokai/100thkinen/100thopeningevent.html）",
+      "summary": "「鶴見区消防出初式2027」をパレード形式で開催します。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-kanagawa-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "神奈川区制100周年記念 神奈川区消防出初式",
+    "city_slug": "yokohama-kanagawa",
+    "category_slug": "community",
+    "summary": "消防の演技、一斉放水、車両の展示のほか、放水や地震の体験もできます。はしご車に乗る体験の申込みは終わっています。雨のときは、一般の人が見られる行事は中止です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:00"
+      }
+    ],
+    "venue_name": "反町公園",
+    "address": "横浜市神奈川区反町1-12",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/kanagawa/kanagawa-inf.html",
+    "evidence": {
+      "name": "神奈川区制100周年記念 神奈川区消防出初式",
+      "occurrences": "令和９年１月９日(土)午前10時から正午まで",
+      "year": "令和９年１月９日(土)",
+      "venue_name": "反町公園(神奈川区反町1-12)",
+      "summary": "②演技→消防総合演技、一斉放水 / ③消防ふれあい→車両展示、消防団積載車乗車体験、放水体験、ミニ防火衣着装体験、はしご車搭乗体験、地震体験 / はしご車搭乗体験は「事前抽選制です：３歳以上小学生以下限定」、応募は12/22必着 / ※雨天時は関係者のみ神奈川公会堂にて式典を実施します。 / ※一般の方向けの屋外イベントは中止となります。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-asahi-2027",
+    "checked_at": "2027-01-01T19:41:00+09:00",
+    "name": "令和9年旭区消防出初式",
+    "city_slug": "yokohama-asahi",
+    "category_slug": "community",
+    "summary": "体育館では式典と、中学校の吹奏楽部と合唱部の発表があります。校庭では、地震や消防士の体験、消防車とパトカーの展示、救助の訓練、一斉放水などがあります。駐車場はありません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:00"
+      }
+    ],
+    "venue_name": "横浜市立万騎が原中学校",
+    "address": "横浜市旭区万騎が原31番地",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/asahi/r9asahidezomeshiki.html",
+    "evidence": {
+      "name": "令和９年旭区消防出初式",
+      "occurrences": "日時：令和９年１月９日（土曜日）10時～12時",
+      "year": "令和９年１月９日（土曜日）",
+      "venue_name": "場所：横浜市立万騎が原中学校（横浜市旭区万騎が原31番地）",
+      "summary": "体育館：式典・表彰 万騎が原中学校吹奏楽部演奏・合唱部歌唱 / 校庭：起震車体験 消防士体験 消防車両展示（消防車・救急車） 警察車両展示（パトカー・白バイ） 一斉放水 救助訓練展示 / （駐車場はありません）"
+    }
+  },
+  {
+    "key": "yokohama-dezome-isogo-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年磯子区消防出初式",
+    "city_slug": "yokohama-isogo",
+    "category_slug": "community",
+    "summary": "10:00から式典、10:30から車両の行進や一斉放水があります。11:15からのミニ消防車や車両の展示は、別の会場（東芝 横浜事業所の構内）です。新杉田駅のバスロータリーと会場の間を、シャトルバスが走ります。荒天のときは、杉田劇場で式典だけを開きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:30"
+      }
+    ],
+    "venue_name": "杉田臨海緑地ほか",
+    "address": "横浜市磯子区杉田5-31",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/isogo/isogodezome.html",
+    "evidence": {
+      "name": "令和９年磯子区消防出初式",
+      "occurrences": "令和９年１月９日(土曜日) 10時00分から12時30分まで",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "杉田臨海緑地ほか（住所：磯子区杉田５-31）",
+      "summary": "第一部 式典等（10：00～） / 第二部 消防総合訓練等（10：30～） 車両分列行進、消防総合訓練、一斉放水 / 第三部 消防ふれあいコーナー（11：15～） 子ども防火衣着装体験、ミニ消防車バッテリーカー、防火、防犯関係等車両展示 【別会場】となりますのでご注意ください。 株式会社東芝 横浜事業所構内（住所：磯子区新杉田町８） / 新杉田駅バスロータリーからシャトルバスによる送迎を行います。（運行表のPDFに、新杉田駅発と会場発の時刻） / ※荒天時は杉田劇場で式典のみ実施します。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-kohoku-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年港北区消防出初式",
+    "city_slug": "yokohama-kohoku",
+    "category_slug": "community",
+    "summary": "式典、獅子舞、古式消防演技、一斉放水などがあり、働く車が集まるふれあい広場も開きます。少雨なら開き、荒天のときは一般の観覧が中止です。駐車場は有料で、数が限られます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:50"
+      }
+    ],
+    "venue_name": "新横浜公園（日産スタジアム）第1駐車場",
+    "address": "横浜市港北区小机町3300番地",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/kohoku/kouhoku-inf.html",
+    "evidence": {
+      "name": "令和９年港北区消防出初式",
+      "occurrences": "令和９年１月９日(土曜日) 10時～12時50分",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "新横浜公園（日産スタジアム）第１駐車場【港北区小机町3300番地】",
+      "summary": "式典（表彰・来賓祝辞等）、お囃子・獅子舞、古式消防演技、鼓隊演奏、消防総合訓練、一斉放水、ふれあい広場（はたらく車・マスコットキャラクターが登場） / ※少雨決行 / ※荒天時は一般観覧を中止とします。 / ※駐車場は有料で、数に限りがございます。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-midori-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年緑区消防出初式",
+    "city_slug": "yokohama-midori",
+    "category_slug": "community",
+    "summary": "10:00から式典、10:45から獅子舞、車両の行進、一斉放水など、11:45から子どもの防火衣の体験や、消防車両の展示があります。荒天のときは、緑公会堂で開きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:30"
+      }
+    ],
+    "venue_name": "十日市場消防訓練場、少年スポーツ広場",
+    "address": "横浜市緑区十日市場町888番地",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/midori/midorishoubouibent.html",
+    "evidence": {
+      "name": "令和９年緑区消防出初式",
+      "occurrences": "令和９年１月９日(土曜日) 10時00分から12時30分まで",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "十日市場消防訓練場及び少年スポーツ広場 / 緑区十日市場町888番地（ポスター。本文は「緑区十日市場888番地」）",
+      "summary": "第一部 式典等（10：00～） / 第二部 消防総合訓練等（10：45～） 獅子舞、車両分列行進、一斉放水 / 第三部 消防ふれあいコーナー（11：45～） 子ども防火衣着装体験、消防車両展示 / ※荒天時は横浜市緑公会堂にて実施します。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-aoba-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年青葉区消防出初式",
+    "city_slug": "yokohama-aoba",
+    "category_slug": "community",
+    "summary": "第1部は青葉公会堂で、お囃子、式典、和太鼓です。第2部は11:10から青葉区総合庁舎の第2駐車場で、消防団の車両の行進、演技、車両の展示があります。天候などで、中止や内容の変更になることがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "09:50",
+        "end_time": "12:25"
+      }
+    ],
+    "venue_name": "青葉公会堂（第1部）、青葉区総合庁舎 第2駐車場（第2部）",
+    "address": "横浜市青葉区市ケ尾町31番地4",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/aoba/aoba-inf.html",
+    "evidence": {
+      "name": "令和９年青葉区消防出初式",
+      "occurrences": "令和９年１月９日(土曜日) / 第一部 ９：50～11：00 / 第二部 11：10～12：25",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "青葉公会堂 / 青葉区総合庁舎第二駐車場 / 横浜市青葉区市ケ尾町31番地４（https://www.city.yokohama.lg.jp/aoba/madoguchi-shisetsu/kuyakusho/annai/access-parking.html） / 青葉公会堂 横浜市青葉区市ケ尾町３１番地４（https://www.city.yokohama.lg.jp/aoba/madoguchi-shisetsu/riyoshisetsu/shisetsuannai/kokaido/koukaidou.html）",
+      "summary": "第一部 お囃子・式典・和太鼓 / 第二部 消防団車両分列行進・総合演技・車両展示 / ※天候や災害等の状況により、中止や内容が変更となる場合があります。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-totsuka-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年戸塚区消防出初式",
+    "city_slug": "yokohama-totsuka",
+    "category_slug": "community",
+    "summary": "10:00から戸塚公会堂で、式典と防災コンサートがあります。12:05からは、柏尾川の河川敷で一斉放水です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:15"
+      }
+    ],
+    "venue_name": "戸塚公会堂（第1部）、柏尾川河川敷（第2部）",
+    "address": "横浜市戸塚区戸塚町127",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/totsuka/totsuka-inf.html",
+    "evidence": {
+      "name": "令和９年戸塚区消防出初式",
+      "occurrences": "令和9年 戸塚区消防出初式 1月9日(土)（ページのチラシの画像） / 第１部 10時00分から11時30分まで / 第２部 12時05分から12時15分",
+      "year": "令和9年 戸塚区消防出初式 1月9日(土)（ページのチラシの画像）",
+      "venue_name": "会場：戸塚公会堂 / 会場：柏尾川河川敷 / 横浜市戸塚区戸塚町 127（https://www.city.yokohama.lg.jp/business/kyoso/kyosofront/sounding/20261214-18kou-kubNR.files/PublicHall_detail.pdf）",
+      "summary": "第１部 式典・表彰 防災コンサート / 第２部 一斉放水"
+    }
+  },
+  {
+    "key": "yokohama-dezome-sakae-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年栄区消防出初式",
+    "city_slug": "yokohama-sakae",
+    "category_slug": "community",
+    "summary": "第1部はプラザホールで式典です。第2部は10:55から外のデッキと通路で、太鼓とマーチングバンドの演奏、訓練、一斉放水があります。天候などで、中止や内容の変更になることがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "12:00"
+      }
+    ],
+    "venue_name": "あーすぷらざ（神奈川県立地球市民かながわプラザ）",
+    "address": "横浜市栄区小菅ケ谷1-2-1",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/sakae/sakae-inf.html",
+    "evidence": {
+      "name": "令和９年栄区消防出初式",
+      "occurrences": "令和９年１月９日(土) / 第一部 10：00～11：30 / 第二部 10：55～12：00",
+      "year": "令和９年１月９日(土)",
+      "venue_name": "あーすぷらざプラザホール / あーすぷらざ（神奈川県立地球市民かながわプラザ）（ポスターの共催の欄） / あーすぷらざアプローチデッキ及びプラザ北側通路 / 横浜市栄区小菅ケ谷１–２–１（https://www.earthplaza.jp/access/）",
+      "summary": "第一部 式典 / 第二部 春日一番太鼓演奏・本郷小学校マーチングバンド演奏・訓練展示・消防団一斉放水 / ※天候や災害等の状況により、中止や内容が変更となる場合があります。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-izumi-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年泉区消防出初式",
+    "city_slug": "yokohama-izumi",
+    "category_slug": "community",
+    "summary": "第1部と第2部は泉公会堂で式典と和太鼓、第3部と第4部は和泉遊水地で、消防の訓練や消防署の体験などです。荒天のときは、中止や内容の変更になることがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00"
+      }
+    ],
+    "venue_name": "泉公会堂（第1部、第2部）、和泉遊水地（第3部、第4部）",
+    "address": "横浜市泉区和泉中央北五丁目1-1",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/izumi/izumi-inf.html",
+    "evidence": {
+      "name": "令和９年泉区消防出初式",
+      "occurrences": "令和９年１月９日（土曜日）10時から",
+      "year": "令和９年１月９日（土曜日）",
+      "venue_name": "第一部・第二部(泉公会堂) 第三部・第四部（和泉遊水地） / 横浜市泉区和泉中央北五丁目 1-1（https://www.city.yokohama.lg.jp/business/kyoso/kyosofront/sounding/20261214-18kou-kubNR.files/PublicHall_detail.pdf）",
+      "summary": "ポスターの要点：第一・二部 式典・和太鼓演奏、第三部 消防総合訓練、第四部 ふれあい消防署体験 / ※荒天時は内容を変更又は中止する場合があります。"
+    }
+  },
+  {
+    "key": "yokohama-dezome-seya-2027",
+    "checked_at": "2027-01-01T19:46:00+09:00",
+    "name": "令和9年瀬谷区消防出初式",
+    "city_slug": "yokohama-seya",
+    "category_slug": "community",
+    "summary": "第1部は瀬谷公会堂で、お囃子、式典、保育園の踊りです。第2部は11:30から二ツ橋公園で、和太鼓と一斉放水です。予約は要りませんが、席の数は限られます。雨のときは、第1部だけです。駐車場と駐輪場はありません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "10:00",
+        "end_time": "11:55"
+      }
+    ],
+    "venue_name": "瀬谷公会堂（第1部）、二ツ橋公園（第2部）",
+    "address": "横浜市瀬谷区二ツ橋町190",
+    "official_url": "https://www.city.yokohama.lg.jp/bousai-kyukyu-bohan/shobo/shobosho/seya/seya-inf.html",
+    "evidence": {
+      "name": "令和９年瀬谷区消防出初式",
+      "occurrences": "令和９年１月９日(土曜日) / 午前10時00分から午前11時55分まで / 第二部 午前11時30分",
+      "year": "令和９年１月９日(土曜日)",
+      "venue_name": "瀬谷公会堂講堂 / 二ツ橋公園 / 瀬谷区二ツ橋町190",
+      "summary": "第一部 お囃子、表彰・式典、荒馬踊り（瀬谷保育園） / 第二部 和太鼓演奏、一斉放水 / 事前予約は不要ですが、席数には限りがございます。 / 駐車場と駐輪場のご用意がございませんので / ※雨天の場合は第一部のみ執り行います（チラシの画像）"
+    }
   }
 ]
