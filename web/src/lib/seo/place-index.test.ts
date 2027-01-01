@@ -12,6 +12,7 @@ type Known = Partial<{ [K in keyof typeof facts]: string | boolean }> & { summar
 
 const entity = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/search/repository", () => ({ getEntity: async () => entity.current }));
 
 function listed({ summary = null as never, amenities = {}, placed, ...known }: Known): ListedEntity {
