@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import eventPage from "../app/(site)/events/[id]/page.tsx?raw";
-import { eventFacts, heldDaysNote, presentFacts, searchDateText } from "./facts";
+import { eventFacts, heldDaysNote, occurrenceText, presentFacts, searchDateText } from "./facts";
 
 describe("fact rows on detail pages", () => {
   it("drops rows with no value instead of showing 記載なし, so pages carry only what the source states", () => {
@@ -163,7 +163,11 @@ describe("the date of an event in the text of a search result", () => {
   it("does not take a talk on the first day of an exhibition for a session of it", () => {
     const exhibition = held("2027-01-11", "09:30:00", "17:00:00", "2027-01-20");
     expect(searchDateText([exhibition, held("2027-01-11", "14:00:00", "15:00:00")], NOW)).toBe("2027/1/11(月)〜1/20(水)");
-    expect(searchDateText([exhibition], NOW)).toBe("2027/1/11(月)〜1/20(水) 09:30〜17:00");
+  });
+
+  it("says of a single run over several days what the page says, with the hours on a site that shows hours on such a run and without them on one that does not, since both sites share this text", () => {
+    const exhibition = held("2027-01-11", "09:30:00", "17:00:00", "2027-01-20");
+    expect(searchDateText([exhibition], NOW)).toBe(occurrenceText(exhibition));
   });
 
   it("is nothing when there is no date", () => {
