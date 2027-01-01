@@ -90,6 +90,8 @@ class Runner:
             return summary
         job_id, _ = self.repo.start_job(source_id)
         started_at = self.now()
+        if hasattr(adapter, "with_known_places"):
+            adapter = adapter.with_known_places(self.repo.places_on_the_site(source_id))
         self.repo.commit()
         try:
             documents = adapter.fetch(self.fetcher)

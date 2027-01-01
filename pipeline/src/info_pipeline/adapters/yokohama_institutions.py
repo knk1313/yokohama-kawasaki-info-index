@@ -1,9 +1,11 @@
 import json
 import re
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from urllib.parse import urljoin
+
+import httpx
 
 from info_pipeline.adapters.base import (
     SITE_FACTS_LICENSE,
@@ -175,6 +177,16 @@ class NoAddress(ValueError):
     pass
 
 
+def _no_longer_described(error: Exception) -> bool:
+    if isinstance(error, httpx.HTTPStatusError):
+        return error.response.status_code in (404, 410)
+    return isinstance(error, ValueError)
+
+
+def institution_url(institution: str) -> str:
+    return f"{SITE}institution_detail.html?id={institution}"
+
+
 def institution_facts(institution: str, name: str, html: bytes) -> Facts | None:
     rows = labelled(MAP_LINK.sub(b"", html), LABELS)
     address = full_address(rows.get("住所", ""))
@@ -260,6 +272,10 @@ def read_centres(html: bytes) -> list[Centre]:
 class YokohamaInstitutionsAdapter:
     spec: SourceSpec
     today: Callable[[], date] = japan_today
+    known_places: Mapping[str, str] = field(default_factory=dict)
+
+    def with_known_places(self, places: Mapping[str, str]) -> "YokohamaInstitutionsAdapter":
+        return replace(self, known_places=places)
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
         with_playroom = {row["name"] for row in playroom_facts(newest_table(fetcher, PLAYROOMS_PAGE).body)}
@@ -271,22 +287,23 @@ class YokohamaInstitutionsAdapter:
             if not centre_names(centre.name) & with_playroom
         ]
         known = {name for centre in centres for name in centre_names(centre.name)} | with_playroom
-        seen: set[str] = set()
+        places: dict[str, str] = {}
         for entry in listed:
-            name = entry.venue or ""
-            if entry.institution is None or entry.institution in seen or not name:
-                continue
-            seen.add(entry.institution)
+            if entry.institution and entry.venue:
+                places.setdefault(entry.institution, entry.venue)
+        quiet = {key: name for key, name in self.known_places.items() if key.isdecimal() and key not in places}
+        for institution, name in [*places.items(), *quiet.items()]:
             if centre_names(name) & known or FROM_ANOTHER_SOURCE.search(name) or NOT_A_PLACE_TO_VISIT.search(name):
                 continue
             reads.append(
                 (
-                    f"{SITE}institution_detail.html?id={entry.institution}",
-                    lambda html, i=entry.institution, n=name: institution_facts(i, n, html),
+                    institution_url(institution),
+                    lambda html, i=institution, n=name: institution_facts(i, n, html),
                 )
             )
         for url, _ in reads[MAX_PAGES:]:
             failures.append(FetchFailure(url, f"1回に読む{MAX_PAGES}件を超えたので読まなかった"))
+        quiet_pages = {institution_url(institution) for institution in quiet}
         documents: list[FetchResult] = []
         in_a_row = 0
         for url, read in reads[:MAX_PAGES]:
@@ -297,6 +314,8 @@ class YokohamaInstitutionsAdapter:
                 page = fetcher.get(url)
                 facts = read(page.body)
             except Exception as error:
+                if url in quiet_pages and _no_longer_described(error):
+                    continue
                 failures.append(FetchFailure(url, repr(error), one_page=True))
                 in_a_row = 0 if isinstance(error, NoAddress) else in_a_row + 1
                 continue
@@ -340,7 +359,8 @@ YOKOHAMA_INSTITUTIONS = YokohamaInstitutionsAdapter(
         fetch_interval=timedelta(days=7),
         open_data=False,
         notes=(
-            "地区センターは「地区センター情報」の一覧から、そのほかの施設は過去1年の催しの会場から読む。"
+            "地区センターは「地区センター情報」の一覧から、そのほかの施設は催しの一覧の会場から読む。"
+            "一度載せた施設は、催しが一覧になくなっても、施設のページがある間は読む。"
             "プレイルームのオープンデータにある地区センターは、そちらを使うので読まない。"
             "名前、住所、位置、時間、休館日、駐車場、サイトだけを使い、電話番号と案内の文は保存しない"
         ),

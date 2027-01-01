@@ -317,6 +317,17 @@ class Repository:
         assert row is not None
         return str(row["id"])
 
+    def places_on_the_site(self, source_id: str) -> dict[str, str]:
+        rows = self._all(
+            """
+            select s.external_key, e.name from entity_sources s join entities e on e.id = s.entity_id
+            where s.source_id = %s and e.kind <> 'event' and e.status in ('published', 'stale')
+            order by s.external_key
+            """,
+            (source_id,),
+        )
+        return {row["external_key"]: row["name"] for row in rows}
+
     def carry_seen(self, source_id: str, previous_document_id: str, document_id: str, now: datetime) -> int:
         with self.conn.cursor() as cur:
             cur.execute(
