@@ -6,6 +6,7 @@ import region from "./RegionPages.tsx?raw";
 import css from "../../area/FacilityIndex.css?raw";
 import siteCss from "@/area/page.css?raw";
 import source from "./FacilityIndex.tsx?raw";
+import page from "../(site)/facilities/all/page.tsx?raw";
 import { FacilityIndexContent, facilityIndexMetadata } from "./FacilityIndex";
 
 const naka = { slug: "yokohama-naka", name: "横浜市中区", sort_order: 10 };
@@ -22,6 +23,12 @@ const html = (list: readonly FacilityRow[] = rows) => renderToStaticMarkup(<Faci
 const texts = (markup: string, tag: string) => [...markup.matchAll(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "g"))].map((m) => m[1]);
 
 describe("the page of every public facility", () => {
+  it("is drawn for a visit and not by the build, both the list and its title, since a copy made by the build comes back whenever nobody opened the page for an hour, without the facilities added since the release", () => {
+    for (const name of ["async function generateMetadata", "async function CurrentFacilities"]) {
+      expect(page.slice(page.indexOf(name), page.indexOf("\n}\n", page.indexOf(name))), name).toContain("await connection();");
+    }
+  });
+
   it("links every facility once from the page itself with a plain link, so search engines and people who know only the town have a way to each of them", () => {
     expect([...html().matchAll(/<a href="\/facilities\/([0-9a-f]{10})"/g)].map((m) => m[1])).toEqual(["a000000001", "a000000002", "a000000003"]);
     expect(source).not.toMatch(/"use client"|from "next\/link"/);

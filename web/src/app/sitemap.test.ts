@@ -37,6 +37,10 @@ describe("sitemap", () => {
     expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot"];');
   });
 
+  it("is made when it is asked for and not by the build, since the list of the day of the release comes back whenever nobody asked for a day, and a search engine would miss the pages added since", () => {
+    expect(source).toContain("  await connection();\n  return currentSitemap();");
+  });
+
   it("is rebuilt at most once an hour, so the checks above do not run on every request", () => {
     expect(source).toContain('cacheLife("hours");');
   });
