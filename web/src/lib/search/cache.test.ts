@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import actions from "../admin/actions.ts?raw";
 import repository from "./repository.ts?raw";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, untilTomorrow } from "./cache";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, UNUSED_ID, eventSearchArgs, untilTomorrow } from "./cache";
 import { parseEventQuery } from "./params";
 
 const PUBLIC_READS = [
@@ -151,25 +151,13 @@ describe("public data cache", () => {
   });
 });
 
-describe("ids listed for prerendering", () => {
-  it("lists the published ids of the kind", async () => {
-    const { staticIds } = await import("./cache");
-    const rows = [
-      { public_id: "a1", kind: "event" },
-      { public_id: "b2", kind: "spot" },
-    ];
-    expect(staticIds(rows, "event")).toEqual([{ id: "a1" }]);
+describe("detail pages made by the build", () => {
+  it("are none but an id that no entity has, since the host gives out the copy from the build again whenever a page was not opened for longer than its copy may be kept, and that copy has the dates and the state of the day of the build", async () => {
+    const { noneBuiltAhead } = await import("./cache");
+    expect(noneBuiltAhead()).toEqual([{ id: UNUSED_ID }]);
   });
 
-  it("builds only some pages of a kind ahead and leaves the rest to their first visit, since thousands of parks would use up the build and the cache of a free plan", async () => {
-    const { staticIds, BUILT_AHEAD } = await import("./cache");
-    const parks = Array.from({ length: 4000 }, (_, n) => ({ public_id: String(n), kind: "spot" }));
-    expect(staticIds(parks, "spot")).toHaveLength(BUILT_AHEAD);
-  });
-
-  it("lists one id that no entity has when none is published, since Cache Components refuses an empty list", async () => {
-    const { staticIds, UNUSED_ID } = await import("./cache");
-    expect(staticIds([], "event")).toEqual([{ id: UNUSED_ID }]);
+  it("have an id of the same form as the others, since Cache Components refuses an empty list", () => {
     expect(UNUSED_ID).toMatch(/^[0-9a-f]{10}$/);
   });
 });

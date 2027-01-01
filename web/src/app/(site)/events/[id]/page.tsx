@@ -10,8 +10,8 @@ import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
 import { eventFacts, heldDaysNote, occurrenceText, searchDateText } from "@/lib/facts";
 import { formerName, nameForSearch } from "@/lib/former-name";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, noneBuiltAhead } from "@/lib/search/cache";
+import { getEntity, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/area/EndedNotice";
 import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
@@ -26,7 +26,7 @@ import { Notice } from "@/area/Notice";
 import { DetailSection } from "@/area/Sections";
 
 export async function generateStaticParams() {
-  return staticIds(await listIndexableEntities(), "event");
+  return noneBuiltAhead();
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
