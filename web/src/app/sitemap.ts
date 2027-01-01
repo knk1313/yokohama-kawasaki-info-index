@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 async function currentSitemap(): Promise<MetadataRoute.Sitemap> {
-  "use cache";
+  "use cache: remote";
   cacheLife("hours");
   const now = new Date();
   const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionUrls(), landingUrls(now)]);

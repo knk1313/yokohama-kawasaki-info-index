@@ -29,6 +29,14 @@ describe("the page of every public facility", () => {
     }
   });
 
+  it("goes to the ward in the address once the list is there, as when a copied link to a ward is opened", () => {
+    expect(page).toMatch(/<FacilityIndexPage \/>\s*<GoToHash \/>/);
+  });
+
+  it("has a main part while it loads too, so the footer does not stand where the list will be", () => {
+    expect(page).toMatch(/fallback=\{\s*<main className="app__main">/);
+  });
+
   it("links every facility once from the page itself with a plain link, so search engines and people who know only the town have a way to each of them", () => {
     expect([...html().matchAll(/<a href="\/facilities\/([0-9a-f]{10})"/g)].map((m) => m[1])).toEqual(["a000000001", "a000000002", "a000000003"]);
     expect(source).not.toMatch(/"use client"|from "next\/link"/);

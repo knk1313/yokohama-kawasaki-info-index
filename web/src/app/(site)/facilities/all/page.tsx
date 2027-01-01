@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmptyState } from "@/area/EmptyState";
+import { GoToHash } from "../../../_site/GoToHash";
 import { FacilityIndexPage, facilityIndexMetadata } from "../../../_site/FacilityIndex";
 import { listFacilities } from "@/lib/search/repository";
 
@@ -12,7 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function FacilitiesAllPage() {
   return (
-    <Suspense fallback={<EmptyState>公共施設を読み込んでいます</EmptyState>}>
+    <Suspense
+      fallback={
+        <main className="app__main">
+          <EmptyState>公共施設を読み込んでいます</EmptyState>
+        </main>
+      }
+    >
       <CurrentFacilities />
     </Suspense>
   );
@@ -20,5 +27,10 @@ export default function FacilitiesAllPage() {
 
 async function CurrentFacilities() {
   await connection();
-  return <FacilityIndexPage />;
+  return (
+    <>
+      <FacilityIndexPage />
+      <GoToHash />
+    </>
+  );
 }
