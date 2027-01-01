@@ -50,8 +50,8 @@ describe("detail pages served whole from the cache", () => {
     expect(section(places, "async function PlaceDetail(", "\n}\n")).not.toContain("connection()");
   });
 
-  it("lists the published ids at build time, and renders ids published later on their first visit", () => {
+  it("makes no page at build time and draws each on its first visit, so nobody gets an event as it was on the day of the last release, such as one called off or over since then", () => {
     expect(Object.keys(DETAILS).toSorted()).toEqual(Object.keys(SECTIONS).map((section) => `./${section}/[id]/page.tsx`).toSorted());
-    for (const [path, page] of Object.entries(DETAILS)) expect(page, path).toContain("export async function generateStaticParams()");
+    for (const [path, page] of Object.entries(DETAILS)) expect(page, path).toMatch(/export async function generateStaticParams\(\) \{\n  return noneBuiltAhead\(\);\n\}/);
   });
 });
