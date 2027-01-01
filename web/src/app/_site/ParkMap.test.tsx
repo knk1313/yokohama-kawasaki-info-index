@@ -9,6 +9,7 @@ import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, UnknownNote
 import { pinName } from "../../area/ParkMap";
 import { ParkCard } from "./ParkMap";
 import { ParkMapContent, ParkWards, parkMapMetadata } from "./ParkMapPage";
+import parkMapPage from "./ParkMapPage.tsx?raw";
 
 const row = (public_id: string, name: string, over: Partial<ParkRow> = {}, matched: string | null = null): ParkRow => ({
   address: "神奈川県横浜市中区山下町1-1",
@@ -173,5 +174,13 @@ describe("park card and list", () => {
   it("names a pin by its park, and a pin that stands for several by their number and what pressing it does", () => {
     expect(pinName([byId("p1")])).toBe("山下公園");
     expect(pinName([byId("p1"), byId("p2")])).toBe("公園2か所、拡大");
+  });
+});
+
+describe("the counts on the page of all parks", () => {
+  it("are read for a visit and not by the build, both on the page and in its title, since what the build read comes back whenever nobody opened the page for an hour", () => {
+    for (const name of ["async function parkMapPageMetadata", "async function ChosenParkMap"]) {
+      expect(parkMapPage.slice(parkMapPage.indexOf(name), parkMapPage.indexOf("\n}\n", parkMapPage.indexOf(name))), name).toMatch(/\{\n  await connection\(\);/);
+    }
   });
 });

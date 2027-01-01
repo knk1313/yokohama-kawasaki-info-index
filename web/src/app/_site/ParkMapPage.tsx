@@ -1,6 +1,7 @@
 import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, SourceAttribution } from "@/components";
 import { PARK_MAP_LABEL, PARK_MAP_PATH, chosenWard, parkMapHref, parksByWard, type City, type CityParks, type Park } from "@/lib/parks/parks";
@@ -39,6 +40,7 @@ async function offeredWards() {
 }
 
 export async function parkMapPageMetadata(searchParams: Promise<RawParams>): Promise<Metadata> {
+  await connection();
   const [{ cities, offered }, params, everywhere] = await Promise.all([offeredWards(), searchParams, parkCount("")]);
   const ward = chosenWard(offered, cities, params);
   return parkMapMetadata(ward?.count ?? everywhere, ward);
@@ -100,6 +102,7 @@ async function CachedParkMap({ ward }: { ward: City | null }) {
 }
 
 async function ChosenParkMap({ searchParams }: { searchParams: Promise<RawParams> }) {
+  await connection();
   const [{ cities, offered }, params] = await Promise.all([offeredWards(), searchParams]);
   const ward = chosenWard(offered, cities, params);
   return <CachedParkMap ward={ward && { slug: ward.slug, name: ward.name }} />;
