@@ -58,10 +58,9 @@ def test_the_tea_gathering_lists_its_nine_rounds_since_a_visitor_books_one_of_th
 @pytest.mark.parametrize(
     ("key", "ward", "first", "last", "hours"),
     [
-        (BONSAI, "naka", date(2027, 1, 10), date(2027, 1, 24), "9:00〜16:00（最終日は15:30まで）"),
         (LIGHTS, "nishi", date(2026, 11, 13), date(2027, 3, 31), "16:00〜23:00"),
         (BLOSSOM_LIGHTS, "minami", date(2027, 3, 19), date(2027, 4, 4), "18:00〜21:00"),
-        (EXPO, "seya", date(2027, 3, 19), date(2027, 9, 26), None),
+        (EXPO, "seya", date(2027, 3, 19), date(2027, 9, 26), "9:30〜21:30（最終入場は21:00）"),
     ],
 )
 def test_a_period_has_its_hours_in_the_summary_and_not_as_one_session_that_would_last_from_the_first_day_to_the_last(
@@ -72,7 +71,15 @@ def test_a_period_has_its_hours_in_the_summary_and_not_as_one_session_that_would
     assert record.city_slug == f"yokohama-{ward}"
     assert (run.starts_on, run.ends_on, run.days_known) == (first, last, False)
     assert run.start_time is run.end_time is None
-    assert hours is None or hours in record.summary
+    assert hours in record.summary
+
+
+def test_the_bonsai_are_shown_every_day_of_the_period_since_the_garden_closes_only_at_the_end_of_december():
+    days = [date(2027, 1, day) for day in range(10, 25)]
+    shown = picked(BONSAI)
+    assert shown.city_slug == "yokohama-naka"
+    assert sessions(shown) == [(day, time(9), time(15, 30) if day == days[-1] else time(16)) for day in days]
+    assert "休園日 12月26日～31日" in shown.evidence["occurrences"]
 
 
 def test_the_market_is_not_open_on_january_2_and_february_waits_until_its_schedule_is_published():
@@ -84,12 +91,14 @@ def test_the_market_is_not_open_on_january_2_and_february_waits_until_its_schedu
 def test_the_tuna_show_and_the_vegetables_are_said_with_their_day_since_they_are_not_held_every_saturday():
     summary = picked(MARKET).summary
     assert "1月9日はマグロの解体ショー" in summary and "1月16日は野菜・果物・花" in summary
+    assert "どちらも8:30から" in summary
 
 
-def test_what_is_free_inside_a_garden_or_a_zoo_still_says_that_the_admission_is_paid():
+def test_what_is_held_inside_a_garden_or_a_zoo_asks_for_the_admission_and_is_never_called_free_beside_it():
     for key in (BONSAI, TENJIN, TEA, ZOO):
         record = picked(key)
         assert record.is_free is False and "入園料" in record.fee_text and "入園料" in record.evidence["fee_text"], key
+        assert "無料" not in record.fee_text, key
 
 
 def test_the_number_of_pencils_is_left_out_since_the_page_says_both_100_and_200():
@@ -108,6 +117,11 @@ def test_the_expo_has_the_price_of_a_day_before_and_after_the_opening_since_the_
     assert expo.is_free is False
     assert "前売り" in expo.fee_text and "4,900円" in expo.fee_text
     assert "開幕後" in expo.fee_text and "5,500円" in expo.fee_text
+
+
+def test_the_expo_says_that_the_day_is_booked_ahead_since_a_visitor_with_only_a_ticket_would_be_turned_away():
+    assert "来場する日時の予約が要ります" in picked(EXPO).summary
+    assert "日時予約が必要" in picked(EXPO).evidence["summary"]
 
 
 @pytest.mark.parametrize(
