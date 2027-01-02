@@ -11,8 +11,8 @@ function section(source: string, from: string, to: string): string {
   return source.slice(start, source.indexOf(to, start + from.length));
 }
 
-describe("detail pages served whole from the cache", () => {
-  it("renders the detail and its metadata in cached scopes tagged as public data, so a finished page can be kept and sent as is", () => {
+describe("detail pages", () => {
+  it("keeps the detail and its metadata in cached scopes tagged as public data, so visits close together read the database once", () => {
     for (const [source, names, life] of [
       [event, ["async function CachedEventDetail", "async function cachedEventMetadata"], "cacheLife(PUBLIC_CACHE_LIFE);"],
       [places, ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"], "untilTomorrow("],
@@ -26,7 +26,7 @@ describe("detail pages served whole from the cache", () => {
     }
   });
 
-  it("keeps the page of a place until the day ends, since crawlers come back for thousands of parks and each drawing uses the free computing time, but not while it lists events, whose 開催中 and 終了 turn with the hour", () => {
+  it("keeps what a place page shows until the day ends in the memory of a server, since there are thousands of parks and each drawing uses computing time, but not while it lists events, whose 開催中 and 終了 turn with the hour", () => {
     const code = section(places, "async function CachedPlaceDetail", "\n}\n");
     expect(code).toContain("const changesOnlyWithTheDay = events.items.length === 0 && (await closuresReadable());");
     expect(code).toContain("cacheLife(changesOnlyWithTheDay ? untilTomorrow(new Date(now)) : PUBLIC_CACHE_LIFE);");
@@ -44,13 +44,25 @@ describe("detail pages served whole from the cache", () => {
     expect(section(places, "async function cachedPlaceMetadata", "\n}\n")).toContain("cacheLife(found ? untilTomorrow(new Date()) : PUBLIC_CACHE_LIFE);");
   });
 
-  it("does not wait for the request to start, which would make every visit render again", () => {
-    expect(event).not.toContain("connection()");
-    expect(section(places, "export async function placeDetailMetadata", "export function PlaceListPage") + section(places, "export function PlaceDetailPage", "\n}\n")).not.toContain("connection()");
-    expect(section(places, "async function PlaceDetail(", "\n}\n")).not.toContain("connection()");
+  it("waits for the visit before it makes a detail page or its title, so that the host has no finished page to keep: on 2027-01-02 the other site made from these files still gave out pages made the day before, long past the hour of PUBLIC_CACHE_LIFE, to every visit for minutes, and an event that was over said 開催中. Each visit costs one render, which is the price", () => {
+    for (const [source, names] of [
+      [event, ["export async function generateMetadata", "async function EventDetail("]],
+      [places, ["export async function placeDetailMetadata", "async function PlaceDetail("]],
+    ] as const) {
+      for (const name of names) expect(section(source, name, "\n}\n"), name).toMatch(/\{\n  await connection\(\);\n  const \{ id \} = await params;/);
+    }
   });
 
-  it("makes no page at build time and draws each on its first visit, so nobody gets an event as it was on the day of the last release, such as one called off or over since then", () => {
+  it("does not wait inside the cached scopes, where the time of a visit is not known", () => {
+    for (const [source, names] of [
+      [event, ["async function CachedEventDetail", "async function cachedEventMetadata"]],
+      [places, ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"]],
+    ] as const) {
+      for (const name of names) expect(section(source, name, "\n}\n"), name).not.toContain("connection()");
+    }
+  });
+
+  it("makes no page at build time, so nobody gets an event as it was on the day of the last release, such as one called off or over since then", () => {
     expect(Object.keys(DETAILS).toSorted()).toEqual(Object.keys(SECTIONS).map((section) => `./${section}/[id]/page.tsx`).toSorted());
     for (const [path, page] of Object.entries(DETAILS)) expect(page, path).toMatch(/export async function generateStaticParams\(\) \{\n  return noneBuiltAhead\(\);\n\}/);
   });

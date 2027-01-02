@@ -239,6 +239,18 @@ def test_the_opening_of_the_doors_and_the_reception_are_not_the_start_of_a_cerem
         ("kawasaki-dezome-miyamae-2027", "kawasaki-miyamae", 9, time(10, 20), None),
         ("kawasaki-dezome-tama-2027", "kawasaki-tama", 10, time(10, 30), None),
         ("kawasaki-dezome-asao-2027", "kawasaki-asao", 9, time(10, 0), time(11, 40)),
+        ("yokohama-dezome-minami-2027", "yokohama-minami", 5, time(13, 0), time(15, 30)),
+        ("yokohama-dezome-tsurumi-2027", "yokohama-tsurumi", 9, time(10, 15), time(11, 0)),
+        ("yokohama-dezome-kanagawa-2027", "yokohama-kanagawa", 9, time(10, 0), time(12, 0)),
+        ("yokohama-dezome-asahi-2027", "yokohama-asahi", 9, time(10, 0), time(12, 0)),
+        ("yokohama-dezome-isogo-2027", "yokohama-isogo", 9, time(10, 0), time(12, 30)),
+        ("yokohama-dezome-kohoku-2027", "yokohama-kohoku", 9, time(10, 0), time(12, 50)),
+        ("yokohama-dezome-midori-2027", "yokohama-midori", 9, time(10, 0), time(12, 30)),
+        ("yokohama-dezome-aoba-2027", "yokohama-aoba", 9, time(9, 50), time(12, 25)),
+        ("yokohama-dezome-totsuka-2027", "yokohama-totsuka", 9, time(10, 0), time(12, 15)),
+        ("yokohama-dezome-sakae-2027", "yokohama-sakae", 9, time(10, 0), time(12, 0)),
+        ("yokohama-dezome-izumi-2027", "yokohama-izumi", 9, time(10, 0), None),
+        ("yokohama-dezome-seya-2027", "yokohama-seya", 9, time(10, 0), time(11, 55)),
     ],
 )
 def test_the_new_year_drills_of_the_fire_brigades_have_the_day_of_each_district_and_an_end_only_where_it_is_written(
@@ -246,3 +258,21 @@ def test_the_new_year_drills_of_the_fire_brigades_have_the_day_of_each_district_
 ):
     record = picked(key)
     assert (record.city_slug, sessions(record)) == (ward, [(date(2027, 1, day), starts, ends)])
+
+
+def test_a_drill_held_in_two_places_names_both_since_a_visitor_would_otherwise_wait_at_the_wrong_one():
+    for key, places in {
+        "yokohama-dezome-minami-2027": ("南公会堂", "南消防署"),
+        "yokohama-dezome-aoba-2027": ("青葉公会堂", "第2駐車場"),
+        "yokohama-dezome-totsuka-2027": ("戸塚公会堂", "柏尾川"),
+        "yokohama-dezome-izumi-2027": ("泉公会堂", "和泉遊水地"),
+        "yokohama-dezome-seya-2027": ("瀬谷公会堂", "二ツ橋公園"),
+    }.items():
+        assert all(place in picked(key).venue_name for place in places), key
+    assert "別の会場（東芝 横浜事業所の構内）" in picked("yokohama-dezome-isogo-2027").summary
+
+
+def test_a_drill_that_the_public_cannot_watch_in_bad_weather_says_so():
+    assert "雨のときは、一般の人が見られる行事は中止" in picked("yokohama-dezome-kanagawa-2027").summary
+    assert "荒天のときは一般の観覧が中止" in picked("yokohama-dezome-kohoku-2027").summary
+    assert "雨のときは、第1部だけ" in picked("yokohama-dezome-seya-2027").summary
