@@ -1,0 +1,808 @@
+[
+  {
+    "key": "yokohama-tsurumi-library-pop-2027",
+    "checked_at": "2027-01-02T15:40:13+09:00",
+    "name": "企画展示「高校生のおすすめ本、集めました。〜横浜市立東高等学校POP展」",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "exhibition-workshop",
+    "summary": "横浜市立東高等学校の生徒が作ったポップで、おすすめの本を紹介します。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-13",
+        "ends_on": "2027-02-14",
+        "days_known": false
+      }
+    ],
+    "venue_name": "鶴見図書館 2階",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/teen-hpop.html",
+    "evidence": {
+      "name": "企画展示「高校生のおすすめ本、集めました。～横浜市立東高等学校POP展」",
+      "occurrences": "令和9年1月13日(水)から2月14日(日)まで",
+      "year": "令和9年1月13日(水)",
+      "venue_name": "鶴見図書館2階 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "横浜市立東高等学校の生徒の皆さんが作成した、おすすめの本を紹介するPOPを展示します。 / 参加方法: どなたでも"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-soprano-2027",
+    "checked_at": "2027-01-02T15:40:23+09:00",
+    "name": "雨谷麻世ソプラノリサイタル",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "music-culture",
+    "summary": "前売り券の申込みは1月15日までです。当日券は、前売り券が完売すると出ません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-17",
+        "start_time": "14:00",
+        "end_time": "16:00"
+      }
+    ],
+    "venue_name": "鶴見区民文化センター サルビアホール",
+    "address": "横浜市鶴見区鶴見中央1-31-2",
+    "is_free": false,
+    "fee_text": "前売り：一般席3,500円、バルコニー席2,500円／当日：一般席4,000円、バルコニー席3,000円",
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/kanko/100thnintei020.html",
+    "evidence": {
+      "name": "雨谷麻世ソプラノリサイタル",
+      "occurrences": "2027年1月17日 14時開始、16時終了",
+      "year": "2027年1月17日",
+      "venue_name": "鶴見区民文化センターサルビアホール（鶴見区鶴見中央１－31－２）",
+      "summary": "ルネッサンス、バロック、フランス歌曲まで歌いこなす数少ない実力派シンガー。 / 事前にお申し込みいただくか、当日会場へお越しください。前売券の申込みはつるみ文芸協会へ電話。【前売券申込期間】令和８年10月１日から令和９年１月15日まで ※前売券が完売した場合、当日券は販売いたしません。 / 400名",
+      "fee_text": "有料。前売券 一般席：3,500円、バルコニー席：2,500円／当日券 一般席：4,000円、バルコニー席：3,000円",
+      "audiences": "鶴見区民主体（横浜市民、近隣市民等も可）"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-library-ukiuki-2027-winter",
+    "checked_at": "2027-01-02T15:40:30+09:00",
+    "name": "うきうき冬の紙芝居まつり",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "kids",
+    "summary": "季節の紙芝居を楽しむ会です。申込みは要らず、当日の先着15組が入れます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-23",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "鶴見図書館 2階会議室",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "audiences": [
+      "3歳以上の未就学児と保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/ukiuki.html",
+    "evidence": {
+      "name": "うきうき冬の紙芝居まつり",
+      "occurrences": "うきうき冬の紙芝居まつり 令和9年 1月23日（土曜日） 午前11時から午前11時30分まで",
+      "year": "令和9年 1月23日（土曜日）",
+      "venue_name": "鶴見図書館2階会議室 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "紙芝居つるかめ座による季節ごとの紙芝居おはなし会です。 / 不要。当日直接会場にお越しください。※としょかんパスポートを持っている子はスタンプを押すので、お持ちください。 / 先着15組（30名）",
+      "audiences": "3歳以上の未就学児と保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-koto-2027",
+    "checked_at": "2027-01-02T15:40:39+09:00",
+    "name": "日本を聴きに行こう〜音楽室からホールへ♪",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "music-culture",
+    "summary": "若手の演奏家が、箏の音楽を紹介します。申込みは1月23日までで、各回先着90人です。親子のチケットは各回20組までです。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-24",
+        "start_time": "13:30",
+        "end_time": "14:45"
+      },
+      {
+        "starts_on": "2027-01-24",
+        "start_time": "16:30",
+        "end_time": "17:45"
+      }
+    ],
+    "venue_name": "鶴見区民文化センター サルビアホール 3階音楽ホール",
+    "address": "横浜市鶴見区鶴見中央1-31-2",
+    "is_free": false,
+    "fee_text": "一般3,000円、学生2,000円、親子（大人1人と小人1人）2,000円",
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/kanko/100thninntei026.html",
+    "evidence": {
+      "name": "日本を聴きに行こう〜音楽室からホールへ♪",
+      "occurrences": "2027年1月24日 全2回公演 【1回目】開始：13時30分 終了：14時45分頃 【2回目】開始：16時30分 終了：17時45分頃",
+      "year": "2027年1月24日",
+      "venue_name": "横浜市鶴見区民文化センターサルビアホール3階音楽ホール （横浜市鶴見区鶴見中央1−31−2シークレイン内）",
+      "summary": "日本の伝統音楽のひとつ・お箏への導入を若手演奏家がお伝えします。 / 要申込。申込先は美-soh企画(メール、または箏奏者の公式HPのお問い合わせ欄からでも可)。申込期間：2026年10月15日～2027年1月23日。先着順 / 先着順：各回90名",
+      "fee_text": "有料。親子（大人１名小人１名）2,000円（各回20組）、一般3,000円、学生2,000円"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-library-ohiza-2027-winter",
+    "checked_at": "2027-01-02T15:40:48+09:00",
+    "name": "鶴見図書館 おひざにだっこのおはなし会",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "kids",
+    "summary": "わらべうたと絵本の会です。1月26日と2月9日は1・2歳の子どもと保護者、1月28日と2月25日は0歳の子どもと保護者が対象です。申込みは要らず、当日の先着10組が入れます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-26",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-01-28",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-09",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-25",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "鶴見図書館 2階会議室",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "audiences": [
+      "0歳から2歳の子どもと保護者（日によって年齢が違う）"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/ohizanidakko.html",
+    "evidence": {
+      "name": "おひざにだっこのおはなし会",
+      "occurrences": "【対象】0歳向け 午前11時から午前11時30分まで 令和9年 1月28日(木曜日) 2月25日(木曜日)／【対象】1・2歳向け 午前11時から午前11時30分まで 令和9年 1月26日（火曜日） 2月9日（火曜日）",
+      "year": "令和9年 1月28日(木曜日)",
+      "venue_name": "鶴見図書館2階会議室 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "わらべうたや絵本を通して、お子さんとののんびりとしたふれあいの時間を過ごしてみませんか？ / 不要。定員／各回先着10組（事前申込不要） 当日直接会場にお越しください。 / 各回先着10組",
+      "audiences": "【0歳向け】0歳児と保護者 【1・2歳向け】1・2歳児と保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-library-ondoku-2027",
+    "checked_at": "2027-01-02T15:40:55+09:00",
+    "name": "音読塾体験講座",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "exhibition-workshop",
+    "summary": "発声の練習や、声をそろえて読む群読などをします。申込みは1月13日の9:30からで、先着16人です。筆記用具と、ふたの付いた飲み物を持って行きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-27",
+        "start_time": "14:30",
+        "end_time": "16:00"
+      }
+    ],
+    "venue_name": "鶴見図書館 2階会議室",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "audiences": [
+      "音読や朗読をしたことがない人"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/ondokujuku.html",
+    "evidence": {
+      "name": "音読塾体験講座",
+      "occurrences": "令和9年1月27日（水曜日） 午後2時30分から午後4時まで（午後2時開場）",
+      "year": "令和9年1月27日（水曜日）",
+      "venue_name": "鶴見図書館2階会議室 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "お口の体操・発声練習・群読・脳トレ・歌等を行います。 / 要事前申込(先着)。令和9年1月13日（水曜日）午前9時30分から申込開始。鶴見図書館窓口または電話にて。持ち物：筆記用具、ふた付きの飲み物 / 各回先着16名",
+      "audiences": "音読や朗読をしたことがない方を対象にしています。",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-library-roudoku-2027-02",
+    "checked_at": "2027-01-02T15:41:01+09:00",
+    "name": "大人のための朗読ライブラリー",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "music-culture",
+    "summary": "朗読グループ「トネリコ」の朗読会です。申込みは要りません。開場は13:50です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-10",
+        "start_time": "14:00",
+        "end_time": "15:30"
+      }
+    ],
+    "venue_name": "鶴見図書館 2階会議室",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/roudokulibrary.html",
+    "evidence": {
+      "name": "大人のための朗読ライブラリー",
+      "occurrences": "令和9年2月10日（水曜日） 午後2時から午後3時30分まで（午後1時50分開場）",
+      "year": "令和9年2月10日（水曜日）",
+      "venue_name": "鶴見図書館2階会議室 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "朗読グループトネリコによる朗読会です。 / 不要。当日直接会場へ",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-katsudo-matsuri-2027",
+    "checked_at": "2027-01-02T15:41:08+09:00",
+    "name": "つるみ区民活動センターまつり",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "festival",
+    "summary": "地域の団体が、ステージの発表やパネルの展示をします。ステージは10:30〜12:00と12:30〜14:50です。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "10:30",
+        "end_time": "15:30"
+      }
+    ],
+    "venue_name": "鶴見公会堂（鶴見西口フーガ1 6・7階）",
+    "address": "横浜市鶴見区豊岡町2-1",
+    "is_free": true,
+    "fee_text": "入場無料（一部のワークショップは有料）",
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/matsuri.html",
+    "evidence": {
+      "name": "つるみ区民活動センターまつり",
+      "occurrences": "2027年2月14日(日曜日)10：30～15：30",
+      "year": "2027年2月14日(日曜日)",
+      "venue_name": "鶴見公会堂（鶴見西口フーガ１）６・７階 / 鶴見区豊岡町2-1フーガ1 6・7階（https://www.city.yokohama.lg.jp/tsurumi/madoguchi-shisetsu/riyoshisetsu/hall.html）",
+      "summary": "地域で活動する登録団体と鶴見人ネット登録者の活動をステージ発表やパネル展示で紹介します！ / ステージ：10：30～12：00／12：30～14：50 / 不要。当日直接会場にお越しください。",
+      "fee_text": "無料。入場無料 ※一部有料のワークショップがあります。※物販コーナーあります。"
+    }
+  },
+  {
+    "key": "yokohama-tsurumi-library-kamishibai-2027-02",
+    "checked_at": "2027-01-02T15:41:15+09:00",
+    "name": "鶴見図書館紙芝居劇場",
+    "city_slug": "yokohama-tsurumi",
+    "category_slug": "kids",
+    "summary": "紙芝居の会です。申込みは要らず、当日の先着30人が入れます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-27",
+        "start_time": "11:00",
+        "end_time": "12:00"
+      }
+    ],
+    "venue_name": "鶴見図書館 2階会議室",
+    "address": "横浜市鶴見区鶴見中央2-10-7",
+    "audiences": [
+      "小学生以上"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/tsurumi/event-bosyu/sonota/kamishibaigekijo.html",
+    "evidence": {
+      "name": "鶴見図書館紙芝居劇場",
+      "occurrences": "令和9年2月27日（土曜日） 午前11時から正午まで",
+      "year": "令和9年2月27日（土曜日）",
+      "venue_name": "鶴見図書館2階会議室 / 〒230-0051 横浜市鶴見区鶴見中央2-10-7（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/tsurumi/tsurumi-access.html）",
+      "summary": "紙芝居つるかめ座による紙芝居おはなし会です。 / 不要。先着30人（当日直接会場へお越しください。） / 先着30人",
+      "audiences": "小学生以上",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-asahi-library-oyako-2027-winter",
+    "checked_at": "2027-01-02T15:42:08+09:00",
+    "name": "旭図書館 親子で楽しむおはなし会",
+    "city_slug": "yokohama-asahi",
+    "category_slug": "kids",
+    "summary": "わらべうたと絵本の読み聞かせの会です。申込みは要りません。開場は10:20です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-07",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      },
+      {
+        "starts_on": "2027-01-14",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      },
+      {
+        "starts_on": "2027-01-21",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      },
+      {
+        "starts_on": "2027-02-04",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      },
+      {
+        "starts_on": "2027-02-18",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      }
+    ],
+    "venue_name": "旭図書館 1階会議室",
+    "address": "横浜市旭区白根4-6-2",
+    "audiences": [
+      "0歳から2歳の子どもと保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/asahi/event-bosyu/sonota/oyakodetanosimu.html",
+    "evidence": {
+      "name": "親子で楽しむおはなし会",
+      "occurrences": "原則第1、第2、第3木曜日開催 各日午前10時30分から午前11時まで／(ポスター画像)令和8年度の日程 1月 7日、14日、21日 2月 4日、18日 / （ポスターの画像）開場10時20分",
+      "year": "(ポスター画像)令和8年度の日程",
+      "venue_name": "旭図書館1階 会議室 / 〒241-0005 横浜市旭区白根4-6-2（https://www.city.yokohama.lg.jp/asahi/event-bosyu/sonota/oyakodetanosimu.html）",
+      "summary": "わらべうたと絵本の読み聞かせを通して、お子さんとふれあいの時間を過ごしてみませんか？ / 不要。当日直接会場へお越しください。",
+      "audiences": "0歳から2歳までの子どもと保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-asahi-library-kodomo-2027-winter",
+    "checked_at": "2027-01-02T15:42:17+09:00",
+    "name": "旭図書館 子どもおはなし会",
+    "city_slug": "yokohama-asahi",
+    "category_slug": "kids",
+    "summary": "絵本の読み聞かせやおはなしの会です。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-17",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-21",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "旭図書館 1階児童コーナー",
+    "address": "横浜市旭区白根4-6-2",
+    "audiences": [
+      "3歳から小学生と保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/asahi/event-bosyu/sonota/kodomoohanasikai.html",
+    "evidence": {
+      "name": "子どもおはなし会",
+      "occurrences": "原則第3日曜日開催 春休み、夏休み期間などは変更あり 各日午前11時から11時30分／(ポスター画像)令和8年度の日程 1月 17日(日) 2月 21日(日)",
+      "year": "(ポスター画像)令和8年度の日程",
+      "venue_name": "旭図書館1階児童コーナー / 〒241-0005 横浜市旭区白根4-6-2（https://www.city.yokohama.lg.jp/asahi/event-bosyu/sonota/oyakodetanosimu.html）",
+      "summary": "絵本の読み聞かせやおはなしを楽しむ会です。 / 不要。当日直接会場へお越しください。",
+      "audiences": "3歳から小学生とその保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-asahi-marche-2027-winter",
+    "checked_at": "2027-01-02T15:42:25+09:00",
+    "name": "あさひもぐもぐマルシェ",
+    "city_slug": "yokohama-asahi",
+    "category_slug": "festival",
+    "summary": "地元の野菜や果物、加工品を売ります。なくなり次第終わります。エコバッグを持って行きます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-08",
+        "start_time": "11:00",
+        "end_time": "13:00"
+      },
+      {
+        "starts_on": "2027-02-12",
+        "start_time": "11:00",
+        "end_time": "13:00"
+      }
+    ],
+    "venue_name": "旭区役所 1階",
+    "address": "横浜市旭区鶴ケ峰1-4-12",
+    "official_url": "https://www.city.yokohama.lg.jp/asahi/event-bosyu/sonota/r8as-marche.html",
+    "evidence": {
+      "name": "あさひもぐもぐマルシェ",
+      "occurrences": "毎月第２金曜日 ※８月のみ第１金曜日 ／ １月８日、２月12日、３月12日 ／ 11時～13時 ※なくなり次第終了",
+      "year": "1月8日と2月12日の欄に「あさひもぐもぐマルシェ」（2027年1月と2月のカレンダー https://www.city.yokohama.lg.jp/asahi/event-bosyu/calendar/list_calendar202701.html https://www.city.yokohama.lg.jp/asahi/event-bosyu/calendar/list_calendar202702.html）",
+      "venue_name": "旭区役所１階 （旭区鶴ケ峰１－４－12）",
+      "summary": "地元の新鮮な野菜・果物や加工品などを旭区役所で販売します！ / 不要。当日直接（エコバッグをお持ちください）"
+    }
+  },
+  {
+    "key": "yokohama-izumi-candle-2027",
+    "checked_at": "2027-01-02T15:42:50+09:00",
+    "name": "身近なエコから始まる手作りキャンドル教室",
+    "city_slug": "yokohama-izumi",
+    "category_slug": "exhibition-workshop",
+    "summary": "使い終わった油でキャンドルを作ります。申込みは1月18日から2月5日までで、各回先着32人です。作ったキャンドルは、16:00〜16:30に会場へ取りに行きます。未就学児には保護者の付き添いが要ります。14:45からの分別ゲームと16:00からのライトアップは、だれでも申込みなしで参加できます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-06",
+        "start_time": "11:15",
+        "end_time": "12:15"
+      },
+      {
+        "starts_on": "2027-02-06",
+        "start_time": "13:30",
+        "end_time": "14:30"
+      }
+    ],
+    "venue_name": "ゆめが丘ソラトス 1階 Live Kitchen SORATOS",
+    "address": "横浜市泉区ゆめが丘31",
+    "audiences": [
+      "泉区に住む人、区内に通学・通勤する人"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/izumi/event-bosyu/eco/candle.html",
+    "evidence": {
+      "name": "身近なエコから始まる手作りキャンドル教室",
+      "occurrences": "2027年2月6日 廃油キャンドル作り体験 ①11時15分から12時15分まで ②13時30分から14時30分まで／釣って分別ゲーム 14時45分から15時15分まで／キャンドルライトアップ 16時から16時30分まで",
+      "year": "2027年2月6日",
+      "venue_name": "ゆめが丘ソラトス（泉区ゆめが丘31番地） １階「Live Kitchen SORATOS」",
+      "summary": "廃油を使ったキャンドル作りを通じて、脱炭素の取組などエコについて考えてみませんか？ / 廃油キャンドル作り体験：要申込(先着)。１月18日（月曜日）から電子申請フォームよりお申込みください。／釣って分別ゲーム：どなたでも当日自由に参加できます。／キャンドルライトアップ：どなたでも当日自由にご覧いただけます。 / 各回先着32名様（未就学児は１人につき保護者１人の同伴が必要です） / 募集期間:2027年1月18日～2027年2月5日（https://www.city.yokohama.lg.jp/izumi/event-bosyu/calendar/list_calendar202702.html） / 原則、当日の16時から16時30分の間に会場まで取りに来てください。",
+      "audiences": "泉区在住・在学・在勤の方",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-izumi-library-saturday-2027-winter",
+    "checked_at": "2027-01-02T15:42:57+09:00",
+    "name": "泉図書館 土曜おはなし会",
+    "city_slug": "yokohama-izumi",
+    "category_slug": "kids",
+    "summary": "約30分のおはなし会です。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "14:00"
+      },
+      {
+        "starts_on": "2027-02-06",
+        "start_time": "14:00"
+      }
+    ],
+    "venue_name": "泉図書館 1階絵本コーナー",
+    "address": "横浜市泉区和泉町6207-5",
+    "audiences": [
+      "5歳くらいから大人まで"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/izumi/event-bosyu/sonota/2026doyouohanashi.html",
+    "evidence": {
+      "name": "令和8年度・土曜おはなし会",
+      "occurrences": "毎月1回、第1土曜日（1月は第2土曜日、8月はお休み）の午後２時から（約30分）。 令和9年1月9日、2月6日",
+      "year": "令和9年1月9日、2月6日",
+      "venue_name": "泉図書館1階絵本コーナー / 〒245-0016 泉区和泉町6207-5（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "おはなしのいずみの会によるおはなし会です。大人の方も参加できますので、ご家族一緒におはなし会をたのしみませんか。 / 申込は不要です",
+      "audiences": "5歳くらいから大人まで",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-izumi-library-sunday-2027-winter",
+    "checked_at": "2027-01-02T15:43:03+09:00",
+    "name": "泉図書館 日曜おはなし会",
+    "city_slug": "yokohama-izumi",
+    "category_slug": "kids",
+    "summary": "絵本の読み聞かせとおはなしの会で、約30分です。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "14:00"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "14:00"
+      }
+    ],
+    "venue_name": "泉図書館 1階絵本コーナー",
+    "address": "横浜市泉区和泉町6207-5",
+    "audiences": [
+      "4歳くらいから大人まで"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/izumi/event-bosyu/sonota/2026nichiyouohanashi.html",
+    "evidence": {
+      "name": "令和8年度・日曜おはなし会",
+      "occurrences": "毎月1回、第2日曜日（8月はお休み）の午後2時から（約30分） 令和9年1月10日、2月14日",
+      "year": "令和9年1月10日、2月14日",
+      "venue_name": "泉図書館1階絵本コーナー / 〒245-0016 泉区和泉町6207-5（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "おはなしオルゴールによる絵本の読み聞かせや、おはなし会です。 / 申込は不要です",
+      "audiences": "4歳くらいから大人まで",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-izumi-library-hiyoko-2027-winter",
+    "checked_at": "2027-01-02T15:43:11+09:00",
+    "name": "泉図書館 ひよこのおはなし会",
+    "city_slug": "yokohama-izumi",
+    "category_slug": "kids",
+    "summary": "絵本とわらべうたの会で、約30分です。申込みは、1月27日の回が1月6日から、2月24日の回が2月3日からで、どちらも9:30に始まります。図書館の窓口か電話で受け付け、各回先着8組です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-27",
+        "start_time": "10:30"
+      },
+      {
+        "starts_on": "2027-02-24",
+        "start_time": "10:30"
+      }
+    ],
+    "venue_name": "泉図書館 2階会議室",
+    "address": "横浜市泉区和泉町6207-5",
+    "audiences": [
+      "0歳から3歳の子どもと保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/izumi/event-bosyu/sonota/2026hiyokoohanashi.html",
+    "evidence": {
+      "name": "ひよこのおはなし会",
+      "occurrences": "毎月1回、第4水曜日（6月と9月は、第3水曜日）の午前10時30分から（約30分）。 令和9年1月27日 1月6日から／2月24日 2月3日から",
+      "year": "令和9年1月27日",
+      "venue_name": "泉図書館2階会議室 / 〒245-0016 泉区和泉町6207-5（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "親子でゆったりと絵本やわらべうたを楽しんでみませんか。 / 要申込(先着)。1/27の回は1月6日から、2/24の回は2月3日から。各月の受付開始日（基本的に第1水曜日）の午前9時30分から、泉図書館窓口または電話にて受付 / 先着8組",
+      "audiences": "0歳から3歳の子どもとその保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-kohoku-partner-talk-2027",
+    "checked_at": "2027-01-02T15:43:39+09:00",
+    "name": "講演会「こどもの成長を支える夫婦・パートナーのコミュニケーション」",
+    "city_slug": "yokohama-kohoku",
+    "category_slug": "exhibition-workshop",
+    "summary": "子育てをする夫婦やパートナーの、家庭での会話を見直す講演会です。申込みが要り、先着50人で受付を終えます。子ども連れで参加できますが、保育はありません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-21",
+        "start_time": "10:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "港北区公会堂 1号会議室",
+    "address": "横浜市港北区大豆戸町26-1",
+    "audiences": [
+      "子育て中や出産前の人とパートナー、関心のある人"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/kohoku/event-bosyu/kosodate/2026kouenkai.html",
+    "evidence": {
+      "name": "講演会「こどもの成長を支える夫婦・パートナーのコミュニケーション」",
+      "occurrences": "2027年１月21日(木曜日) 午前10時00分～11時30分（午前９時30分～受付開始）",
+      "year": "2027年１月21日(木曜日)",
+      "venue_name": "港北区公会堂 １号会議室 住所︓港北区大豆戸町２６－１",
+      "summary": "御家庭でのコミュニケーションを見直し、家族みんなが笑顔で過ごせるヒントを見つけてみませんか？ / 要申込(先着)。横浜市電子申請システムより電子申請。申し込み開始2026年11月24日（火曜日）午前9時。※定員になり次第受付は終了 / 先着50名 / お子さんを連れての参加可能。ただし、保育はありません。",
+      "audiences": "子育て中の保護者・これから出産する方とパートナー・関心のある方 先着50名",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-seya-library-hiyoko-2027-winter",
+    "checked_at": "2027-01-02T15:43:57+09:00",
+    "name": "瀬谷図書館 ひよこのおはなし会",
+    "city_slug": "yokohama-seya",
+    "category_slug": "kids",
+    "summary": "わらべうたと絵本の読み聞かせの会です。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-07",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-01-20",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-04",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-17",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-21",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "瀬谷図書館 会議室",
+    "address": "横浜市瀬谷区本郷3-22-1",
+    "audiences": [
+      "0歳から3歳の子どもと保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/seya/event-bosyu/sonota/hiyoko2026.html",
+    "evidence": {
+      "name": "ひよこのおはなし会",
+      "occurrences": "各回 午前11時00分から午前11時30分まで １月７日（木曜日） １月20日（水曜日） ２月４日（木曜日） ２月17日（水曜日） ２月21日（日曜日）※ぱぱひよ",
+      "year": "(ポスター画像)2026（令和8）年度 瀬谷図書館",
+      "venue_name": "瀬谷図書館会議室 / 〒246-0015 瀬谷区本郷3-22-1（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "わらべうたと絵本の読み聞かせを、お子さんと楽しみましょう。 / 申込不要",
+      "audiences": "乳幼児（0から3歳）とその保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-seya-library-holiday-2027-winter",
+    "checked_at": "2027-01-02T15:44:08+09:00",
+    "name": "瀬谷図書館 休日おはなし会",
+    "city_slug": "yokohama-seya",
+    "category_slug": "kids",
+    "summary": "区内のボランティアのグループによるおはなし会です。座って聞ければ、3歳未満でも参加できます。申込みは要りません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      },
+      {
+        "starts_on": "2027-02-07",
+        "start_time": "11:00",
+        "end_time": "11:30"
+      }
+    ],
+    "venue_name": "瀬谷図書館 会議室",
+    "address": "横浜市瀬谷区本郷3-22-1",
+    "audiences": [
+      "3歳から小学生"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/seya/event-bosyu/sonota/2026-2027kyujitsu.html",
+    "evidence": {
+      "name": "休日おはなし会",
+      "occurrences": "毎月第1日曜日 11時から11時半まで（1月は第2日曜日、6、7、8月は休会）／(ポスター画像)令和９年 1月10日 2月7日",
+      "year": "(ポスター画像)令和９年 1月10日",
+      "venue_name": "瀬谷図書館会議室 / 〒246-0015 瀬谷区本郷3-22-1（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "お休みの日は家族で図書館へ！瀬谷区内で活動するボランティアグループによる楽しいおはなし会です。 / 不要。当日受付／(ポスター画像)９月から【申込が不要】になりました 当日、直接会場へ / （ポスターの画像）座っておはなしが聞ければOK！３才未満でも参加できます",
+      "audiences": "3歳から小学生まで",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-seya-library-kumiko-2027",
+    "checked_at": "2027-01-02T15:44:17+09:00",
+    "name": "体験！組子細工コースターづくり",
+    "city_slug": "yokohama-seya",
+    "category_slug": "exhibition-workshop",
+    "summary": "木を細かく組む「組子細工」のコースターを、建具職人に教わって作ります。申込みは1月14日からで、先着8人です。9番目から16番目はキャンセル待ちになります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-11",
+        "start_time": "14:00",
+        "end_time": "15:00"
+      }
+    ],
+    "venue_name": "瀬谷図書館 会議室",
+    "address": "横浜市瀬谷区本郷3-22-1",
+    "audiences": [
+      "高校生以上"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/seya/event-bosyu/sonota/20270211.html",
+    "evidence": {
+      "name": "「体験！組子細工コースターづくり」",
+      "occurrences": "令和９年２月１１日（木曜日・祝日） 午後２時から午後３時まで 午後１時４５分開場",
+      "year": "令和９年２月１１日（木曜日・祝日）",
+      "venue_name": "横浜市瀬谷図書館 会議室 横浜市瀬谷区本郷３－２２－１ / 〒246-0015 瀬谷区本郷3-22-1（https://www.city.yokohama.lg.jp/seya/event-bosyu/sonota/20270211.html）",
+      "summary": "伝統ある木工技術「組子細工（くみこざいく）」を横浜建具組合連合会のベテランの建具職人に教わりながら、コースターを作ります。 / 要申込(先着)。令和９年１月１４日（木曜日）から電子申請にて先着順受付。申込みは１６人まで受付けます。申込み９番目以降はキャンセル待ちとなります。（図書館窓口、電話での申込受付は行いません。） / 参加可能人数８人",
+      "audiences": "高校生以上一般 参加可能人数８人",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-midori-sports-talk-2027",
+    "checked_at": "2027-01-02T15:44:37+09:00",
+    "name": "緑区スポーツ講演会「地域から世界へ 〜サッカー人生を通じて伝えたいこと〜」",
+    "city_slug": "yokohama-midori",
+    "category_slug": "sports",
+    "summary": "緑区出身で、元サッカー日本代表の福田正博さんが話します。申込みは1月31日までで、先着100人です。室内履きを持って行きます。開場は13:30です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "14:00",
+        "end_time": "16:00"
+      }
+    ],
+    "venue_name": "緑スポーツセンター 第1体育室",
+    "address": "横浜市緑区中山1-29-7",
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/midori/event-bosyu/sports/r9.html",
+    "evidence": {
+      "name": "緑区スポーツ講演会「地域から世界へ ～サッカー人生を通じて伝えたいこと～」",
+      "occurrences": "2026年2月14日 14時から16時00分まで（13時30分開場）",
+      "year": "申込期間：令和９年１月１日(金曜日)～１月31日(日曜日) / 最終更新日 2026年12月25日 / 2027年2月カレンダーの14日(日)に掲載（https://www.city.yokohama.lg.jp/midori/event-bosyu/calendar/list_calendar202702.html）。開催日の「2026年」は誤記とみた",
+      "venue_name": "緑スポーセンター第１体育室 （横浜市緑区中山1-29-7）",
+      "summary": "講師：福田正博氏（横浜市緑区出身、サッカー解説者、サッカー元日本代表） / 持ち物：室内履き / 定員100名：事前申込制（定員に達し次第受付終了） / 申込期間：令和９年１月１日(金曜日)～１月31日(日曜日)",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-minami-library-kansouga-2027",
+    "checked_at": "2027-01-02T15:46:32+09:00",
+    "name": "企画展示「令和8年度読書感想画中央コンクール南区代表作品展」",
+    "city_slug": "yokohama-minami",
+    "category_slug": "exhibition-workshop",
+    "summary": "南区の小学生が描いた読書感想画と、題材になった本を展示します。火曜から金曜は9:30〜19:00、土曜、日曜、月曜と祝日は9:30〜17:00です。空調の工事の音がします。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-29",
+        "ends_on": "2027-02-14",
+        "days_known": false
+      }
+    ],
+    "venue_name": "南図書館",
+    "address": "横浜市南区弘明寺町265-1",
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/minami/event-bosyu/sonota/kansouga.html",
+    "evidence": {
+      "name": "企画展示「令和8年度読書感想画中央コンクール南区代表作品展」",
+      "occurrences": "南区役所１階ギャラリー：令和8年12月21日（月曜日）から令和9年1月8日（金曜日）まで（土・日、12月29日～1月3日は閉館） 南図書館：令和9年1月29日(金曜日)から2月14日(日曜日)まで 午前9時30分から午後7時 ※土・日・月・祝日は午前9時30分から午後5時",
+      "year": "令和9年1月29日(金曜日)から2月14日(日曜日)まで",
+      "venue_name": "南区役所１階ギャラリー、南図書館 / 〒232-0067 南区弘明寺町265-1（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "令和8年度読書感想画中央コンクールに参加した南区内小学生の作品を展示します。南図書館では、読書感想画の題材となった図書も展示しますので、作品と一緒にお楽しみください。 / 不要。どなたでもご覧いただけます。 / ※空調工事による騒音があります。",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-minami-library-ohiza-2027-02",
+    "checked_at": "2027-01-02T15:46:40+09:00",
+    "name": "南図書館 おひざにだっこのおはなし会",
+    "city_slug": "yokohama-minami",
+    "category_slug": "kids",
+    "summary": "わらべうたと絵本の読み聞かせの会です。申込みは要らず、当日の先着15組が入れます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-04",
+        "start_time": "10:30",
+        "end_time": "11:00"
+      }
+    ],
+    "venue_name": "南図書館 子どもの本のコーナー",
+    "address": "横浜市南区弘明寺町265-1",
+    "audiences": [
+      "0歳から4歳の子どもと保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/minami/event-bosyu/sonota/ohizaohanasikai.html",
+    "evidence": {
+      "name": "おひざにだっこのおはなし会",
+      "occurrences": "各日午前10時30分から午前11時まで 令和8年度の予定 10月1日(木曜日) 2月4日(木曜日) 3月4日(木曜日)",
+      "year": "令和8年度の予定 / ※令和8年11月から令和9年1月のおはなし会は、空調工事のため休会します",
+      "venue_name": "南図書館子どもの本のコーナー / 〒232-0067 南区弘明寺町265-1（https://www.city.yokohama.lg.jp/kurashi/kyodo-manabi/library/tshokan/ichiran.html）",
+      "summary": "わらべうたと絵本の読み聞かせを行います。子どもとふれあう楽しいひとときをお過ごしください。 / 不要(当日先着順) / 先着15組（当日先着順）",
+      "audiences": "0歳から4歳までの子どもとその保護者",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-minami-bousai-2027",
+    "checked_at": "2027-01-02T15:46:58+09:00",
+    "name": "ピカッと防災！親子で楽しむ防災教室",
+    "city_slug": "yokohama-minami",
+    "category_slug": "kids",
+    "summary": "防災の話を聞き、水で光るLEDライトを作ります。申込みは2月5日までで、各回30組です。申込みが多いときは抽選です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-23",
+        "start_time": "11:00",
+        "end_time": "12:00"
+      },
+      {
+        "starts_on": "2027-02-23",
+        "start_time": "13:30",
+        "end_time": "14:30"
+      }
+    ],
+    "venue_name": "南区役所 1階多目的ホール",
+    "address": "横浜市南区浦舟町2丁目33番地",
+    "audiences": [
+      "南区に住むか通学する小学生と保護者"
+    ],
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/minami/event-bosyu/kosodate/pikattobousai.html",
+    "evidence": {
+      "name": "ピカッと防災！親子で楽しむ防災教室",
+      "occurrences": "令和９年２月23日（火曜日・祝日） 午前の回：11時00分～12時00分 午後の回：13時30分～14時30分",
+      "year": "令和９年２月23日（火曜日・祝日）",
+      "venue_name": "南区役所１階 多目的ホール / 横浜市南区浦舟町２丁目33番地（ページの下の区役所の欄）",
+      "summary": "小学生とその保護者を対象に、親子で楽しみながら防災について学べる防災教室です。防災のお話や動画を通して災害への備えを学ぶほか、水で光るLEDライト作りも行います。 / 要申込(定員超過なら抽選)。２月５日(金曜日)までに申込フォームから。抽選結果は２月12日(金曜日)までにメール / 各回30組（60名）",
+      "audiences": "南区在住・在学の小学生とその保護者",
+      "fee_text": "無料"
+    }
+  }
+]
