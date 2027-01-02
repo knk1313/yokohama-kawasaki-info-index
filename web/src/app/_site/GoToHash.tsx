@@ -23,9 +23,15 @@ export function placeLeft({ type, documentPath, path }: { type: string; document
   return Number.isFinite(place) ? place : null;
 }
 
-export function startPlace({ left, hash, scrollY }: { left: number | null; hash: string; scrollY: number }, find: Find, scrollTo: (x: number, y: number) => void) {
-  if (left === null) goToHash({ hash, scrollY }, find);
-  else scrollTo(0, left);
+type Seen = { scrollY: number; innerHeight: number };
+
+export function stoppedShort({ scrollY, innerHeight }: Seen, left: number): boolean {
+  return scrollY < left && scrollY < innerHeight;
+}
+
+export function startPlace({ left, hash, ...seen }: { left: number | null; hash: string } & Seen, find: Find, scrollTo: (x: number, y: number) => void) {
+  if (left === null) goToHash({ hash, scrollY: seen.scrollY }, find);
+  else if (stoppedShort(seen, left)) scrollTo(0, left);
 }
 
 function read(key: string): string | null {
@@ -51,19 +57,70 @@ function openedAs(): { type: string; documentPath: string } {
   return { type: entry.type, documentPath: pathname + search };
 }
 
+function address(): string {
+  return window.location.pathname + window.location.search;
+}
+
+type NamesVisits = { navigation?: { currentEntry: { key: string } | null } };
+
+function placeKey(): string {
+  const entry = (window as NamesVisits).navigation?.currentEntry?.key;
+  return entry ? `place:${address()}:${entry}` : `place:${address()}`;
+}
+
+function kept(): number | null {
+  return placeLeft({ ...openedAs(), path: address() }, read(placeKey()));
+}
+
+let usedKept = false;
+
 export function GoToHash() {
   useEffect(() => {
-    const { hash, pathname, search } = window.location;
-    const path = pathname + search;
-    const key = `place:${path}`;
+    const left = usedKept ? null : kept();
+    usedKept = true;
     startPlace(
-      { left: placeLeft({ ...openedAs(), path }, read(key)), hash, scrollY: window.scrollY },
+      { left, hash: window.location.hash, scrollY: window.scrollY, innerHeight: window.innerHeight },
       (id) => document.getElementById(id),
       (x, y) => window.scrollTo(x, y),
     );
-    const leave = () => keep(key, window.scrollY);
+  }, []);
+  return null;
+}
+
+const READER_MOVES = ["wheel", "touchstart", "pointerdown", "keydown", "popstate"];
+
+function followTo(left: number): { stop: () => void; place: () => number } {
+  let putAt = window.scrollY;
+  const growth = new ResizeObserver(() => {
+    window.scrollTo(0, left);
+    putAt = window.scrollY;
+    if (putAt > left - 1) stop();
+  });
+  const stop = () => {
+    growth.disconnect();
+    for (const name of READER_MOVES) window.removeEventListener(name, stop);
+  };
+  for (const name of READER_MOVES) window.addEventListener(name, stop, { passive: true });
+  growth.observe(document.body);
+  return { stop, place: () => (window.scrollY === putAt ? left : window.scrollY) };
+}
+
+export function KeepPlace() {
+  useEffect(() => {
+    const opened = placeKey();
+    const left = kept();
+    const follow = left !== null && stoppedShort(window, left) ? followTo(left) : null;
+    const leave = () => keep(placeKey(), follow && placeKey() === opened ? follow.place() : window.scrollY);
+    const hide = () => {
+      if (document.visibilityState === "hidden") leave();
+    };
     window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      follow?.stop();
+      window.removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", hide);
+    };
   }, []);
   return null;
 }
