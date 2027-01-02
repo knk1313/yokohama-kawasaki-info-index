@@ -1,0 +1,327 @@
+[
+  {
+    "key": "yokohama-okurayama-kanbaikai-2027",
+    "checked_at": "2027-01-02T19:43:56+09:00",
+    "name": "第39回大倉山観梅会",
+    "city_slug": "yokohama-kohoku",
+    "category_slug": "festival",
+    "summary": "梅林で、地域の団体の踊りや演奏のステージがあります。地元の商店街が、甘酒や和菓子などを売ります。公園に駐車場はありません。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-20",
+        "start_time": "10:00",
+        "end_time": "15:00"
+      },
+      {
+        "starts_on": "2027-02-21",
+        "start_time": "10:00",
+        "end_time": "15:00"
+      }
+    ],
+    "venue_name": "大倉山公園・大倉山記念館",
+    "address": "横浜市港北区大倉山二丁目10番",
+    "official_url": "https://www.city.yokohama.lg.jp/kohoku/shokai/bunkakanko/kanbaikai/r8kanbaikai.html",
+    "evidence": {
+      "name": "第39回大倉山観梅会",
+      "occurrences": "令和９年２月20日(土曜日)、21日(日曜日) 10時から15時",
+      "year": "令和９年２月20日(土曜日)",
+      "venue_name": "大倉山公園、大倉山記念館 / 横浜市港北区大倉山二丁目10番（https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/midori-koen/koen/koen/daihyoteki/okurayama-park.html）",
+      "summary": "地域団体による踊りや演奏等の梅林内ステージイベント、地元商店街による甘酒や和菓子等の飲食販売を予定しています。 / 大倉山公園には駐車場がありません。（公園のページ）"
+    }
+  },
+  {
+    "key": "yokohama-sankeien-bonsai-2027",
+    "checked_at": "2027-01-02T19:44:13+09:00",
+    "name": "三溪園 盆栽展 2027",
+    "city_slug": "yokohama-naka",
+    "category_slug": "exhibition-workshop",
+    "summary": "松柏類や雑木の盆栽を約40点展示します。時間は9:00〜16:00（最終日は15:30まで）です。盆栽の手入れの相談もできます。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-10",
+        "ends_on": "2027-01-24",
+        "days_known": false
+      }
+    ],
+    "venue_name": "三溪園 外苑 中央広場",
+    "address": "横浜市中区本牧三之谷58-1",
+    "is_free": false,
+    "fee_text": "無料。別に入園料（高校生以上900円、小・中学生200円）",
+    "official_url": "https://www.sankeien.or.jp/event/11115/",
+    "evidence": {
+      "name": "盆栽展 2027",
+      "occurrences": "2027年1月10日（日）～1月24日（日）",
+      "year": "2027年1月10日（日）",
+      "venue_name": "外苑 中央広場 / 〒231-0824 神奈川県横浜市中区本牧三之谷58-1（https://www.sankeien.or.jp/access/）",
+      "summary": "松柏類、雑木を中心とした盆栽約４０点を展示。 / 9:00～16:00（最終日は15:30まで） / 期間中は盆栽の手入れに関する相談も随時受け付けます。",
+      "fee_text": "無料 （入園料は別途必要です） / 入園料のみ（大人《高校生以上》 900円、小・中学生 200円）（https://www.sankeien.or.jp/event/11133/）"
+    }
+  },
+  {
+    "key": "yokohama-sankeien-hatsutenjin-2027",
+    "checked_at": "2027-01-02T19:44:14+09:00",
+    "name": "三溪園 初天神",
+    "city_slug": "yokohama-naka",
+    "category_slug": "festival",
+    "summary": "11:00から神事があり、参拝は11:20ごろからです。参拝した人に、合格祈願の鉛筆を先着順で配ります。雨でも行います。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-25",
+        "start_time": "11:00"
+      }
+    ],
+    "venue_name": "三溪園天満宮",
+    "address": "横浜市中区本牧三之谷58-1",
+    "is_free": false,
+    "fee_text": "入園料だけ（高校生以上900円、小・中学生200円）",
+    "official_url": "https://www.sankeien.or.jp/event/11133/",
+    "evidence": {
+      "name": "初天神 ＊参拝された方に合格祈願の鉛筆を進呈（先着100名様）",
+      "occurrences": "2027年1月25日（月） ※雨天決行 / 祭祀11：00～ / 参拝11：20頃～",
+      "year": "2027年1月25日（月）",
+      "venue_name": "三溪園天満宮 / 〒231-0824 神奈川県横浜市中区本牧三之谷58-1（https://www.sankeien.or.jp/access/）",
+      "summary": "※雨天決行 / 参拝された方に合格祈願の鉛筆を進呈します（先着200名様）。見出しと■合格祈願鉛筆 進呈の欄は先着100名様",
+      "fee_text": "入園料のみ（大人《高校生以上》 900円、小・中学生 200円）"
+    }
+  },
+  {
+    "key": "yokohama-sankeien-chakai-2027",
+    "checked_at": "2027-01-02T19:44:16+09:00",
+    "name": "三溪園 茶の湯文化にふれる市民茶会",
+    "city_slug": "yokohama-naka",
+    "category_slug": "music-culture",
+    "summary": "立礼席と和室の2席を、約90分で回ります。だれでも参加でき、各回24人です。前売り券はメールで申し込み、当日券は白雲邸の入口で売ります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "09:00"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "09:45"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "10:30"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "11:15"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "12:00"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "12:45"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "13:30"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "14:15"
+      },
+      {
+        "starts_on": "2027-02-14",
+        "start_time": "15:00"
+      }
+    ],
+    "venue_name": "三溪園 白雲邸",
+    "address": "横浜市中区本牧三之谷58-1",
+    "is_free": false,
+    "fee_text": "2,500円（2席分）。別に入園料（高校生以上900円、小・中学生200円）",
+    "official_url": "https://www.sankeien.or.jp/event/11123/",
+    "evidence": {
+      "name": "茶の湯文化にふれる市民茶会",
+      "occurrences": "令和9年2月14日（日） / ①9：00～ ②9：45～ ③10：30～ ④11：15～ ⑤12：00～ ⑥12：45～ ⑦13：30～ ⑧14：15～ ⑨15：00～",
+      "year": "令和9年2月14日（日）",
+      "venue_name": "白雲邸 / 〒231-0824 神奈川県横浜市中区本牧三之谷58-1（https://www.sankeien.or.jp/access/）",
+      "summary": "［立礼席］表千家同門会 神奈川県支部席 ［和　室］表千家同門会 神奈川県青年部/学校茶道合同席 / 所要時間：約90分　2席体験 / 各回24名 / どなたでもご参加いただけます。 / 前売券はメールで申込み / 会場の白雲邸入口にて販売いたします",
+      "fee_text": "2,500円（税込）※入園料別途 / 入園料のみ（大人《高校生以上》 900円、小・中学生 200円）（https://www.sankeien.or.jp/event/11133/）"
+    }
+  },
+  {
+    "key": "yokohama-miraito-2026",
+    "checked_at": "2027-01-02T19:44:18+09:00",
+    "name": "ヨコハマミライト 〜みらいを照らす、光のまち〜",
+    "city_slug": "yokohama-nishi",
+    "category_slug": "festival",
+    "summary": "横浜駅東口からみなとみらいまで、約1.5km続くイルミネーションです。点灯は16:00〜23:00で、場所によって変わることがあります。",
+    "occurrences": [
+      {
+        "starts_on": "2026-11-13",
+        "ends_on": "2027-03-31",
+        "days_known": false
+      }
+    ],
+    "venue_name": "横浜駅東口からグランモール公園を中心とした、みなとみらいエリア",
+    "address": "横浜市西区みなとみらい",
+    "is_free": true,
+    "official_url": "https://www.city.yokohama.lg.jp/kanko-bunka/kanko-event/eventannai/kyoku-sagasu/toshi/2026yokohamamiraito.html",
+    "evidence": {
+      "name": "ヨコハマミライト みらいを照らす、光のまち",
+      "occurrences": "2026年11月13日(金曜日)～2027年3月31日(水曜日)",
+      "year": "2027年3月31日(水曜日)",
+      "venue_name": "「横浜駅東口」から「グランモール公園」を中心としたみなとみらいエリア / 開催エリア：西区",
+      "summary": "横浜駅東口方面から グランモール公園を中心としたみなとみらいエリアまで続く、全長約1.5kmにも及ぶイルミネーションです。 / 点灯時間：16:00〜23:00 ※⼀部エリアは点灯時間が変更となる可能性がございます",
+      "fee_text": "無料"
+    }
+  },
+  {
+    "key": "yokohama-zoorasia-hotel-snack-2027",
+    "checked_at": "2027-01-02T19:44:19+09:00",
+    "name": "ズーラシア ホテルの“もったいない”食品を動物たちのおやつに",
+    "city_slug": "yokohama-asahi",
+    "category_slug": "kids",
+    "summary": "市内のホテルがブッフェに出して残ったパンや果物を、チンパンジーがおやつに食べるところを見られます。申込みは要りません。天候や動物の体調によって、中止や変更があります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-17",
+        "start_time": "14:15"
+      },
+      {
+        "starts_on": "2027-02-21",
+        "start_time": "14:15"
+      }
+    ],
+    "venue_name": "よこはま動物園ズーラシア チンパンジー展示場",
+    "address": "横浜市旭区上白根町1175-1",
+    "is_free": false,
+    "fee_text": "無料。別に動物園の入園料",
+    "official_url": "https://www.city.yokohama.lg.jp/kanko-bunka/kanko-event/eventannai/kyoku-sagasu/shigen/hotel_zoorasia.html",
+    "evidence": {
+      "name": "ホテルの“もったいない”食品を動物たちのおやつに",
+      "occurrences": "令和９年１月１７日(日曜日)、２月２１日(日曜日) 午後２時１５分～ 飼育員のとっておきタイム開催時",
+      "year": "令和９年１月１７日(日曜日)",
+      "venue_name": "よこはま動物園ズーラシア チンパンジー展示場 / 〒241-0001 横浜市旭区上白根町1175-1（https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/access.php）",
+      "summary": "市内のホテルでブッフェ台に提供したものの、衛生上の基準で定められた時間内に消費されず、提供対象外となったパンや果物 / 開催場所にお越しください。（申込不要） / ※天候や動物の健康管理等の理由により、中止・内容変更となる場合があります。",
+      "fee_text": "無料 / よこはま動物園ズーラシアへの入園には通常の入園料が必要となります。"
+    }
+  },
+  {
+    "key": "yokohama-market-open-2027-01",
+    "checked_at": "2027-01-02T19:44:23+09:00",
+    "name": "横浜市中央卸売市場 水産仲卸棟の一般開放",
+    "city_slug": "yokohama-kanagawa",
+    "category_slug": "festival",
+    "summary": "仲卸の店で、だれでも魚介類を買えます。1月9日はマグロの解体ショー（8:30から）、1月16日は野菜・果物・花の販売があります。10:00より前に閉まる店もあります。",
+    "occurrences": [
+      {
+        "starts_on": "2027-01-09",
+        "start_time": "08:00",
+        "end_time": "10:00"
+      },
+      {
+        "starts_on": "2027-01-16",
+        "start_time": "08:00",
+        "end_time": "10:00"
+      },
+      {
+        "starts_on": "2027-01-23",
+        "start_time": "08:00",
+        "end_time": "10:00"
+      },
+      {
+        "starts_on": "2027-01-30",
+        "start_time": "08:00",
+        "end_time": "10:00"
+      }
+    ],
+    "venue_name": "横浜市中央卸売市場本場 水産物部",
+    "address": "横浜市神奈川区山内町1番地",
+    "official_url": "https://www.city.yokohama.lg.jp/business/kigyoshien/chuoshijo/promotion/gyoshokufukyu.html",
+    "evidence": {
+      "name": "水産仲卸棟の一般開放について",
+      "occurrences": "土曜日の午前８時から午前10時まで / 第１土曜日 １月２日 休市のため 一般開放は中止です / 第２土曜日 １月９日 / 第３土曜日 １月16日 / 第４土曜日 １月23日 / 第５土曜日 １月30日",
+      "year": "スケジュール（令和８年12月～１月） / 最終更新日 2026年12月18日",
+      "venue_name": "横浜市中央卸売市場本場水産物部（横浜市神奈川区山内町１番地）",
+      "summary": "水産仲卸棟で魚介類が購入できます。 / １月９日 マグロの解体ショー 【時間】午前８時30分から / １月16日 野菜・果物、花きの販売 / ※商品の状況により午前10時よりも前に店舗が閉店する場合がありますのでご了承ください。"
+    }
+  },
+  {
+    "key": "yokohama-ookagawa-lightup-2027",
+    "checked_at": "2027-01-02T19:44:21+09:00",
+    "name": "大岡川プロムナードの桜のライトアップとぼんぼり",
+    "city_slug": "yokohama-minami",
+    "category_slug": "festival",
+    "summary": "川沿いの桜を照らし、ぼんぼり1,200灯をともします。時間は18:00〜21:00です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-03-19",
+        "ends_on": "2027-04-04",
+        "days_known": false
+      }
+    ],
+    "venue_name": "大岡川プロムナード（観音橋〜清水橋）",
+    "address": "横浜市南区",
+    "official_url": "https://www.city.yokohama.lg.jp/minami/kurashi/kyodo_manabi/kyodo_shien/matsuri/home.html",
+    "evidence": {
+      "name": "第４回みなみ桜まつり イベント内容１ ―大岡川沿いのライトアップ・ぼんぼり点灯―",
+      "occurrences": "３／19日(金曜日)～４／４日(日曜日)18:00～21:00",
+      "year": "最終更新日 2026年12月28日。3月19日が金曜日、4月4日が日曜日になる次の年は2027年",
+      "venue_name": "大岡川プロムナード沿い（観音橋～清水橋間）",
+      "summary": "スポットライトによる桜のライトアップ／ぼんぼり1,200灯を点灯"
+    }
+  },
+  {
+    "key": "yokohama-minami-sakura-2027",
+    "checked_at": "2027-01-02T19:44:21+09:00",
+    "name": "第4回みなみ桜まつり",
+    "city_slug": "yokohama-minami",
+    "category_slug": "festival",
+    "summary": "ステージ、模擬店、バザー、絵どうろうがあります。荒天のときは中止です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-03-20",
+        "start_time": "14:00",
+        "end_time": "19:00"
+      },
+      {
+        "starts_on": "2027-03-21",
+        "start_time": "10:00",
+        "end_time": "15:00"
+      }
+    ],
+    "venue_name": "蒔田公園",
+    "address": "横浜市南区宿町1丁目1-1",
+    "official_url": "https://www.city.yokohama.lg.jp/minami/kurashi/kyodo_manabi/kyodo_shien/matsuri/home.html",
+    "evidence": {
+      "name": "第４回みなみ桜まつり",
+      "occurrences": "３／20日(土曜日)14:00～19:00、３／21(日曜日)10:00～15:00【荒天中止】",
+      "year": "最終更新日 2026年12月28日。3月20日が土曜日、21日が日曜日になる次の年は2027年",
+      "venue_name": "蒔田公園（〒232-0017 神奈川県横浜市南区宿町１丁目１−１）",
+      "summary": "【荒天中止】 / 絵どうろう、ステージ、模擬店・バザー"
+    }
+  },
+  {
+    "key": "yokohama-green-expo-2027",
+    "checked_at": "2027-01-02T19:44:24+09:00",
+    "name": "GREEN×EXPO 2027（2027年国際園芸博覧会）",
+    "city_slug": "yokohama-seya",
+    "category_slug": "festival",
+    "summary": "瀬谷町を中心とする旧上瀬谷通信施設で開く、園芸の国際博覧会です。",
+    "occurrences": [
+      {
+        "starts_on": "2027-03-19",
+        "ends_on": "2027-09-26",
+        "days_known": false
+      }
+    ],
+    "venue_name": "旧上瀬谷通信施設",
+    "address": "横浜市瀬谷区瀬谷町",
+    "is_free": false,
+    "fee_text": "1日券（前売り）：満18歳以上4,900円、満12〜17歳3,000円、満4〜11歳1,400円／1日券（開幕後）：満18歳以上5,500円、満12〜17歳3,300円、満4〜11歳1,500円",
+    "official_url": "https://www.city.yokohama.lg.jp/seya/shokai/greenexpo-seya/",
+    "evidence": {
+      "name": "GREEN×EXPO 2027（2027年国際園芸博覧会）",
+      "occurrences": "2027年3月19日（金曜日）～ 2027年9月26日（日曜日）の期間",
+      "year": "2027年3月19日（金曜日）",
+      "venue_name": "瀬谷区瀬谷町を中心とする旧上瀬谷通信施設",
+      "summary": "瀬谷区瀬谷町を中心とする旧上瀬谷通信施設を会場として、「GREEN×EXPO 2027」が開催されます。",
+      "fee_text": "1日券〈前売〉：大人4,900円、中人3,000円、小人1,400円 / 1日券〈開幕後〉：大人5,500円、中人3,300円、小人1,500円 / 大人は満18歳以上、中人は満12〜17歳、小人は満4〜11歳（https://www.city.yokohama.lg.jp/koyoko/2026/0925/0925-02/）"
+    }
+  }
+]
