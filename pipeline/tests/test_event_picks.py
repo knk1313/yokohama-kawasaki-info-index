@@ -276,3 +276,221 @@ def test_a_drill_that_the_public_cannot_watch_in_bad_weather_says_so():
     assert "雨のときは、一般の人が見られる行事は中止" in picked("yokohama-dezome-kanagawa-2027").summary
     assert "荒天のときは一般の観覧が中止" in picked("yokohama-dezome-kohoku-2027").summary
     assert "雨のときは、第1部だけ" in picked("yokohama-dezome-seya-2027").summary
+
+
+WARDS_WITHOUT_AN_EVENT_ON_2027_01_02 = ("tsurumi", "asahi", "izumi", "kohoku", "seya", "midori", "minami")
+
+
+def held(month: int, *days: int, at: tuple[time, time | None]) -> list[tuple[date, time | None, time | None]]:
+    return [(date(2027, month, day), *at) for day in days]
+
+
+@pytest.mark.parametrize(
+    ("key", "ward", "category", "days"),
+    [
+        (
+            "yokohama-tsurumi-library-ohiza-2027-winter",
+            "tsurumi",
+            "kids",
+            held(1, 26, 28, at=(time(11), time(11, 30))) + held(2, 9, 25, at=(time(11), time(11, 30))),
+        ),
+        ("yokohama-tsurumi-soprano-2027", "tsurumi", "music-culture", held(1, 17, at=(time(14), time(16)))),
+        ("yokohama-tsurumi-library-ukiuki-2027-winter", "tsurumi", "kids", held(1, 23, at=(time(11), time(11, 30)))),
+        (
+            "yokohama-tsurumi-koto-2027",
+            "tsurumi",
+            "music-culture",
+            held(1, 24, at=(time(13, 30), time(14, 45))) + held(1, 24, at=(time(16, 30), time(17, 45))),
+        ),
+        (
+            "yokohama-tsurumi-library-ondoku-2027",
+            "tsurumi",
+            "exhibition-workshop",
+            held(1, 27, at=(time(14, 30), time(16))),
+        ),
+        (
+            "yokohama-tsurumi-library-roudoku-2027-02",
+            "tsurumi",
+            "music-culture",
+            held(2, 10, at=(time(14), time(15, 30))),
+        ),
+        ("yokohama-tsurumi-katsudo-matsuri-2027", "tsurumi", "festival", held(2, 14, at=(time(10, 30), time(15, 30)))),
+        ("yokohama-tsurumi-library-kamishibai-2027-02", "tsurumi", "kids", held(2, 27, at=(time(11), time(12)))),
+        (
+            "yokohama-asahi-library-oyako-2027-winter",
+            "asahi",
+            "kids",
+            held(1, 7, 14, 21, at=(time(10, 30), time(11))) + held(2, 4, 18, at=(time(10, 30), time(11))),
+        ),
+        (
+            "yokohama-asahi-library-kodomo-2027-winter",
+            "asahi",
+            "kids",
+            held(1, 17, at=(time(11), time(11, 30))) + held(2, 21, at=(time(11), time(11, 30))),
+        ),
+        (
+            "yokohama-asahi-marche-2027-winter",
+            "asahi",
+            "festival",
+            held(1, 8, at=(time(11), time(13))) + held(2, 12, at=(time(11), time(13))),
+        ),
+        (
+            "yokohama-izumi-candle-2027",
+            "izumi",
+            "exhibition-workshop",
+            held(2, 6, at=(time(11, 15), time(12, 15))) + held(2, 6, at=(time(13, 30), time(14, 30))),
+        ),
+        (
+            "yokohama-izumi-library-saturday-2027-winter",
+            "izumi",
+            "kids",
+            held(1, 9, at=(time(14), None)) + held(2, 6, at=(time(14), None)),
+        ),
+        (
+            "yokohama-izumi-library-sunday-2027-winter",
+            "izumi",
+            "kids",
+            held(1, 10, at=(time(14), None)) + held(2, 14, at=(time(14), None)),
+        ),
+        (
+            "yokohama-izumi-library-hiyoko-2027-winter",
+            "izumi",
+            "kids",
+            held(1, 27, at=(time(10, 30), None)) + held(2, 24, at=(time(10, 30), None)),
+        ),
+        (
+            "yokohama-kohoku-partner-talk-2027",
+            "kohoku",
+            "exhibition-workshop",
+            held(1, 21, at=(time(10), time(11, 30))),
+        ),
+        (
+            "yokohama-seya-library-hiyoko-2027-winter",
+            "seya",
+            "kids",
+            held(1, 7, 20, at=(time(11), time(11, 30))) + held(2, 4, 17, 21, at=(time(11), time(11, 30))),
+        ),
+        (
+            "yokohama-seya-library-holiday-2027-winter",
+            "seya",
+            "kids",
+            held(1, 10, at=(time(11), time(11, 30))) + held(2, 7, at=(time(11), time(11, 30))),
+        ),
+        ("yokohama-seya-library-kumiko-2027", "seya", "exhibition-workshop", held(2, 11, at=(time(14), time(15)))),
+        ("yokohama-midori-sports-talk-2027", "midori", "sports", held(2, 14, at=(time(14), time(16)))),
+        ("yokohama-minami-library-ohiza-2027-02", "minami", "kids", held(2, 4, at=(time(10, 30), time(11)))),
+        (
+            "yokohama-minami-bousai-2027",
+            "minami",
+            "kids",
+            held(2, 23, at=(time(11), time(12))) + held(2, 23, at=(time(13, 30), time(14, 30))),
+        ),
+    ],
+)
+def test_the_winter_events_of_the_wards_have_every_day_to_the_end_of_february_and_an_end_only_where_it_is_written(
+    key, ward, category, days
+):
+    record = picked(key)
+    assert (record.city_slug, record.category_slug, sessions(record)) == (f"yokohama-{ward}", category, days)
+
+
+@pytest.mark.parametrize(
+    ("key", "ward", "first", "last"),
+    [
+        ("yokohama-tsurumi-library-pop-2027", "tsurumi", date(2027, 1, 13), date(2027, 2, 14)),
+        ("yokohama-minami-library-kansouga-2027", "minami", date(2027, 1, 29), date(2027, 2, 14)),
+    ],
+)
+def test_a_display_in_a_library_is_a_period_whose_days_are_not_known_since_the_page_does_not_say_when_it_is_closed(
+    key, ward, first, last
+):
+    record = picked(key)
+    [run] = record.occurrences
+    assert (record.city_slug, record.category_slug) == (f"yokohama-{ward}", "exhibition-workshop")
+    assert (run.starts_on, run.ends_on, run.days_known) == (first, last, False)
+    assert run.start_time is run.end_time is None
+
+
+def test_each_ward_that_had_no_event_when_the_pages_were_read_has_something_after_the_new_year_drills():
+    later = {
+        record.city_slug
+        for record in read(PICKED, date(2027, 1, 1))
+        if any(run.ends_on > date(2027, 1, 11) for run in record.occurrences)
+    }
+    assert {f"yokohama-{ward}" for ward in WARDS_WITHOUT_AN_EVENT_ON_2027_01_02} <= later
+
+
+@pytest.mark.parametrize(
+    ("key", "words"),
+    [
+        ("yokohama-tsurumi-soprano-2027", "1月15日まで"),
+        ("yokohama-tsurumi-koto-2027", "1月23日まで"),
+        ("yokohama-tsurumi-library-ondoku-2027", "1月13日の9:30から"),
+        ("yokohama-izumi-candle-2027", "1月18日から2月5日まで"),
+        ("yokohama-izumi-library-hiyoko-2027-winter", "1月6日から"),
+        ("yokohama-izumi-library-hiyoko-2027-winter", "2月3日から"),
+        ("yokohama-kohoku-partner-talk-2027", "先着50人"),
+        ("yokohama-seya-library-kumiko-2027", "1月14日から"),
+        ("yokohama-midori-sports-talk-2027", "1月31日まで"),
+        ("yokohama-minami-bousai-2027", "2月5日まで"),
+    ],
+)
+def test_an_event_that_needs_an_application_says_when_to_apply_or_how_many_may_come(key, words):
+    assert "申込み" in picked(key).summary and words in picked(key).summary
+
+
+def test_a_story_time_for_two_ages_says_which_day_is_for_which_age_since_the_wrong_day_would_turn_a_child_away():
+    summary = picked("yokohama-tsurumi-library-ohiza-2027-winter").summary
+    assert "1月26日と2月9日は1・2歳" in summary and "1月28日と2月25日は0歳" in summary
+
+
+def test_a_story_time_is_named_with_its_library_since_several_wards_use_the_same_name():
+    story_times = [record for record in read(PICKED, date(2027, 1, 1)) if "おはなし会" in record.name]
+    assert len({record.name for record in story_times}) == len(story_times) >= 9
+    for record in story_times:
+        library = re.match(r"\S+?図書館", record.name)
+        assert library and library[0] in record.venue_name, record.external_key
+
+
+def test_the_lecture_of_midori_ward_is_in_2027_though_its_page_has_2026_since_the_application_is_in_january_2027():
+    lecture = picked("yokohama-midori-sports-talk-2027")
+    evidence = lecture.evidence
+    assert [run.starts_on for run in lecture.occurrences] == [date(2027, 2, 14)]
+    assert "2026年2月14日" in evidence["occurrences"]
+    assert "令和９年１月１日(金曜日)～１月31日(日曜日)" in evidence["year"]
+    assert "2027年2月カレンダー" in evidence["year"]
+
+
+def test_a_free_event_or_one_with_a_price_has_the_words_about_the_fee():
+    for record in read(PICKED, date(2027, 1, 1)):
+        if record.is_free is not None or record.fee_text:
+            assert record.evidence.get("fee_text"), record.external_key
+
+
+def test_a_run_of_several_days_never_claims_to_be_open_every_day_since_the_pages_do_not_list_the_closed_days():
+    for record in read(PICKED, date(2027, 1, 1)):
+        for run in record.occurrences:
+            assert run.days_known == (run.starts_on == run.ends_on), record.external_key
+
+
+def test_what_was_made_or_heard_on_the_day_is_said_where_a_visitor_would_otherwise_be_caught_out():
+    assert "16:00〜16:30に会場へ取りに行きます" in picked("yokohama-izumi-candle-2027").summary
+    assert "工事の音" in picked("yokohama-minami-library-kansouga-2027").summary
+
+
+@pytest.mark.parametrize(
+    ("page", "reason"),
+    [
+        ("asahi/event-bosyu/sports/zooekiden2027.html", "the application closed in October"),
+        ("minami/event-bosyu/sonota/sakuradesomemono.html", "the application closed in December"),
+        ("minami/event-bosyu/sonota/ynu.html", "15 seats, closed on January 8 before most readers could apply"),
+        ("minami/event-bosyu/sports/canon-eagles.html", "an invitation for the residents of nine wards"),
+        ("minami/event-bosyu/sonota/omoidegumyouji.html", "has a fee without its amount and no way to apply"),
+        ("minami/event-bosyu/sonota/gumyoujitenji.html", "the last day and its day of the week disagree"),
+        ("minami/event-bosyu/sports/challengerally.html", "marked as planned, without what is held"),
+        ("tsurumi/event-bosyu/eco/haiyu.html", "a collection of used oil, not an event"),
+    ],
+)
+def test_the_pages_read_on_2027_01_02_and_left_out_stay_out_until_the_reason_is_gone(page, reason):
+    urls = {record.official_url for record in read(PICKED, date(2027, 1, 1))}
+    assert f"https://www.city.yokohama.lg.jp/{page}" not in urls, reason
